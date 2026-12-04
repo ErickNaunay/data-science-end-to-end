@@ -1,0 +1,99 @@
+{
+  "model_name": "qsrr-predict-modelo",
+  "version": 2,
+  "alias": "champion",
+  "run_id": "ac566f02d1c746a683554232c7573927",
+  "cv_rmse_mean": 2.343200640130041,
+  "cv_rmse_std": 0.034774276215500284,
+  "muestra_fija_rmse": 1.6775871921502064,
+  "muestra_fija_mae": 1.3789003974480838,
+  "pair_lower_error_quantile": -7.642027350348993,
+  "pair_upper_error_quantile": 8.347907772183406,
+  "corte_experimento": "0275",
+  "dominio": {
+    "tipo_columna": [
+      "Advanced Chromatography Technologies ACE C18",
+      "Agilent InfinityLab Poroshell 120 EC-C18",
+      "Agilent ZORBAX Eclipse Plus C18",
+      "Agilent ZORBAX Eclipse XDB-C18",
+      "Agilent ZORBAX Extend-C18",
+      "Agilent ZORBAX RRHD Eclipse Plus C18",
+      "Hichrom Alltima HP C18",
+      "Merck Supelco Ascentis Express C18",
+      "Merck Supelco SUPELCOSIL LC-C18",
+      "Phenomenex Kinetex C18",
+      "Phenomenex Kinetex EVO C18",
+      "Phenomenex Kinetex PS C18",
+      "Phenomenex Kinetex XB-C18",
+      "Phenomenex Luna C18",
+      "Phenomenex Luna Omega Polar C18",
+      "Thermo Scientific Accucore C18",
+      "Waters ACQUITY UPLC BEH C18",
+      "Waters Symmetry C18",
+      "Waters XBridge C18"
+    ],
+    "fase_movil": [
+      "A[H2O=0; MeOH=0; ACN=0] B[H2O=0; MeOH=0; ACN=0]",
+      "A[H2O=100; MeOH=0; ACN=0] B[H2O=0; MeOH=0; ACN=100]",
+      "A[H2O=100; MeOH=0; ACN=0] B[H2O=0; MeOH=0; ACN=80]",
+      "A[H2O=100; MeOH=0; ACN=0] B[H2O=0; MeOH=100; ACN=0]",
+      "A[H2O=100; MeOH=0; ACN=0] B[H2O=10; MeOH=90; ACN=0]",
+      "A[H2O=60; MeOH=0; ACN=40] B[H2O=0; MeOH=0; ACN=10]",
+      "A[H2O=90; MeOH=0; ACN=5] B[H2O=0; MeOH=0; ACN=100]"
+    ],
+    "flujo_ml_min": [
+      0.1,
+      1.0
+    ],
+    "rangos_metodo": {
+      "t0_min": [
+        0.18375,
+        3.174
+      ],
+      "col_length_mm": [
+        50.0,
+        250.0
+      ],
+      "col_diameter_mm": [
+        2.1,
+        4.6
+      ],
+      "col_particle_um": [
+        1.6,
+        5.0
+      ],
+      "col_volume_ml": [
+        0.17318029502913734,
+        4.1547562843725006
+      ],
+      "ph_a": [
+        2.0,
+        11.0
+      ],
+      "ph_b": [
+        2.0,
+        3.0
+      ],
+      "grad_org_start": [
+        0.0,
+        30.400000000000002
+      ],
+      "grad_org_max": [
+        30.400000000000002,
+        100.0
+      ],
+      "grad_time_to_max_min": [
+        0.0,
+        50.0
+      ],
+      "grad_slope_org_per_min": [
+        0.0,
+        52.631578947368425
+      ],
+      "grad_duration_min": [
+        3.0,
+        65.0
+      ]
+    }
+  }
+}

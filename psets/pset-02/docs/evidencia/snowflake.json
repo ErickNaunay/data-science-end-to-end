@@ -1,0 +1,202 @@
+{
+  "consultado_utc": "2026-11-20 03:05",
+  "tablas": {
+    "sql": "SELECT TABLE_SCHEMA, TABLE_NAME, ROW_COUNT,\n       TO_CHAR(CONVERT_TIMEZONE('UTC', LAST_ALTERED), 'YYYY-MM-DD HH24:MI') AS ULTIMA_ACTUALIZACION_UTC\nFROM <DB>.INFORMATION_SCHEMA.TABLES\nWHERE TABLE_SCHEMA IN ('RAW', 'BRONZE', 'SILVER', 'GOLD') AND ROW_COUNT > 0\n  AND TABLE_NAME NOT LIKE 'REPORT_INGEST_LOAD_%'\nORDER BY CASE TABLE_SCHEMA WHEN 'RAW' THEN 1 WHEN 'BRONZE' THEN 2\n         WHEN 'SILVER' THEN 3 ELSE 4 END, TABLE_NAME",
+    "columns": [
+      "TABLE_SCHEMA",
+      "TABLE_NAME",
+      "ROW_COUNT",
+      "ULTIMA_ACTUALIZACION_UTC"
+    ],
+    "rows": [
+      [
+        "RAW",
+        "RAW_REPORT_DATA",
+        "550475",
+        "2026-11-20 02:59"
+      ],
+      [
+        "BRONZE",
+        "STG_REPORT_DATA",
+        "183199",
+        "2026-11-20 02:59"
+      ],
+      [
+        "SILVER",
+        "INT_REGISTROS_CLASIFICADOS",
+        "183199",
+        "2026-11-20 02:59"
+      ],
+      [
+        "SILVER",
+        "INT_RETENCION_FILTRADA",
+        "166137",
+        "2026-11-20 02:59"
+      ],
+      [
+        "GOLD",
+        "DIM_COMPUESTO",
+        "96855",
+        "2026-11-20 02:59"
+      ],
+      [
+        "GOLD",
+        "DIM_CONDICIONES",
+        "151",
+        "2026-11-20 02:59"
+      ],
+      [
+        "GOLD",
+        "FACT_RETENCION_CROMATOGRAFICA",
+        "166137",
+        "2026-11-20 02:59"
+      ],
+      [
+        "GOLD",
+        "OBT_QSRR_FINAL",
+        "166137",
+        "2026-11-20 03:01"
+      ]
+    ]
+  },
+  "particiones_raw": {
+    "sql": "SELECT SNAPSHOT_DATE, LEFT(SOURCE_COMMIT, 7) AS COMMIT_REPORT,\n       COUNT(*) AS FILAS, COUNT(DISTINCT EXPERIMENT_ID) AS EXPERIMENTOS,\n       TO_CHAR(CONVERT_TIMEZONE('UTC', MAX(INGESTED_AT)), 'YYYY-MM-DD HH24:MI') AS CARGADO_UTC\nFROM <DB>.RAW.RAW_REPORT_DATA GROUP BY 1, 2 ORDER BY 1",
+    "columns": [
+      "SNAPSHOT_DATE",
+      "COMMIT_REPORT",
+      "FILAS",
+      "EXPERIMENTOS",
+      "CARGADO_UTC"
+    ],
+    "rows": [
+      [
+        "2025-01-01",
+        "95c1f3d",
+        "183638",
+        "420",
+        "2026-11-20 02:36"
+      ],
+      [
+        "2025-04-01",
+        "bea0c57",
+        "183638",
+        "420",
+        "2026-11-20 02:37"
+      ],
+      [
+        "2026-11-20",
+        "420b550",
+        "183199",
+        "420",
+        "2026-11-20 02:59"
+      ]
+    ]
+  },
+  "exclusiones": {
+    "sql": "SELECT COALESCE(MOTIVO_EXCLUSION, '(conservada)') AS MOTIVO,\n       COUNT(*) AS FILAS, COUNT(DISTINCT EXPERIMENTO_ID) AS EXPERIMENTOS\nFROM <DB>.SILVER.INT_REGISTROS_CLASIFICADOS GROUP BY 1 ORDER BY 2 DESC",
+    "columns": [
+      "MOTIVO",
+      "FILAS",
+      "EXPERIMENTOS"
+    ],
+    "rows": [
+      [
+        "(conservada)",
+        "174169",
+        "420"
+      ],
+      [
+        "replicas_inconsistentes",
+        "5117",
+        "129"
+      ],
+      [
+        "no_retenido_rt_menor_igual_t0",
+        "3912",
+        "151"
+      ],
+      [
+        "rt_no_positivo",
+        "1",
+        "1"
+      ]
+    ]
+  },
+  "obt": {
+    "sql": "SELECT COUNT(*) AS TOTAL_FILAS, COUNT(DISTINCT HECHO_ID) AS HECHOS_UNICOS,\n       COUNT_IF(HECHO_ID IS NULL) AS HECHO_ID_NULOS,\n       (SELECT COUNT(*) FROM <DB>.GOLD.FACT_RETENCION_CROMATOGRAFICA) AS FILAS_HECHO\nFROM <DB>.GOLD.OBT_QSRR_FINAL",
+    "columns": [
+      "TOTAL_FILAS",
+      "HECHOS_UNICOS",
+      "HECHO_ID_NULOS",
+      "FILAS_HECHO"
+    ],
+    "rows": [
+      [
+        "166137",
+        "166137",
+        "0",
+        "166137"
+      ]
+    ]
+  },
+  "referencial": {
+    "sql": "SELECT\n  (SELECT COUNT(*) FROM <DB>.GOLD.FACT_RETENCION_CROMATOGRAFICA f\n     LEFT JOIN <DB>.GOLD.DIM_COMPUESTO d USING (COMPUESTO_ID)\n    WHERE d.COMPUESTO_ID IS NULL) AS HECHOS_SIN_COMPUESTO,\n  (SELECT COUNT(*) FROM <DB>.GOLD.FACT_RETENCION_CROMATOGRAFICA f\n     LEFT JOIN <DB>.GOLD.DIM_CONDICIONES d USING (CONDICION_ID)\n    WHERE d.CONDICION_ID IS NULL) AS HECHOS_SIN_CONDICION",
+    "columns": [
+      "HECHOS_SIN_COMPUESTO",
+      "HECHOS_SIN_CONDICION"
+    ],
+    "rows": [
+      [
+        "0",
+        "0"
+      ]
+    ]
+  },
+  "muestra_obt": {
+    "sql": "SELECT HECHO_ID, EXPERIMENTO_ID, INCHIKEY, N_MEDICIONES, TIEMPO_RETENCION\nFROM <DB>.GOLD.OBT_QSRR_FINAL ORDER BY HECHO_ID LIMIT 5",
+    "columns": [
+      "HECHO_ID",
+      "EXPERIMENTO_ID",
+      "INCHIKEY",
+      "N_MEDICIONES",
+      "TIEMPO_RETENCION"
+    ],
+    "rows": [
+      [
+        "00007897596a50b3c04c8cc2a542109e",
+        "0186",
+        "SDTZIDDDSWNGFZ-UHFFFAOYSA-N",
+        "1",
+        "17.321666667"
+      ],
+      [
+        "000099e817316e756fb7778bafac7f1d",
+        "0313",
+        "XOMRRQXKHMYMOC-UHFFFAOYSA-N",
+        "1",
+        "5.504"
+      ],
+      [
+        "0000e5fa17b770b7deccf46051ef156e",
+        "0157",
+        "NYPYHUZRZVSYKL-UHFFFAOYSA-N",
+        "1",
+        "10.96"
+      ],
+      [
+        "0001990d48fee6b6fec8b927add73004",
+        "0186",
+        "XZIZUQSOFMLIIR-UHFFFAOYSA-N",
+        "1",
+        "11.745"
+      ],
+      [
+        "0001c20ef62ab86ad1e504ed6f35c644",
+        "0334",
+        "RXCPQSJAVKGONC-UHFFFAOYSA-N",
+        "1",
+        "5.273"
+      ]
+    ]
+  }
+}
