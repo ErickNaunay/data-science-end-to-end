@@ -1,3 +1,5 @@
+import json
+
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
@@ -18,22 +20,51 @@ class ModeloPrueba:
 
 
 @pytest.fixture
-def cliente(monkeypatch):
+def cliente(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "modelo", ModeloPrueba())
     monkeypatch.setattr(api, "version_modelo", "7")
+    monkeypatch.setattr(api, "RUTA_REGISTRO", tmp_path / "predicciones.jsonl")
+    monkeypatch.setattr(api, "metricas", api.Metricas())
     return TestClient(api.app)
 
 
 def test_salud(cliente):
-    assert cliente.get("/salud").json()["modelo_cargado"] is True
+    r = cliente.get("/salud").json()
+    assert r["modelo_cargado"] is True
+    assert r["version_modelo"] == "7"
 
 
 def test_prediccion(cliente):
     r = cliente.post("/predecir", json=PAR)
     assert r.status_code == 200
-    assert r.json()["probabilidad_vinculo"] == 0.25
-    assert r.json()["version_modelo"] == "7"
+    datos = r.json()
+    assert datos["probabilidad_vinculo"] == 0.25
+    assert datos["version_modelo"] == "7"
+    assert datos["id_prediccion"]
 
 
 def test_peticion_invalida(cliente):
     assert cliente.post("/predecir", json={"publication_year": 2024}).status_code == 422
+
+
+def test_registro_de_predicciones(cliente):
+    r = cliente.post("/predecir", json=PAR).json()
+    lineas = [json.loads(linea) for linea in api.RUTA_REGISTRO.read_text(encoding="utf-8").splitlines()]
+    assert len(lineas) == 1
+    assert lineas[0]["id_prediccion"] == r["id_prediccion"]
+    assert lineas[0]["version_modelo"] == "7"
+    assert lineas[0]["probabilidad_vinculo"] == 0.25
+    assert lineas[0]["work_field_name"] == "Salud"
+
+
+def test_metricas_separa_validacion_y_servidor(cliente, monkeypatch):
+    assert cliente.post("/predecir", json=PAR).status_code == 200
+    assert cliente.post("/predecir", json={"publication_year": 2024}).status_code == 422
+    monkeypatch.setattr(api, "modelo", None)
+    assert cliente.post("/predecir", json=PAR).status_code == 503
+    resumen = cliente.get("/metricas").json()
+    assert resumen["peticiones"] == 3
+    assert resumen["errores_validacion"] == 1
+    assert resumen["errores_servidor"] == 1
+    assert resumen["latencia_p50_ms"] >= 0
+    assert resumen["latencia_p95_ms"] >= resumen["latencia_p50_ms"]
