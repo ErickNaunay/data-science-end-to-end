@@ -18,17 +18,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es un ensamblaje, y en qué se diferencian bagging y boosting en la forma de combinar sus modelos?**
 
-_(tu respuesta)_
+Un ensamblaje combina estimaciones. En bagging se ajustan modelos sobre remuestreos y se promedian; en boosting cada etapa corrige errores residuales de las anteriores. Explicación propia basada en los métodos del laboratorio.
 
 **¿Por qué un promedio de muchos árboles puede equivocarse menos que el mejor de esos árboles por separado?**
 
-_(tu respuesta)_
+Si los árboles cometen errores distintos, algunos se compensan al promediarlos. El beneficio baja cuando los árboles cometen errores muy correlacionados.
 
 ## Pregunta de apertura
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-_(tu respuesta)_
+Una brecha positiva grande sugiere que el modelo está aprendiendo particularidades del entrenamiento. Verificaría la estabilidad en otras divisiones.
 
 ## Ejercicio 1: línea base, un árbol y un bosque
 
@@ -36,33 +36,38 @@ Notebook: [`starter/ejercicio1_linea_base_y_ensamblaje.ipynb`](./starter/ejercic
 
 **Respuesta 1 (TODO 1):** la línea base predice siempre la mediana de la tarifa. ¿Cuánto esperas que se equivoque en promedio? ¿Para qué sirve un modelo que no usa ninguna columna?
 
-_(tu respuesta)_
+La mediana minimiza el error absoluto entre predictores constantes. Su error esperado es la desviación absoluta media respecto de esa mediana. Sirve como referencia para medir el valor de las variables.
 
 **Respuesta 2 (TODO 2):** un árbol sin límite puede seguir partiendo los datos hasta dejar un viaje por hoja. ¿Qué error esperas en entrenamiento, y qué esperas en prueba?
 
-_(tu respuesta)_
+Esperaría un error de entrenamiento cercano a cero y mayor error al generalizar a viajes nuevos.
 
 **Respuesta 3 (TODO 3 y 4):** ¿qué esperas que pase con la brecha entre entrenamiento y prueba al limitar la profundidad? ¿Y con 200 árboles promediados?
 
-_(tu respuesta)_
+Limitar la profundidad reduce la capacidad de memorizar. Promediar árboles reduce la varianza, aunque el tamaño de la brecha también depende del ajuste de cada árbol.
 
 **Lo que confirmó la tabla, TODO por TODO:**
 
-_(anota el error en entrenamiento, en prueba y la brecha de cada modelo)_
+| Modelo | MAE entrenamiento | MAE prueba | Brecha |
+|---|---:|---:|---:|
+| Mediana | 13,1998 | 12,5308 | −0,6690 |
+| Árbol libre | 0,0029 | 1,7017 | 1,6988 |
+| Profundidad 8 | 1,0098 | 1,2728 | 0,2630 |
+| Bosque | 0,4739 | 1,3016 | 0,8276 |
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: regularizar una regresión que se sobreajusta
 
@@ -70,19 +75,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_regularizacion.ipynb`](./starte
 
 **Respuesta 1:** ¿cuántas columnas recibe la regresión con interacciones de grado 3, y cuántas filas de entrenamiento hay? ¿Qué tiene que ver esa comparación con el error en prueba que obtuviste?
 
-_(tu respuesta)_
+Hay 3.275 columnas para 2.380 ejemplos. Muchas interacciones son redundantes o escasas. El sistema mal condicionado admite coeficientes enormes que producen extrapolaciones inestables.
 
 **Respuesta 2:** ¿qué cambió entre `lineal grado 3` y `ridge grado 3` en el error de entrenamiento, y qué cambió en el de prueba? ¿Por qué Ridge empeora un poco en entrenamiento?
 
-_(tu respuesta)_
+Con Ridge el MAE de entrenamiento subió de 0,8960 a 1,0272. En prueba cayó de aproximadamente 1,75 mil millones a 1,3209. La penalización limita los coeficientes y permite sacrificar un poco de ajuste para estabilizar la predicción.
 
 **Respuesta 3:** ¿qué modelo quedó mejor en prueba? ¿Cuánto mejor que la línea base?
 
-_(tu respuesta)_
+En el ejercicio 2 ganó gradient boosting con MAE 1,2754, una reducción de USD 11,2554 por viaje respecto de la mediana.
 
 **Si terminas antes:** la brecha de la línea base es negativa (se equivoca menos en prueba que en entrenamiento). ¿Cómo puede pasar eso con un modelo que no aprende nada?
 
-_(tu respuesta)_
+Las particiones tienen distribuciones empíricas distintas. En esta división, los viajes de prueba quedan en promedio más cerca de la mediana aprendida.
 
 ## Ejercicio 3: los primeros modelos de tu proyecto
 
@@ -104,19 +109,19 @@ Una fila por modelo, con la métrica de tu proyecto en entrenamiento y en prueba
 
 **¿Cuál es tu línea base, y por qué esa y no otra?**
 
-_(tu respuesta)_
+Un clasificador que asigna la prevalencia a todos los pares establece el AP de referencia sin información de las variables. [Notebook del proyecto](../proyecto_aplicado/modelado/modelos_proyecto.ipynb)
 
 **¿Alguno de tus modelos se sobreajusta? Muestra la evidencia con números de tu tabla.**
 
-_(tu respuesta)_
+En la muestra funcional, el bosque libre obtuvo AP 0,3140 en entrenamiento y 0,2653 en validación interna, brecha 0,0487.
 
 **¿Qué regularización aplicaste (o por qué no hizo falta), y qué cambió en la tabla?**
 
-_(tu respuesta)_
+Con al menos diez pares por hoja, el AP de entrenamiento bajó a 0,2740 y el de validación subió a 0,2731. La brecha cayó a 0,0009.
 
 **¿Cuánto mejora tu mejor modelo a la línea base?**
 
-_(tu respuesta)_
+El mejor AP de validación interna en esta muestra superó al prior en 0,0731 puntos. [Resultados reproducibles](../proyecto_aplicado/modelado/resultados_proyecto.csv)
 
 ## Antes de la próxima sesión
 
@@ -124,4 +129,4 @@ _(tu respuesta)_
 
 Para estimar la tarifa de un viaje, podrías entrenar un ensamblaje, entrenar una red neuronal o escribirle a un LLM los datos del viaje y pedirle un número. ¿Qué tendrías que medir de cada opción, además del error, para decidir cuál usar en la app de taxis?
 
-_(tu respuesta)_
+Mediría tiempo de entrenamiento, latencia por viaje, costo mensual al volumen esperado, capacidad de auditar una cotización y estabilidad para solicitudes repetidas.
