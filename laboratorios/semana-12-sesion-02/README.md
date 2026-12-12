@@ -16,17 +16,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué pasos separan un modelo entrenado en un notebook de un modelo que otra aplicación puede usar?**
 
-_(tu respuesta)_
+Separar preprocesamiento e inferencia, serializar el pipeline, acordar un esquema de petición y respuesta, y exponerlo por HTTP con pruebas. Son los pasos aplicados en este laboratorio.
 
 **¿Para qué usa el artículo un contenedor, si el servicio ya corre en la máquina de quien lo escribió?**
 
-_(tu respuesta)_
+Una imagen fija el entorno que recibe la aplicación consumidora, incluidas versiones de Python y scikit-learn que deben poder abrir el modelo exportado.
 
 ## Pregunta de apertura
 
 La sesión pasada, la app leía las tarifas de una tabla calculada de noche. Cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+El servicio debe cargar la versión entrenada y transformar una reserva enviada por la app en una cotización. Zonas y fecha se validan antes de invocar el modelo.
 
 ## Ejercicio 1: la tarifa, como servicio
 
@@ -48,41 +48,45 @@ curl -X POST localhost:8000/predecir -H "Content-Type: application/json" -d '{"f
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `/salud` dice que el modelo está cargado, `/predecir` responde 200 y `pytest` dice `3 passed`. ¿Qué de esa salida debería preocuparte?
 
-_(tu respuesta)_
+El starter informa tres pruebas aprobadas aunque la tarifa es una constante y faltan aserciones. Un 200 y un modelo cargado no verifican la inferencia.
 
 **Respuesta 2 (TODO 1):** con el esquema completo, ¿qué esperas que responda el servicio a un viaje sin `distancia_km`? ¿Y a uno sin `zona_origen`?
 
-_(tu respuesta)_
+Sin distancia, el pipeline imputa: se obtuvo 200 incluso sin los tres opcionales. Sin origen el esquema rechaza la solicitud con 422.
 
 **Respuesta 3 (TODO 2):** el modelo se entrenó con `hora_sin`, `hora_cos` y `es_hora_pico`, pero la app manda solo la fecha y hora. ¿Qué pasaría si el servicio calculara `es_hora_pico` con otras horas que las del entrenamiento?
 
-_(tu respuesta)_
+El modelo recibiría indicadores distintos para un mismo viaje en entrenamiento y servicio. La prueba debe cubrir horarios frontera y las mismas transformaciones.
 
 **Respuesta 4 (TODO 3 y 4):** el código 422 del viaje sin zona de origen, ¿lo produce tu código o FastAPI? ¿La petición llega al modelo?
 
-_(tu respuesta)_
+FastAPI valida el esquema Pydantic antes de entrar en la ruta. Una petición con zona faltante o fecha inválida devuelve 422.
 
 **Respuesta 5 (TODO 5):** construye y corre la imagen con el `CMD` sin resolver (`docker build -t servicio-tarifa .` y `docker run -p 8000:8000 servicio-tarifa`). El log dice que uvicorn está corriendo, pero `curl localhost:8000/salud` falla. ¿Por qué?
 
-_(tu respuesta)_
+El CMD inicial escucha en la interfaz de loopback del contenedor. Se comprobó que el proceso arrancaba y el host no llegaba a /salud. El CMD corregido escucha en 0.0.0.0. Se publicó 127.0.0.1:18080 porque el puerto 8000 del host estaba ocupado.
 
 **Lo que respondió el servicio:**
 
-_(anota la tarifa del viaje de Midtown al aeropuerto, y la respuesta completa al viaje sin zona de origen)_
+Midtown–JFK con 26,4 km: HTTP 200, USD 70,39. Sin zona de origen: HTTP 422. Respuesta completa:
+
+```json
+{"detail":[{"type":"missing","loc":["body","zona_origen"],"msg":"Field required","input":{"fecha_hora_inicio":"2026-11-05 08:30","zona_destino":"JFK Airport","distancia_km":26.4,"pasajeros":2,"metodo_pago":"tarjeta"}}]}
+```
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: el fraude, en el momento del pago
 
@@ -90,19 +94,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). La se
 
 **Respuesta 1:** levanta el servicio y evalúa dos pagos: uno de madrugada, por app, con tarjeta nueva, dos intentos fallidos y ningún viaje previo; otro de la tarde, con tarjeta conocida y 22 viajes previos. ¿Qué probabilidad y qué decisión recibió cada uno?
 
-_(tu respuesta)_
+El pago de madrugada dio 0,9996 y pasó a revisión. El de la tarde, 0,0159 y quedó aprobado.
 
 **Respuesta 2:** el servicio devuelve la decisión (`revisar`) además de la probabilidad. ¿Qué gana la app con eso? ¿Qué tendría que cambiar si la empresa decide mañana que el umbral es 0.20?
 
-_(tu respuesta)_
+La app aplica una política consistente al recibir la decisión. Para usar 0,20 se cambia el umbral del servicio y se verifica el efecto sobre costos y volumen antes de desplegar.
 
 **Respuesta 3:** el mismo pago, evaluado por este servicio y por el lote de la sesión pasada, ¿da la misma probabilidad? ¿Qué tiene que ser igual en los dos para que así sea?
 
-_(tu respuesta)_
+Lote y API deben usar el mismo artefacto, columnas, transformaciones y regla de redondeo. Una probabilidad no redondeada muy próxima al umbral puede cambiar la decisión si el lote decide después del redondeo.
 
 **Si terminas antes:** manda a `/evaluar_pago` un pago con `"monto": "cuarenta"`. ¿Qué responde el servicio, y qué línea de `servicio_fraude.py` produce esa respuesta?
 
-_(tu respuesta)_
+El contenedor devolvió HTTP 422, tipo `float_parsing`, en `body.monto`, al intentar convertir «cuarenta» según la declaración `monto: float`.
 
 ## Ejercicio 3: el servicio de tu proyecto
 
@@ -126,11 +130,11 @@ En `proyecto/README.md`, agrega la sección **Cómo correr el servicio**: cómo 
 
 **¿Qué datos recibe tu servicio, y cuáles de tus features calcula él mismo? ¿Cómo sabes que las calcula igual que en el entrenamiento?**
 
-_(tu respuesta)_
+Recibe años de publicación e inicio, número de autores y campos académicos. La API importa la misma función para calcular antigüedad y afinidad que el entrenamiento. [Código y ejecución](../proyecto_aplicado/README.md)
 
 **Pega una petición a tu servicio corriendo en el contenedor, y su respuesta:**
 
-_(tu respuesta)_
+POST /predecir con `{"publication_year":2024,"award_start_year":2020,"authors_count":3,"work_field_name":"Salud","award_field_name":"Salud"}` respondió 200 con `{"probabilidad_vinculo":0.4829477454769918}`. Se usaron metadatos construidos a mano y el modelo de la muestra funcional.
 
 ## Antes de la próxima sesión
 
@@ -138,4 +142,4 @@ _(tu respuesta)_
 
 Tu servicio carga `modelo.joblib`, el archivo que exportaste hoy. Si la semana que viene reentrenas y vuelves a exportar, el archivo se reemplaza. Si mañana un usuario reclama por una predicción de hoy, ¿cómo sabrías qué modelo la produjo? ¿Y cómo volverías al modelo anterior si el nuevo resulta peor?
 
-_(tu respuesta)_
+Guardaría el identificador de la versión en cada respuesta y registro, además de la corrida que produjo el artefacto. Un alias permite volver a una versión preservada y reiniciar el servicio con ella.

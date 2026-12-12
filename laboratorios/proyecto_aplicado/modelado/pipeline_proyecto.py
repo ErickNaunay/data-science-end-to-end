@@ -6,7 +6,10 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from datos_proyecto import cargar_desarrollo
+if __package__:
+    from .datos_proyecto import cargar_desarrollo
+else:
+    from datos_proyecto import cargar_desarrollo
 
 OBJETIVO = "label"
 NUMERICAS = ["antiguedad", "authors_count"]

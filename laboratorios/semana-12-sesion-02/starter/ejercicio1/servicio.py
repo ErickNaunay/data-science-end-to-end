@@ -14,7 +14,8 @@ from datetime import datetime
 
 import joblib
 import pandas as pd
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+import numpy as np
 from pydantic import BaseModel
 
 from features_taxis import agregar_features
@@ -37,6 +38,10 @@ class Viaje(BaseModel):
     # datetime, para que una fecha mal escrita se rechace) y las zonas son
     # obligatorias; distancia_km, pasajeros y metodo_pago pueden llegar
     # vacios (la preparacion los imputa), con valor por defecto None.
+    fecha_hora_inicio: datetime
+    distancia_km: float | None = None
+    pasajeros: int | None = None
+    metodo_pago: str | None = None
     zona_origen: str
     zona_destino: str
 
@@ -51,6 +56,9 @@ def predecir(viaje: Viaje):
     # TODO 2: convierte el viaje en un DataFrame de una fila
     # (viaje.model_dump() lo da como diccionario), agrega las features y
     # estima la tarifa con el modelo.
-    tarifa = 0.0
+    if modelo is None:
+        raise HTTPException(503, "Modelo no disponible")
+    datos = pd.DataFrame([viaje.model_dump()]).fillna(np.nan)
+    tarifa = modelo.predict(agregar_features(datos)[NUMERICAS + YA_LISTAS + CATEGORICAS])[0]
 
     return {"tarifa_estimada": round(float(tarifa), 2)}

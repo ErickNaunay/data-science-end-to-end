@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+WORKDIR /app
+COPY servicio/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY modelado/pipeline_proyecto.py modelado/datos_proyecto.py ./modelado/
+COPY servicio/api.py servicio/modelo.joblib ./servicio/
+EXPOSE 8000
+CMD ["uvicorn", "servicio.api:app", "--host", "0.0.0.0", "--port", "8000"]
