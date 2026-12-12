@@ -22,17 +22,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué preguntas responde la exploración de datos antes de entrenar cualquier modelo?**
 
-_(tu respuesta)_
+¿Qué representa cada fila, qué valores y faltantes aparecen, qué observaciones se repiten y qué relaciones requieren explicación? Miriam Santos propone contrastar estas observaciones antes de elegir las transformaciones del modelo. [Artículo de la autora](https://www.kdnuggets.com/2023/06/data-scientist-essential-guide-exploratory-data-analysis.html)
 
 **El artículo distingue la exploración de una sola variable de la exploración de la relación entre dos. ¿Qué herramienta propone para cada una?**
 
-_(tu respuesta)_
+Un histograma muestra la distribución de una variable numérica. Para dos variables numéricas, una dispersión permite detectar bandas y grupos que un único coeficiente de correlación ocultaría.
 
 ## Pregunta de apertura
 
 Entrenas un modelo que predice la tarifa de un viaje en taxi. Sin que lo sepas, 15 de los 3000 viajes tienen una tarifa de 999.99 por un error de captura. ¿Qué le pasa al modelo? ¿Lo notarías mirando solo su resultado final?
 
-_(tu respuesta)_
+Los 15 errores elevarían el promedio y tendrían mucho peso en una pérdida cuadrática. Un único error promedio de prueba podría disimularlos. Revisaría los casos de mayor residuo y la distribución de tarifas.
 
 ## Ejercicio 1: resumen, distribución y atípicos
 
@@ -40,33 +40,33 @@ Notebook: [`starter/ejercicio1_explorar.ipynb`](./starter/ejercicio1_explorar.ip
 
 **Respuesta 1 (TODO 1), antes de ver la solución:** en `describe()`, ¿qué dos valores de la tabla te harían sospechar de un error sin necesidad de graficar nada?
 
-_(tu respuesta)_
+Señales que buscaría en el resumen: un máximo de tarifa muy alejado del cuartil superior y una duración mínima negativa. Observados: USD 999,99 y −74 minutos.
 
 **Respuesta 2 (TODO 2):** mira el histograma después del TODO 2. ¿Por qué casi todo el histograma queda comprimido a la izquierda?
 
-_(tu respuesta)_
+Las 15 tarifas de USD 999,99 estiran el eje horizontal. Con 50 barras de igual ancho, gran parte de los viajes ocupa los primeros intervalos.
 
 **Respuesta 3 (TODO 3 y 4):** la regla del IQR marca más de 300 viajes con tarifa atípica. ¿Esperas que todos sean errores? ¿Cómo lo averiguarías?
 
-_(tu respuesta)_
+Contrastaría los atípicos con su ruta, distancia y duración. Una banda horizontal asociada a la misma ruta apunta a una regla tarifaria legítima.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota el límite superior, cuántos atípicos marcó y cómo se reparten)_
+Q1 = 13,99, Q3 = 32,5525 e IQR = 18,5625. El límite superior de 60,39625 marca 334 viajes. Hay 15 errores de USD 999,99, 302 tarifas de USD 70 y 17 tarifas altas adicionales. También hay 10 duraciones negativas. Al quitar únicamente los dos errores confirmados quedan 2.975 viajes.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: relaciones entre variables
 
@@ -74,15 +74,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_relaciones.ipynb`](./starter/ej
 
 **Hallazgo 1: qué muestra el gráfico de distancia contra tarifa, además de la tendencia general.**
 
-_(tu hallazgo, con el número que lo confirma)_
+La correlación distancia–tarifa es 0,960. Se distinguen 300 puntos a USD 70 en distintas distancias y 25 viajes con distancia registrada como cero. Conviene identificar la ruta fija y tratar la distancia cero como dato por revisar.
 
 **Hallazgo 2: qué pasa con la propina según el método de pago, y si crees que describe a los pasajeros o al sistema que registra los datos.**
 
-_(tu hallazgo, con el número que lo confirma)_
+Los 888 pagos en efectivo registran cero propina. Los 2.027 pagos con tarjeta registran una media de USD 4,73 y ninguno tiene propina cero. Otros 60 viajes carecen de método. El registro electrónico podría omitir propinas en efectivo; esta tabla no permite conocer cuánto entregaron esos pasajeros.
 
 **Hallazgo 3: la duración tiene una correlación con la tarifa tan alta como la distancia. Si el modelo tiene que estimar la tarifa en el momento en que alguien pide el taxi, ¿puede usar la duración?**
 
-_(tu respuesta)_
+La duración final tiene correlación 0,956, pero se conoce al terminar el viaje. Para una cotización usaría la distancia estimada de la ruta y la hora de solicitud. Hay 119 conteos de pasajeros vacíos y 19 en cero que merecen tratamiento explícito.
 
 ## Ejercicio 3: explora el dataset de tu proyecto
 
@@ -102,7 +102,7 @@ En el paso 5 del notebook, para cada hallazgo: una celda de código con el núme
 
 **Ruta de tu notebook de exploración en tu fork:**
 
-_(tu respuesta)_
+Adaptación de la ruta oficial de los ejercicios 3 a `laboratorios/proyecto_aplicado/`. Configura `GRANTMATCH_ROOT` con la raíz del clon de GrantMatch antes de abrir el kernel. Se verificó la muestra de 400 publicaciones, 7.700 pares y 1.540 vínculos positivos. [Notebook de exploración](../proyecto_aplicado/modelado/explorar_proyecto.ipynb)
 
 ## Antes de la próxima sesión
 
@@ -110,4 +110,4 @@ _(tu respuesta)_
 
 La tarifa fija de JFK y la hora del día no existen como columnas del dataset de taxis. ¿Cómo le darías esa información a un modelo?
 
-_(tu respuesta)_
+Construiría un indicador de ruta entre JFK y Manhattan, en ambos sentidos. Extraería la hora local y la representaría con seno y coseno; añadiría un indicador de hora pico laborable.
