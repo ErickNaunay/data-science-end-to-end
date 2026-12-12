@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué distingue un sistema de predicción batch de uno online? Da un ejemplo de cada uno.**
 
-_(tu respuesta)_
+Un lote puntúa un conjunto conocido de casos en un horario acordado, como las reservas de mañana. Un servicio en línea puntúa cuando llega la petición, como autorizar un cobro. Aplicación del criterio al caso del laboratorio.
 
 **¿Qué limitación tiene el sistema batch que el online resuelve, y qué cuesta resolverla?**
 
-_(tu respuesta)_
+Un lote sirve el último cálculo publicado. Para incorporar una solicitud nueva al instante, el servicio necesita disponibilidad, capacidad y monitoreo durante toda la ventana de uso.
 
 ## Pregunta de apertura
 
 La app de taxis usa dos modelos: uno estima la tarifa antes de pedir el viaje, otro decide si un pago es fraude. ¿Alguno de los dos se podría calcular una vez por noche para todos los casos posibles? ¿Cuál tiene que responder en el momento, y en cuánto tiempo?
 
-_(tu respuesta)_
+Las reservas cerradas pueden esperar a la noche. Una decisión que pretenda detener el cargo debe llegar antes de autorizarlo; su presupuesto de latencia depende del sistema de pagos.
 
 ## Ejercicio 1: la tarifa de los viajes programados, por lotes
 
@@ -50,37 +50,37 @@ pytest -v
 
 **Respuesta 1 (antes de los TODO):** sin resolver, `predecir_lote.py` escribe una tabla con una sola columna, y `pytest` dice `1 failed, 2 passed`. ¿Cómo pueden pasar dos pruebas si el script no estima ninguna tarifa?
 
-_(tu respuesta)_
+La ejecución inicial dio una prueba fallida y dos aprobadas. Las dos aprobadas ejecutaban la función pero carecían de aserciones; por eso aceptaban una tabla sin predicción.
 
 **Respuesta 2 (TODO 1 y 2):** 4 de los 60 viajes no tienen pasajeros y 2 no tienen método de pago. ¿Esperas que el script falle en esos viajes, que los salte, o que les estime una tarifa? ¿Por qué?
 
-_(tu respuesta)_
+El pipeline entrenado imputa los valores ausentes y conserva una predicción por viaje.
 
 **Respuesta 3 (TODO 3):** todas las filas de la tabla llevan la misma `version_modelo`. ¿Para qué guardarla en cada fila?
 
-_(tu respuesta)_
+Guardar la huella junto a cada fila permite auditar una tarifa aun después de combinar lotes generados por versiones distintas.
 
 **Respuesta 4 (TODO 4 y 5):** antes de escribir las dos pruebas, ¿qué cambio en `predecir_lote.py` haría fallar la del `TODO 4`? ¿Y la del `TODO 5`?
 
-_(tu respuesta)_
+Eliminar, duplicar o reordenar viajes rompe la prueba de identificadores. Una estimación nula, una tarifa incorrecta del modelo de prueba o una versión mal propagada rompe la prueba del viaje incompleto.
 
 **Lo que mostró el lote:**
 
-_(anota la versión del modelo, la tarifa más baja, la más alta, y qué tarifa recibieron los viajes sin pasajeros)_
+Las 60 tarifas de la versión `9517b8cabde3` van de USD 4,67 a 70,26. Los viajes sin pasajeros 90023, 90024, 90025 y 90048 recibieron USD 33,94, 29,88, 25,80 y 17,58.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: la cola de revisión de fraude
 
@@ -88,19 +88,19 @@ Solo o en pareja. Carpeta: [`starter/ejercicio2/`](./starter/ejercicio2/). Cada 
 
 **Respuesta 1:** ¿cuántos pagos quedaron en la cola de revisión? ¿Cuántos fraudes esperarías encontrar en los 300 pagos, si la proporción es la de la Semana 11?
 
-_(tu respuesta)_
+Quedaron 26 de 300 pagos en la cola. Con 295 fraudes por 6.000 pagos en la referencia esperaríamos unos 14,75 fraudes en 300. El tamaño de la cola cuenta alertas, no fraudes confirmados.
 
 **Respuesta 2:** este modelo corre por lotes, una vez al día. ¿Qué pierde la empresa por no evaluar cada pago en el momento en que ocurre? ¿Qué tendría que pasar con la revisión para que eso importe?
 
-_(tu respuesta)_
+El lote permite investigar, pero un pago ya cobrado puede ocasionar un contracargo. La decisión en línea aporta valor si operaciones puede intervenir antes de que el pago sea irreversible.
 
 **Respuesta 3:** la prueba de la cola de revisión arma su propia tabla de cuatro pagos con probabilidades escritas a mano, en vez de usar el modelo. ¿Qué gana la prueba con eso?
 
-_(tu respuesta)_
+Con probabilidades escritas a mano se comprueban orden y límite inclusivo independientemente de cómo cambie el algoritmo de entrenamiento.
 
 **Si terminas antes:** sube `UMBRAL` a 0.50 y vuelve a correr `puntuar_pagos.py`. ¿Cuántos pagos quedan en la cola? ¿Siguen pasando todas las pruebas? ¿Por qué?
 
-_(tu respuesta)_
+El mismo archivo puntuado deja 13 pagos a 0,50. Las pruebas de cola reciben su propio umbral y exigen que el límite se incluya. El escenario oficial conserva 0,10.
 
 ## Ejercicio 3: el despliegue y las pruebas de tu proyecto
 
@@ -131,15 +131,15 @@ El archivo [`.github/workflows/pruebas.yml`](../../.github/workflows/pruebas.yml
 
 **Pega el enlace a la ejecución de GitHub Actions donde pasan tus pruebas:**
 
-_(tu respuesta)_
+Verificación local: tres pruebas del proyecto. El workflow oficial apunta a `psets/proyecto`; la carpeta adaptada se valida con `python -m pytest laboratorios/proyecto_aplicado -v` desde la raíz.
 
 **¿Qué patrón elegiste para tu proyecto, y qué número de latencia lo decide?**
 
-_(tu respuesta)_
+Lote semanal de pares conocidos al cierre, con objetivo propuesto de 24 h para que curación reciba el listado. [Decisión de despliegue](../proyecto_aplicado/docs/despliegue.md)
 
 **Rompe a propósito una de tus pruebas (cambia un valor esperado), haz push y mira qué pasa en GitHub. Después arréglala. ¿Qué te dijo GitHub, y dónde lo viste?**
 
-_(tu respuesta)_
+La demostración de fallo en GitHub requiere un push y queda fuera del encargo. Localmente se observó cómo las aserciones distinguen una salida incompleta. [Pruebas del proyecto](../proyecto_aplicado/modelado/test_pipeline_proyecto.py)
 
 ## Antes de la próxima sesión
 
@@ -147,4 +147,4 @@ _(tu respuesta)_
 
 Hoy la app lee las tarifas de una tabla calculada de noche. Pero cuando un pasajero escribe un destino que no estaba reservado, no hay ninguna fila que leer. ¿Qué tendría que existir para que la app le pregunte al modelo en ese momento, y qué le mandaría?
 
-_(tu respuesta)_
+Una API recibiría fecha y hora de salida, zonas, distancia planificada y campos opcionales. Respondería con la tarifa del modelo preparado.

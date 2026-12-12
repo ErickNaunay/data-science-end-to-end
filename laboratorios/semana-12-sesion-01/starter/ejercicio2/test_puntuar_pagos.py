@@ -43,12 +43,14 @@ def test_una_fila_por_pago():
     pagos = pagos_de_prueba()
     puntuados = puntuar_lote(modelo_de_prueba(), pagos, "abc123")
     # Comprueba que hay una fila por pago, con los mismos id_pago y en el
-    # mismo orden.
+    assert puntuados.id_pago.tolist() == pagos.id_pago.tolist()
 
 
 def test_probabilidades_entre_0_y_1():
     puntuados = puntuar_lote(modelo_de_prueba(), pagos_de_prueba(), "abc123")
-    # Comprueba que toda probabilidad_fraude esta entre 0 y 1.
+    assert puntuados.probabilidad_fraude.between(0, 1).all()
+    assert puntuados.probabilidad_fraude.eq(0.25).all()
+    assert puntuados.version_modelo.eq("abc123").all()
 
 
 def test_cola_de_revision():
@@ -59,4 +61,4 @@ def test_cola_de_revision():
     })
     cola = a_revisar(puntuados, 0.10)
     # Comprueba que en la cola quedan los pagos 4, 2 y 3, en ese orden: el
-    # 0.10 entra porque el umbral incluye el limite, y el 0.05 no.
+    assert cola.id_pago.tolist() == [4, 2, 3]
