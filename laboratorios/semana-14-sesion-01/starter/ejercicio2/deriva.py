@@ -20,7 +20,11 @@ def proporciones_numericas(valores, cortes):
     # TODO 1: quita los None, cuenta con np.histogram usando como bins
     # [-np.inf] + cortes + [np.inf], y divide por el total. Si no queda
     # ningun valor, devuelve un arreglo de ceros del largo correcto.
-    return np.zeros(len(cortes) + 1)
+    limpios = [v for v in valores if v is not None and not np.isnan(v)]
+    if not limpios:
+        return np.zeros(len(cortes) + 1)
+    conteo, _ = np.histogram(limpios, bins=[-np.inf] + list(cortes) + [np.inf])
+    return conteo / conteo.sum()
 
 
 def proporciones_categoricas(valores, categorias):
@@ -29,14 +33,19 @@ def proporciones_categoricas(valores, categorias):
     casilla, pero si en el total."""
     # TODO 2: cuenta cuantos valores hay de cada categoria y divide por la
     # cantidad total de valores.
-    return np.zeros(len(categorias))
+    if not valores:
+        return np.zeros(len(categorias))
+    total = len(valores)
+    return np.array([sum(1 for v in valores if v == c) / total for c in categorias], dtype=float)
 
 
 def psi(referencia, actual):
     """El PSI entre dos listas de proporciones, con MINIMO en las casillas
     vacias, como en el notebook."""
     # TODO 3: la misma funcion del notebook.
-    return 0.0
+    ref = np.clip(np.asarray(referencia, dtype=float), MINIMO, None)
+    act = np.clip(np.asarray(actual, dtype=float), MINIMO, None)
+    return float(np.sum((act - ref) * np.log(act / ref)))
 
 
 class MonitorDeDeriva:
@@ -52,6 +61,12 @@ class MonitorDeDeriva:
         deja solo los ultimos `ventana`."""
         # Agrega la distancia (aunque sea None) y la zona del viaje, y si
         # alguna lista pasa de `ventana` elementos, quita los mas viejos.
+        self.distancias.append(viaje.get("distancia_km"))
+        self.zonas.append(viaje.get("zona_origen"))
+        if len(self.distancias) > self.ventana:
+            self.distancias = self.distancias[-self.ventana:]
+        if len(self.zonas) > self.ventana:
+            self.zonas = self.zonas[-self.ventana:]
 
     def estado(self):
         """Un diccionario con "viajes_en_ventana", "psi" (un diccionario con
@@ -62,4 +77,15 @@ class MonitorDeDeriva:
         # Calcula los dos PSI contra self.referencia (sus "proporciones",
         # con los "cortes" o las "categorias" de cada feature) y arma el
         # diccionario.
-        return {"viajes_en_ventana": len(self.zonas), "psi": {}, "alerta": False}
+        if not self.zonas:
+            return {"viajes_en_ventana": 0, "psi": {}, "alerta": False}
+        p_dist = proporciones_numericas(self.distancias, self.referencia["distancia_km"]["cortes"])
+        p_zona = proporciones_categoricas(self.zonas, self.referencia["zona_origen"]["categorias"])
+        psi_dist = round(psi(self.referencia["distancia_km"]["proporciones"], p_dist), 4)
+        psi_zona = round(psi(self.referencia["zona_origen"]["proporciones"], p_zona), 4)
+        alerta = len(self.zonas) >= self.ventana and (psi_dist > self.umbral or psi_zona > self.umbral)
+        return {
+            "viajes_en_ventana": len(self.zonas),
+            "psi": {"distancia_km": psi_dist, "zona_origen": psi_zona},
+            "alerta": bool(alerta),
+        }

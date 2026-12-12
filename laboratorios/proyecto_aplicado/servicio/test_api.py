@@ -4,10 +4,15 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from monitoreo.deriva import MonitorDeDeriva
 from servicio import api
 
 PAR = {"publication_year": 2024, "award_start_year": 2020, "authors_count": 3,
        "work_field_name": "Salud", "award_field_name": "Salud"}
+REFERENCIA_PRUEBA = {
+    "antiguedad": {"cortes": [2.0, 5.0], "proporciones": [0.3, 0.4, 0.3]},
+    "afinidad_campo": {"categorias": ["igual", "distinto", "desconocido"], "proporciones": [0.5, 0.5, 0.0]},
+}
 
 
 class ModeloPrueba:
@@ -25,6 +30,7 @@ def cliente(monkeypatch, tmp_path):
     monkeypatch.setattr(api, "version_modelo", "7")
     monkeypatch.setattr(api, "RUTA_REGISTRO", tmp_path / "predicciones.jsonl")
     monkeypatch.setattr(api, "metricas", api.Metricas())
+    monkeypatch.setattr(api, "monitor_deriva", MonitorDeDeriva(REFERENCIA_PRUEBA, ventana=4, umbral=0.15))
     return TestClient(api.app)
 
 
@@ -68,3 +74,13 @@ def test_metricas_separa_validacion_y_servidor(cliente, monkeypatch):
     assert resumen["errores_servidor"] == 1
     assert resumen["latencia_p50_ms"] >= 0
     assert resumen["latencia_p95_ms"] >= resumen["latencia_p50_ms"]
+
+
+def test_deriva_alerta_en_ventana_sesgada(cliente):
+    assert cliente.get("/deriva").json() == {"pares_en_ventana": 0, "psi": {}, "alerta": False}
+    for _ in range(4):
+        assert cliente.post("/predecir", json=PAR).status_code == 200
+    estado = cliente.get("/deriva").json()
+    assert estado["pares_en_ventana"] == 4
+    assert estado["psi"]["afinidad_campo"] > 0.15
+    assert estado["alerta"] is True

@@ -13,6 +13,7 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 from modelado.pipeline_proyecto import agregar_features
+from monitoreo.deriva import MonitorDeDeriva
 
 CARPETA = Path(__file__).resolve().parent
 RUTA = CARPETA / "modelo.joblib"
@@ -20,6 +21,12 @@ modelo = joblib.load(RUTA) if RUTA.is_file() else None
 archivo_version = CARPETA / "modelo_version.txt"
 version_modelo = archivo_version.read_text().strip() if archivo_version.exists() else None
 RUTA_REGISTRO = Path(os.environ.get("RUTA_REGISTRO", str(CARPETA.parent / "monitoreo" / "predicciones.jsonl")))
+RUTA_REFERENCIA = CARPETA.parent / "monitoreo" / "referencia_deriva.json"
+monitor_deriva = (
+    MonitorDeDeriva(json.loads(RUTA_REFERENCIA.read_text(encoding="utf-8")))
+    if RUTA_REFERENCIA.is_file()
+    else None
+)
 
 
 class Metricas:
@@ -76,6 +83,13 @@ def ver_metricas():
     return metricas.resumen()
 
 
+@app.get("/deriva")
+def ver_deriva():
+    if monitor_deriva is None:
+        return {"pares_en_ventana": 0, "psi": {}, "alerta": False}
+    return monitor_deriva.estado()
+
+
 @app.post("/predecir")
 def predecir(par: Par):
     if modelo is None:
@@ -96,4 +110,6 @@ def predecir(par: Par):
     ruta.parent.mkdir(parents=True, exist_ok=True)
     with ruta.open("a", encoding="utf-8") as archivo:
         archivo.write(json.dumps(registro) + "\n")
+    if monitor_deriva is not None:
+        monitor_deriva.registrar(x.iloc[0].to_dict())
     return {"id_prediccion": id_prediccion, "probabilidad_vinculo": p, "version_modelo": version_modelo}
