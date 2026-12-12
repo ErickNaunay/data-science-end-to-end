@@ -30,17 +30,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué tres cosas hay que versionar en un proyecto de machine learning, y con qué herramienta versiona el autor cada una?**
 
-_(tu respuesta)_
+Se deben versionar código, datos y artefactos de modelo. En este laboratorio usamos Git para código, una huella y un snapshot para datos, y MLflow para modelo y corrida. La lectura elige Git para el código, DVC para los datos y MLflow para los modelos. [Lectura consultada](https://www.deepseekpro.org/guide/version-controlling-in-practice-data-ml-model-and-code/)
 
 **¿Por qué no alcanza con Git para versionar los datos?**
 
-_(tu respuesta)_
+Git identifica revisiones de código, pero no basta una revisión para identificar el contenido de un CSV externo o reproducir un artefacto binario grande. Se conserva la huella y el acceso al snapshot.
 
 ## Pregunta de apertura
 
 Dos compañeros reportan errores distintos para "el mismo" gradient boosting sobre los mismos datos de taxis. ¿Qué tendrías que saber de cada corrida para descubrir por qué no coinciden?
 
-_(tu respuesta)_
+Compararía primero la huella de los datos, la semilla de partición, las variables y los hiperparámetros. Luego comprobaría la versión de la preparación y de las dependencias.
 
 ## Ejercicio 1: registrar cada corrida con MLflow
 
@@ -48,33 +48,37 @@ Notebook: [`starter/ejercicio1_registrar_corridas.ipynb`](./starter/ejercicio1_r
 
 **Respuesta 1 (antes de los TODO):** sin resolver, el notebook entrena los tres modelos e imprime sus errores. ¿Cuál de los dos gradient boosting tiene razón? ¿Qué parte de la salida te permite saberlo, y qué parte no?
 
-_(tu respuesta)_
+Ambos MAE pueden ser correctos. La consola inicial ya muestra las semillas 42 y 7, pero no conserva por sí sola los artefactos ni el historial.
 
 **Respuesta 2 (TODO 2 y 3):** de todo lo que se puede registrar de una corrida, ¿qué crees que explica la diferencia entre los dos gradient boosting? ¿Qué parámetro esperas ver distinto en la tabla del paso 5?
 
-_(tu respuesta)_
+Al conservar la misma huella y los mismos hiperparámetros cambia la semilla de la división; el modelo aprende y se evalúa sobre viajes distintos.
 
 **Respuesta 3 (TODO 4):** el registro ya tiene los parámetros y las métricas. ¿Para qué guardar además el modelo entrenado?
 
-_(tu respuesta)_
+Conservar el pipeline exacto permite puntuar otra vez o servir el modelo, incluso si en el futuro cambia el código de entrenamiento.
 
 **Lo que mostró la tabla del paso 5:**
 
-_(anota el error en prueba, la semilla de la división y la huella de los datos de cada corrida)_
+| Modelo | Semilla | Huella MD5 abreviada | MAE en prueba |
+|---|---:|---|---:|
+| Bosque | 42 | cc636c7813cf | 1,3016 |
+| Boosting | 42 | cc636c7813cf | 1,2754 |
+| Boosting | 7 | cc636c7813cf | 1,1867 |
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: comparar con evidencia y elegir
 
@@ -82,19 +86,19 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_comparar_y_elegir.ipynb`](./sta
 
 **Respuesta 1:** ¿qué modelo quedó primero en el registro, y por cuánto le gana al segundo?
 
-_(tu respuesta)_
+La red obtuvo MAE 1,169505 y boosting 1,275352. La ventaja de la red fue USD 0,105847 por viaje.
 
 **Respuesta 2:** el paso 5 carga el modelo ganador desde el registro y vuelve a calcular su error. ¿Qué te garantiza que coincida con el número registrado? ¿Qué no te garantiza sobre ese modelo?
 
-_(tu respuesta)_
+El artefacto del run `dbecd7bf58994653b02915ca22d30891` produjo 1,169505229635501 sobre la misma prueba. Esto verifica la recuperación, pero la generalización a semanas futuras requiere evaluación temporal.
 
 **Respuesta 3:** si mañana alguien cambia una fila de `viajes_features.csv` y vuelve a entrenar, ¿cómo lo notarías mirando solo el registro?
 
-_(tu respuesta)_
+Una modificación de contenido cambia la huella. Los parámetros de cada corrida conservan la huella usada, incluso si el nombre del archivo permanece igual.
 
 **Si terminas antes:** abre la interfaz de MLflow (pestaña **Ports**, puerto 5050), entra al experimento `tarifa-taxis-comparacion`, selecciona las cinco corridas y compáralas lado a lado con **Compare**. Además del error, ¿qué te dice el registro de la red neuronal que no te diría una tabla escrita a mano?
 
-_(tu respuesta)_
+El registro conserva el tiempo, hiperparámetros completos, identidad de la corrida y artefacto del pipeline. Comparé los cinco registros mediante el cliente MLflow.
 
 ## Ejercicio 3: el registro de tu proyecto
 
@@ -119,11 +123,11 @@ La tabla de corridas de tu experimento, exportada con `mlflow.search_runs(...).t
 
 **¿Qué modelo elegiste como final? Escribe su `run_id` y los números del registro que sostienen la decisión.**
 
-_(tu respuesta)_
+En la muestra funcional ganó el bosque limitado con AP interna 0,273076 frente a 0,265263 del bosque libre. Corrida `c063293eb02b431b93ab651a62c9da1c`. La carga del artefacto reprodujo el AP. [Tabla de corridas](../proyecto_aplicado/modelado/corridas_proyecto.csv)
 
 **Si otra persona clona tu repositorio, ¿qué necesita para obtener exactamente el mismo número? ¿Qué de eso quedó registrado en MLflow y qué no?**
 
-_(tu respuesta)_
+Se necesita acceso a la muestra cuya huella aparece en el registro, semilla 42, la misma división agrupada y dependencias del curso. El clon contiene el código y la tabla, mientras que los artefactos viven en el servidor MLflow local. [Notebook de experimentos](../proyecto_aplicado/modelado/experimentos_proyecto.ipynb)
 
 ## Antes de la próxima sesión
 
@@ -131,4 +135,4 @@ _(tu respuesta)_
 
 Hoy elegiste el modelo con menor error sobre los 595 viajes de prueba. ¿Cuánto cambiaría ese error si la división hubiera sido otra? ¿Lo viste en algún lado del registro?
 
-_(tu respuesta)_
+En boosting, cambiar 42 por 7 redujo el MAE de 1,2754 a 1,1867. Dos mediciones documentan sensibilidad a la partición, sin estimar todavía toda su dispersión.
