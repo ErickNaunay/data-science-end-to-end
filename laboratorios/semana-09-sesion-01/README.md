@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué diferencia a una feature que tiene sentido de negocio de una que solo mejora una métrica?**
 
-_(tu respuesta)_
+Guillaume Colley propone variables que representen un comportamiento reconocible y que pueda explicarse a quien toma la decisión. Su aportación predictiva se comprueba después, en validación. [Lectura](https://medium.com/data-science/feature-engineering-that-makes-business-sense-419b9403236e)
 
 **Elige uno de los ejemplos del artículo: ¿qué conocimiento del negocio traduce a una columna, y cómo?**
 
-_(tu respuesta)_
+El número de compras en línea oculta cuánto compra cada cliente. Dividir las compras en línea por sus compras totales distingue la preferencia por el canal de la frecuencia general de compra.
 
 ## Pregunta de apertura
 
 La exploración encontró dos patrones que no existen como columnas: la tarifa fija entre JFK y Manhattan, y viajes que cuestan más por kilómetro a ciertas horas. El modelo solo ve columnas. ¿Cómo le das esa información?
 
-_(tu respuesta)_
+Combinaría origen y destino para marcar JFK–Manhattan y extraería la hora y el día para identificar la congestión esperada.
 
 ## Ejercicio 1: features de fecha y hora
 
@@ -42,33 +42,33 @@ Notebook: [`starter/ejercicio1_features_tiempo.ipynb`](./starter/ejercicio1_feat
 
 **Respuesta 1 (TODO 4), antes de ver la solución:** si dejas la hora como un número del 0 al 23, ¿qué tan lejos queda la hora 23 de la hora 0 para un modelo que mide distancias entre números? ¿Y en el reloj?
 
-_(tu respuesta)_
+Como enteros, 23 y 0 quedan a 23 unidades. En el reloj hay una sola hora entre ellos.
 
 **Respuesta 2 (TODO 3):** sin el TODO 3, el Paso 4 muestra un solo grupo. Con la hora pico construida, ¿esperas que la tarifa por kilómetro sea más alta o más baja en hora pico? ¿Por qué, si la tarifa depende de la distancia y de la duración?
 
-_(tu respuesta)_
+Espero una mediana más alta en hora pico: un kilómetro en tráfico suele requerir más minutos facturables.
 
 **Respuesta 3:** la duración del viaje no existe al pedir el taxi, pero la hora sí. ¿Qué parte de lo que la duración le diría al modelo puede traer `es_hora_pico`?
 
-_(tu respuesta)_
+La hora pico es una aproximación a la congestión esperada. Dos viajes a la misma hora aún pueden tardar tiempos distintos.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota la tarifa por kilómetro en cada grupo y las dos distancias del Paso 5)_
+La mediana fue de USD 3,22/km fuera de pico y USD 3,52/km en pico. En el círculo unitario, 23–0 y 11–12 distan 0,26. Como enteros sus distancias son 23 y 1.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: zona, codificación y disponibilidad
 
@@ -76,15 +76,15 @@ Solo o en pareja. Notebook: [`starter/ejercicio2_features_zona.ipynb`](./starter
 
 **Respuesta 1:** ¿cuántos viajes tienen `es_tarifa_fija` en 1, y qué tarifa mínima y máxima tienen? ¿Qué te dice eso sobre lo que un modelo lineal puede aprender con esta columna?
 
-_(tu respuesta)_
+Hay 300 viajes de tarifa fija, con mínimo y máximo de USD 70. El indicador permite un desplazamiento de nivel en la regresión. Para que la tarifa sea constante a cualquier distancia hacen falta interacciones o una regla explícita.
 
 **Respuesta 2:** ¿cuántas columnas crea one-hot para la zona de origen, y cuántas la codificación ordinal? Si el modelo es una regresión lineal, ¿cuál de las dos usarías, y por qué la otra le da información falsa?
 
-_(tu respuesta)_
+One-hot produce ocho columnas. La codificación ordinal usa una y asigna distancias artificiales entre barrios. Para regresión lineal usaría indicadores por zona.
 
 **Respuesta 3:** ¿qué columnas del dataset no existen al pedir el taxi? ¿Qué pasaría con el modelo si las usaras para entrenar?
 
-_(tu respuesta)_
+Al solicitar el viaje aún faltan duración real, tarifa final y propina. Su correlación en entrenamiento daría una evaluación irreal. Se supone que la distancia es la planificada y el medio de pago está seleccionado en la reserva. El identificador sirve para trazabilidad.
 
 ## Ejercicio 3: dos features para tu proyecto
 
@@ -104,7 +104,7 @@ Debajo de cada feature: de qué hallazgo o conocimiento del dominio sale, qué e
 
 **Ruta de tu notebook de features en tu fork:**
 
-_(tu respuesta)_
+En la muestra, los pares con campo conocido coincidente tienen 51,85 % de vínculos y los de campos distintos 5,37 %. Solo hay 54 y 149 pares en esos grupos. La antigüedad media disponible fue 4,01 años para positivos y 5,09 para negativos. [Notebook del proyecto aplicado](../proyecto_aplicado/modelado/features_proyecto.ipynb)
 
 ## Antes de la próxima sesión
 
@@ -112,4 +112,4 @@ _(tu respuesta)_
 
 Para escalar la distancia antes de entrenar, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
-_(tu respuesta)_
+La media y la desviación deben aprenderse solo con entrenamiento. Se reutilizan para transformar validación y reservas nuevas.
