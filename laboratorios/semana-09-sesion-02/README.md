@@ -24,17 +24,17 @@ A partir de la lectura previa:
 
 **Según el artículo, ¿qué es la fuga de información, y por qué un modelo con fuga puede verse excelente en la evaluación y fallar en producción?**
 
-_(tu respuesta)_
+La evaluación se contamina cuando el ajuste usa información que solo existiría en validación o después de la predicción. El desempeño medido deja de representar una solicitud nueva. [Lectura de Andreas Lukita](https://towardsdatascience.com/the-dreaded-antagonist-data-leakage-in-machine-learning-5f08679852cc/)
 
 **El artículo describe varias formas en que se produce una fuga. ¿Cuál de ellas viste la sesión pasada con la duración del viaje?**
 
-_(tu respuesta)_
+La duración observada al llegar sería información futura en una cotización al salir. Es una fuga por disponibilidad temporal.
 
 ## Pregunta de apertura
 
 Para escalar la distancia, le restas la media y la divides por la desviación estándar. ¿Con qué viajes calculas esa media: con todos, o solo con los de entrenamiento? ¿Cambia algo?
 
-_(tu respuesta)_
+Aprendo media y desviación con entrenamiento y las conservo para transformar los demás viajes.
 
 ## Ejercicio 1: encontrar y corregir la fuga
 
@@ -47,33 +47,33 @@ python3 ejercicio1_fuga.py
 
 **Respuesta 1, antes de ver la solución:** en la versión del compañero, ¿en qué línea entra el conjunto de prueba al entrenamiento? ¿Qué número de la salida lo delata?
 
-_(tu respuesta)_
+La fuga entra en `escalador.fit_transform(imputador.fit_transform(X))`. El escalador vio 2.975 filas, incluidas las 595 reservadas para prueba.
 
 **Respuesta 2 (TODO 1 y 3):** sin resolver, la versión correcta dice que tiene 2975 filas de prueba. ¿Qué está midiendo ese error, si prueba y entrenamiento son las mismas filas?
 
-_(tu respuesta)_
+Mide el error sobre las mismas filas usadas para ajustar. Ese 2,5590 inicial no estima la generalización.
 
 **Respuesta 3:** ¿cuánto esperas que cambie el error absoluto medio en prueba al corregir la fuga? Si casi no cambia, ¿significa que no había fuga?
 
-_(tu respuesta)_
+Esperaría una diferencia pequeña si ambas particiones tienen distribuciones similares. La fuga se detecta revisando qué filas participaron en el ajuste.
 
 **Lo que confirmó la salida, TODO por TODO:**
 
-_(anota las filas que vio cada escalador y los dos errores)_
+Con fuga: 2.975 filas, distancia media 8,5034 y MAE 2,5375. Sin fuga: 2.380 filas, media 8,5576 y MAE 2,5373 en 595 viajes.
 
 ## Durante el ConcepTest
 
 **Tu voto, antes de discutir en pareja** (A, B, C o D):
 
-_(tu voto)_
+Pendiente de la votación individual en clase. Las opciones A–D no están en el enunciado.
 
 **Tu razonamiento:**
 
-_(tu respuesta)_
+Pendiente del enunciado y de la opción elegida en clase.
 
 **Después de discutir en pareja, ¿cambiaste de voto? ¿Por qué?**
 
-_(tu respuesta)_
+Pendiente de discusión en pareja.
 
 ## Ejercicio 2: el pipeline completo
 
@@ -85,15 +85,15 @@ python3 ejercicio2_pipeline.py
 
 **Respuesta 1:** ¿cuántas columnas quedan después de preparar los datos? Explica de dónde sale ese número a partir de los tres grupos de columnas.
 
-_(tu respuesta)_
+Quedan 25 columnas: dos numéricas estandarizadas, cinco indicadores y coordenadas cíclicas que pasan directamente, ocho zonas de origen, ocho de destino y dos medios de pago.
 
 **Respuesta 2:** ¿las medianas que aprendió el imputador coinciden con las de entrenamiento o con las de todo el dataset? ¿Qué demuestra eso?
 
-_(tu respuesta)_
+Las medianas aprendidas son 6,94 km y 1 pasajero, iguales a entrenamiento. Con toda la tabla la distancia sería 6,93 km.
 
 **Respuesta 3:** ¿qué le pasa al viaje desde el Bronx? ¿Qué habría pasado con `pd.get_dummies` aplicado por separado a ese viaje?
 
-_(tu respuesta)_
+Bronx deja los ocho indicadores de origen en cero y conserva 25 columnas. Codificar la reserva por separado crearía una columna Bronx y perdería las categorías conocidas.
 
 ## Ejercicio 3: el pipeline de tu proyecto, como script
 
@@ -111,13 +111,13 @@ Copia de tu notebook de la sesión pasada solo las líneas que construyen tus 2 
 
 Escribe qué columnas son numéricas, cuáles categóricas y cuáles ya están listas, y cuál es el objetivo. Deja fuera toda columna que no exista al momento de predecir.
 
-_(tu clasificación)_
+Se imputan y escalan antigüedad y número de autores. Se aplica one-hot a afinidad temática. El objetivo es `label`; las claves, el vínculo confirmado y el tipo de negativo quedan fuera. [Pipeline del proyecto aplicado](../proyecto_aplicado/modelado/pipeline_proyecto.py)
 
 ### Paso 3: decide cómo dividir (5 minutos)
 
 ¿Tu modelo predice el futuro a partir de filas con fecha? Si sí, divide por fecha dentro de `cargar_y_dividir`; si no, al azar. Justifica.
 
-_(tu decisión)_
+Reservamos 2025 para la evaluación final. Dentro de 2017–2024 separamos el 20 % de las publicaciones para validación interna con semilla 42 y mantenemos juntos todos sus candidatos.
 
 ### Paso 4: corre el script (10 minutos)
 
@@ -129,7 +129,7 @@ python3 pipeline_proyecto.py
 
 Si corre de principio a fin en una terminal nueva, sin el notebook abierto, otro código ya lo puede importar. Anota la forma de los conjuntos de entrenamiento y prueba ya preparados, y la lista de columnas que produce.
 
-_(lo que imprimió tu script)_
+Muestra funcional: entrenamiento (6.465, 5), validación interna (1.235, 5). Salen antigüedad y número de autores, más tres columnas de afinidad: desconocida, distinta e igual. Se reproduce con `python pipeline_proyecto.py` desde la carpeta del módulo con `GRANTMATCH_ROOT` configurada.
 
 ## Antes de la próxima sesión
 
@@ -137,4 +137,4 @@ _(lo que imprimió tu script)_
 
 Ya tienes los datos listos para entrenar. Si entrenas dos modelos sobre el mismo conjunto y uno da un error mucho menor en entrenamiento que en prueba, ¿qué le está pasando?
 
-_(tu respuesta)_
+Un error de entrenamiento mucho menor sugiere sobreajuste. Revisaría la distribución entre particiones y mediría la brecha en varios pliegues antes de cambiar la regularización.
