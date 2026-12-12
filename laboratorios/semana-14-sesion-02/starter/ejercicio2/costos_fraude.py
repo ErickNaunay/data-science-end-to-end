@@ -39,21 +39,32 @@ def errores_por_semana(pagos):
     "falsas_alarmas" (pagos legitimos con revisar == 1)."""
     # TODO 1: agrega dos columnas booleanas a una copia de pagos
     # (no_detectado y falsa_alarma) y suma por semana las tres cosas.
-    return pd.DataFrame(columns=["fraudes", "no_detectados", "falsas_alarmas"])
+    copia = pagos.copy()
+    copia["no_detectado"] = copia["es_fraude"] & (copia["revisar"] == 0)
+    copia["falsa_alarma"] = (~copia["es_fraude"]) & (copia["revisar"] == 1)
+    return copia.groupby("semana").agg(
+        fraudes=("es_fraude", "sum"),
+        no_detectados=("no_detectado", "sum"),
+        falsas_alarmas=("falsa_alarma", "sum"),
+    )
 
 
 def costo_por_semana(errores):
     """Agrega a una copia las columnas "costo_fraude", "costo_revisiones" y
     "costo_total", en dolares."""
     # TODO 2: cada columna es la cantidad por su costo; el total, la suma.
-    return errores
+    copia = errores.copy()
+    copia["costo_fraude"] = copia["no_detectados"] * COSTO_FRAUDE_NO_DETECTADO
+    copia["costo_revisiones"] = copia["falsas_alarmas"] * COSTO_FALSA_ALARMA
+    copia["costo_total"] = copia["costo_fraude"] + copia["costo_revisiones"]
+    return copia
 
 
 def costo_normal(costos):
     """El costo total promedio de las semanas antes del cambio (las dos
     primeras semanas de la tabla)."""
     # TODO 3: el promedio de costo_total de las dos primeras filas.
-    return 0.0
+    return float(costos["costo_total"].iloc[:2].mean())
 
 
 def frase_ejecutiva(costos):
@@ -62,7 +73,13 @@ def frase_ejecutiva(costos):
     # y las revisiones costaron <costo> dolares, <veces> veces una semana
     # normal." con la ultima fila de costos, el costo redondeado sin
     # decimales y las veces con un decimal.
-    return ""
+    semana = costos.index[-1]
+    ultimo = costos["costo_total"].iloc[-1]
+    veces = ultimo / costo_normal(costos)
+    return (
+        f"La semana del {semana}, el fraude que no detectamos y las revisiones "
+        f"costaron {round(ultimo)} dolares, {veces:.1f} veces una semana normal."
+    )
 
 
 def costo_de_un_mes_asi(costos):
@@ -71,7 +88,7 @@ def costo_de_un_mes_asi(costos):
     nada."""
     # Cuatro veces la diferencia entre el costo total de la ultima semana y
     # el costo normal, redondeado sin decimales.
-    return 0
+    return round(4 * (costos["costo_total"].iloc[-1] - costo_normal(costos)))
 
 
 if __name__ == "__main__":
