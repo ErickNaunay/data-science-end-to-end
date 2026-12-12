@@ -20,6 +20,7 @@ class ModeloPrueba:
 @pytest.fixture
 def cliente(monkeypatch):
     monkeypatch.setattr(api, "modelo", ModeloPrueba())
+    monkeypatch.setattr(api, "version_modelo", "7")
     return TestClient(api.app)
 
 
@@ -31,6 +32,7 @@ def test_prediccion(cliente):
     r = cliente.post("/predecir", json=PAR)
     assert r.status_code == 200
     assert r.json()["probabilidad_vinculo"] == 0.25
+    assert r.json()["version_modelo"] == "7"
 
 
 def test_peticion_invalida(cliente):

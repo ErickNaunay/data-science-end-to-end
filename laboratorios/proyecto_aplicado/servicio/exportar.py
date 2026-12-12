@@ -1,19 +1,18 @@
-"""Desde proyecto_aplicado, ejecutar python -m servicio.exportar con el MLflow del curso."""
+"""Empaqueta el modelo y el número de la misma versión del registro local."""
 from pathlib import Path
-
 import joblib
 import mlflow.sklearn
-import pandas as pd
-
-CARPETA = Path(__file__).resolve().parent
+from mlflow import MlflowClient
+from servicio.registrar_modelo import NOMBRE
 
 
 def exportar():
-    tabla = pd.read_csv(CARPETA.parent / "modelado" / "corridas_proyecto.csv")
-    ganador = tabla.sort_values("metrics.ap_val", ascending=False).iloc[0]
-    modelo = mlflow.sklearn.load_model(f"runs:/{ganador.run_id}/modelo")
-    joblib.dump(modelo, CARPETA / "modelo.joblib")
-    print("Modelo exportado desde la corrida", ganador.run_id)
+    destino = Path(__file__).resolve().parent
+    version = MlflowClient().get_model_version_by_alias(NOMBRE, "produccion")
+    modelo = mlflow.sklearn.load_model(f"models:/{NOMBRE}/{version.version}")
+    joblib.dump(modelo, destino / "modelo.joblib")
+    (destino / "modelo_version.txt").write_text(version.version, encoding="utf-8")
+    print("Exportada versión", version.version, "corrida", version.run_id)
 
 
 if __name__ == "__main__":
