@@ -10,8 +10,6 @@ Laboratorios y PSets del curso.
 
 ## Clases
 
-El número indica la semana y la clase: `11.2` es la segunda clase de la semana 11.
-
 | Clase | Tema |
 |---|---|
 | 01.1 | [Introducción al curso](./laboratorios/01.1-introduccion/README.md) |
