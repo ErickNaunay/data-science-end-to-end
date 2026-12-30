@@ -8,16 +8,16 @@ Sin lectura previa. Repasa la clase [14.2](../14.2-comunicacion/README.md).
 
 La audiencia es el patrocinador del proyecto. No sabe qué es un PSI ni un champion. Quiere saber si el dinero que puso sirvió y qué tiene que decidir.
 
-En pregrado presentas tu proyecto final. En la maestría presentas el modelo del hotel de playa de la clase [15.2](../15.2-integrador-modelo/README.md).
+Presentas tu proyecto final. Si tu curso no tiene PSets, presentas el modelo del hotel de playa de la clase [15.2](../15.2-integrador-modelo/README.md).
 
 ## Formato
 
 | | |
 |---|---|
 | Tiempo | 5 minutos de presentación y 3 de preguntas |
-| Diapositivas | 5 o 6. En pregrado, las sacas de la presentación del PSet 4 |
+| Diapositivas | 5 o 6. Si presentas tu proyecto final, las sacas de la presentación del PSet 4 |
 | Archivo | PDF, subido a tu fork antes de la clase |
-| Demo | En la presentación. En pregrado puedes usar el video del PSet 4 |
+| Demo | En la presentación. Con el proyecto final puedes usar el video del PSet 4 |
 
 Si se acaba el tiempo, se corta. Ensaya con reloj.
 
@@ -60,4 +60,4 @@ Cada criterio se califica con 10 (excelente), 7.5 (logrado), 5 (en desarrollo), 
 
 ## Entrega
 
-El PDF en tu fork: `proyecto_final/docs/` en pregrado, o la carpeta `playa/` de la 15.2 en la maestría.
+El PDF en tu fork: en `proyecto_final/docs/` si presentas tu proyecto final, o en la carpeta `playa/` de la 15.2 si presentas el modelo del hotel.

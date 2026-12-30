@@ -47,11 +47,11 @@ El número indica la semana y la clase: `11.2` es la segunda clase de la semana 
 | 16.1 | [Presentación ejecutiva](./laboratorios/16.1-presentacion-ejecutiva/README.md) |
 | 16.2 | Examen final |
 
-Los PSets están en [`psets/`](./psets/README.md). Si estás en la maestría, mira [`MAESTRIA.md`](./MAESTRIA.md).
+Los PSets están en [`psets/`](./psets/README.md).
 
 ## Cómo es un laboratorio
 
-Cada carpeta tiene un `README.md` y una carpeta `starter/` con los archivos.
+Cada carpeta tiene un `README.md`. Los laboratorios con código, de la 03.1 a la 15.2, tienen además una carpeta `starter/` con los archivos.
 
 | Parte | Quién la hace |
 |---|---|
@@ -59,6 +59,8 @@ Cada carpeta tiene un `README.md` y una carpeta `starter/` con los archivos.
 | Ejercicio 2 y Ejercicio 3 | Los haces tú, con otros datos. Aplican lo del ejercicio 1 |
 | Preguntas | Para estudiar. La respuesta está plegada |
 | Entrega | Lo que tienes que subir |
+
+En los laboratorios con código:
 
 - Todos los archivos corren sin resolver. Córrelos primero y mira qué sale.
 - Lo que tienes que escribir está marcado con `TODO` o con el número del paso.
@@ -81,7 +83,7 @@ Para no perder trabajo ni cuota:
 
 - **Detén el Codespace al terminar**, en [github.com/codespaces](https://github.com/codespaces). Se apaga solo después de 30 minutos, y consume hasta entonces.
 - **Haz commit y push seguido.** Un Codespace sin usar por 30 días se borra.
-- **Usa 4 núcleos solo en la 04.2**, que levanta Kestra. Para lo demás alcanzan 2.
+- **Usa 4 núcleos solo cuando levantes Kestra**, en la 04.2. Para lo demás alcanzan 2.
 - **Las páginas se abren desde la pestaña Ports**, no en el `localhost` de tu navegador.
 
 Si algo falla, `bash .devcontainer/verificar.sh` dice qué herramienta no responde.
@@ -103,7 +105,7 @@ En el Codespace solo MLflow corre siempre. Los demás se levantan desde la carpe
 | Servicio | Clases | Puerto |
 |---|---|---|
 | Postgres y pgAdmin | 04.1 | 5432 y 8085 |
-| Kestra | 04.2 y 14.1 | 8080 |
+| Kestra | 04.2, y opcional en la 14.1 | 8080 |
 | Redpanda (Kafka) | 07.1 | 9092 |
 | MLflow | 10.2 en adelante | 5050 |
 | API de predicción | 12.2 y 13.1 | 8000 y 8001 |

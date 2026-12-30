@@ -18,6 +18,8 @@ Git guarda versiones de tu proyecto. GitHub guarda una copia en la nube y agrega
 | Remoto | La copia en GitHub | `git push` y `git pull` |
 | Pull request | Un pedido para unir tu rama, con revisión | Desde la página de GitHub |
 
+La rama principal del repositorio de práctica se llama `main`. La de tu fork se llama `master`.
+
 Un commit debe tener un solo cambio y un mensaje que diga qué cambió y por qué. "Quita Navidad del promedio" sirve. "fix" obliga a abrir el código para saber qué pasó.
 
 ### Conflicto

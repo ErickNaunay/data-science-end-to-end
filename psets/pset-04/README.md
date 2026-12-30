@@ -155,7 +155,7 @@ La API toma el nuevo champion sin reconstruir la imagen.
 
 ### 7.3 Despliegue continuo del código
 
-Agrega un flujo de GitHub Actions en `cd.yml` que, en cada merge a main con las pruebas en verde, construya la imagen de la API y la publique en GitHub Container Registry, usando el hash del commit como tag. Tu `docker-compose.yml` usa esa imagen.
+Agrega un flujo de GitHub Actions en `cd.yml` que, en cada merge a `master` con las pruebas en verde, construya la imagen de la API y la publique en GitHub Container Registry, usando el hash del commit como tag. Tu `docker-compose.yml` usa esa imagen.
 
 El código se despliega automáticamente, pero el modelo no. Explica en el documento por qué.
 
@@ -365,7 +365,7 @@ Antes de entregar, ejecuta cada notebook primero con Restart y luego con Run All
 | Repositorio | Proyecto completo de los PSets 1 a 4, con README reproducible desde cero |
 | Infraestructura | Un `docker-compose.yml` con Kestra, Spark, MLflow, API y tablero |
 | API | En Docker, carga el modelo por alias, valida entradas y registra predicciones |
-| CI/CD | Pruebas en verde en cada push y pull request, imagen publicada en cada merge a main |
+| CI/CD | Pruebas en verde en cada push y pull request, imagen publicada en cada merge a `master` |
 | Simulación | Mínimo 8 lotes, uno con deriva inducida |
 | Monitoreo | Tablas en Snowflake, alertas funcionando y tablero |
 | Reentrenamiento | Flujo en Kestra disparado por métrica, con challenger y aprobación manual |
