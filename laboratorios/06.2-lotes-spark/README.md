@@ -51,7 +51,7 @@ Spark corre en modo local, sobre los núcleos de tu Codespace. El código es el 
 
 1. Mira cuántas filas se procesan con dos acciones y evita repetir el trabajo (`TODO 1`).
 2. Calcula cuántos workers necesita un job (`TODO 2`).
-3. Una tienda concentra el 60% de las ventas. Reparte sus filas entre particiones (`TODO 3`).
+3. Una tienda concentra la mitad de las ventas. Reparte sus filas entre particiones (`TODO 3`).
 4. Construye la OBT. Corrige la dimensión que multiplica filas y compara filas, claves y monto (`TODO 4`).
 5. Guarda la OBT en Parquet, particionada por mes (`TODO 5`).
 

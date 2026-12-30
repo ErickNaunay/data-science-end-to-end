@@ -13,6 +13,25 @@ USUARIO=admin@kestra.io:Admin1234
 
 flow=$1
 shift
+
+if ! curl -sf -u "$USUARIO" "$KESTRA/flows/search" > /dev/null; then
+    echo "Kestra no responde en $KESTRA. Levantalo con docker compose up -d desde starter/ y espera unos 30 segundos."
+    exit 1
+fi
+
+# Sube el flow. Si Kestra lo rechaza, muestra el motivo: un namespace en
+# mayusculas, una tarea mal escrita o un YAML con la sangria corrida.
+subir_flow() {  # subir_flow <metodo> <url>
+    respuesta=$(curl -s -w '\n%{http_code}' -u "$USUARIO" -X "$1" -H "Content-Type: application/x-yaml" \
+        --data-binary @"$flow" "$2")
+    codigo=${respuesta##*$'\n'}
+    if [ "$codigo" -ge 300 ]; then
+        echo "Kestra rechazo el flow $flow (HTTP $codigo):"
+        echo "${respuesta%$'\n'*}"
+        exit 1
+    fi
+}
+
 id=$(grep -E '^id:' "$flow" | awk '{print $2}')
 namespace=$(grep -E '^namespace:' "$flow" | awk '{print $2}')
 
@@ -23,11 +42,9 @@ for archivo in "$@"; do
 done
 
 if curl -sf -u "$USUARIO" "$KESTRA/flows/$namespace/$id" > /dev/null; then
-    curl -sf -u "$USUARIO" -X PUT -H "Content-Type: application/x-yaml" \
-        --data-binary @"$flow" "$KESTRA/flows/$namespace/$id" > /dev/null
+    subir_flow PUT "$KESTRA/flows/$namespace/$id"
     echo "Flow $namespace.$id actualizado"
 else
-    curl -sf -u "$USUARIO" -X POST -H "Content-Type: application/x-yaml" \
-        --data-binary @"$flow" "$KESTRA/flows" > /dev/null
+    subir_flow POST "$KESTRA/flows"
     echo "Flow $namespace.$id creado"
 fi

@@ -115,7 +115,7 @@ Define cada alerta con esta plantilla:
 
 | Métrica | Umbral | Ventana | Severidad | Quién la recibe | Acción |
 |---|---|---|---|---|---|
-| PSI de monto_factura | > 0.25 | 1 lote | Alta | Equipo de datos | Revisar fuente y evaluar reentrenamiento |
+| PSI de monto_factura | > percentil 99 de los lotes sin cambios | 1 lote | Alta | Equipo de datos | Revisar fuente y evaluar reentrenamiento |
 
 Construye un flujo de Kestra en `monitoreo.yml` que se ejecute después de cada lote, calcule las métricas, las guarde en una tabla `MONITOREO` de Snowflake y dispare alertas (en el log de Kestra, por correo o por Slack).
 

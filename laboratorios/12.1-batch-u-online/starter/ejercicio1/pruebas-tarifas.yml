@@ -3,7 +3,8 @@
 name: pruebas-tarifas
 on:
   push:
-    paths: ["laboratorios/12.1-batch-u-online/**"]
+    # Corre si cambia el laboratorio, este workflow o las librerias.
+    paths: ["laboratorios/12.1-batch-u-online/**", ".github/workflows/pruebas-tarifas.yml", "requirements.txt"]
   pull_request:
 jobs:
   pytest:

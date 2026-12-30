@@ -14,10 +14,11 @@ El modelo recibe algo que no va a tener cuando responda. El resultado en el note
 
 | Fuga | Cómo ocurre | Cómo se evita |
 |---|---|---|
-| Del futuro | Una columna que se llena después del hecho | Preguntar cuándo se conoce cada columna |
+| Del target | Una columna que se llena después del hecho | Preguntar cuándo se conoce cada columna |
+| Temporal | Se entrena con fechas posteriores a las de la prueba | Dividir por fecha |
 | De la preparación | La mediana o la escala se calculan con todo el dataset | Dividir primero y usar un `Pipeline` |
 | De filas repetidas | El mismo caso queda en entrenamiento y en prueba | Quitar repetidos, o dividir por grupo |
-| Del target | El promedio de la categoría incluye la propia fila | `TargetEncoder` dentro del `Pipeline` |
+| Del promedio del target | El promedio de la categoría incluye la propia fila | `TargetEncoder` dentro del `Pipeline` |
 
 Un resultado demasiado bueno es una señal. Antes de celebrarlo, busca la fuga.
 

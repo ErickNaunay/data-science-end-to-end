@@ -34,7 +34,7 @@ Es aprendizaje no supervisado: agrupa filas parecidas sin una etiqueta. En explo
 
 ### Hallazgo
 
-Un hallazgo tiene una cifra y una consecuencia: "300 viajes cuestan exactamente 70 dólares porque el aeropuerto tiene tarifa fija, así que el modelo necesita una columna que lo marque". "La tarifa tiene atípicos" no cambia nada.
+Un hallazgo tiene una cifra y una consecuencia: "302 viajes cuestan exactamente 70 dólares porque el aeropuerto tiene tarifa fija, así que el modelo necesita una columna que lo marque". "La tarifa tiene atípicos" no cambia nada.
 
 ## Ejercicio 1: viajes en taxi
 

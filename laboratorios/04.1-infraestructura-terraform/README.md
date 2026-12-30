@@ -67,7 +67,7 @@ docker compose logs -f ingesta
 
 1. La ingesta falla porque busca la base en `localhost`. Corrige el host (`TODO 2`).
 2. Ahora depende de quién llegue primero. Agrega el `healthcheck` y la condición `service_healthy` (`TODO 3`).
-3. Baja los servicios con `docker compose down` y levántalos otra vez. Los viajes ya no están. Agrega el volumen (`TODO 1`).
+3. Baja los servicios con `docker compose down` y levanta solo la base con `docker compose up -d pg-database`, para que la carga no corra otra vez. Los viajes ya no están. Agrega el volumen (`TODO 1`), carga con `docker compose up -d` y repite: ahora siguen ahí.
 4. Entra a pgAdmin en el puerto 8085 (`admin@example.com` / `admin123`). El host es `pg-database` y el puerto 5432. Cuenta los viajes por mes:
 
 ```sql

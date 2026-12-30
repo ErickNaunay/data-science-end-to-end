@@ -56,7 +56,15 @@ El PSet 2 usa Snowflake. Con [`cargar_snowflake.py`](./starter/cargar_snowflake.
 
 1. Crea una cuenta de prueba en [signup.snowflake.com](https://signup.snowflake.com/).
 2. Copia `.env.example` como `.env` y complétalo. El identificador de la cuenta tiene la forma `organizacion-cuenta`. La cuenta de prueba acepta usuario y contraseña. En la cuenta de una empresa hace falta un segundo factor, un token o un par de llaves.
-3. Corre el script y busca la tabla en `CURSO.RAW.VENTAS`.
+3. Después del ejercicio 1, desde `starter/`, instala el conector, carga `.env` y corre el script. La versión fija no choca con las de `requirements.txt`:
+
+   ```
+   pip install "snowflake-connector-python[pandas]==3.12.4"
+   set -a; source .env; set +a
+   python3 cargar_snowflake.py
+   ```
+
+4. Busca la tabla en `CURSO.RAW.VENTAS`.
 
 El warehouse de Snowflake es la máquina que ejecuta las consultas y cobra por el tiempo que está encendida. El script lo crea del tamaño más pequeño y lo suspende después de 60 segundos sin uso.
 
@@ -143,7 +151,7 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 <details><summary>Respuesta</summary>
 
-**D.** Un factor exacto de 100, 1000 o 1.8 casi siempre es un cambio de unidad. Duplicar filas no cambia el promedio.
+**D.** Un factor exacto de 100 o 1000 casi siempre es un cambio de unidad. Unas filas duplicadas no multiplican el promedio por 100.
 
 </details>
 

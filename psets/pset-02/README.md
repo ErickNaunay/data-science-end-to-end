@@ -1,4 +1,4 @@
-# PSet 2: Pipeline de datos end to end
+# PSet 2: Pipeline de datos end-to-end
 
 **Se asigna:** clase 04.1. **Se entrega:** clase 07.2. **Clases que usa:** 03.2 a 07.2.
 

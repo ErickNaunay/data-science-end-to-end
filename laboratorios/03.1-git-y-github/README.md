@@ -24,13 +24,15 @@ Un commit debe tener un solo cambio y un mensaje que diga qué cambió y por qu�
 
 ### Conflicto
 
-Git une solo los cambios que no se cruzan. Si dos ramas cambian las mismas líneas, se detiene y las marca:
+Git une solo los cambios que no se cruzan. Si dos ramas cambian las mismas líneas o líneas vecinas, se detiene y las marca:
 
 ```
 <<<<<<< HEAD
 VENTANA_DIAS = 5
+FESTIVOS = ["2026-12-25"]
 =======
 VENTANA_DIAS = 3
+FESTIVOS = []
 >>>>>>> luis/ventana-corta
 ```
 

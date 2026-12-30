@@ -49,6 +49,8 @@ En el Codespace, el servidor de MLflow ya corre en el puerto 5050. Si no respond
 bash .devcontainer/mlflow-server.sh
 ```
 
+Si una celda que usa MLflow tarda cerca de un minuto y termina con `Connection refused`, el servidor no está corriendo: usa ese comando.
+
 En tu computador, levántalo con Docker:
 
 ```
@@ -56,6 +58,8 @@ cd laboratorios/10.2-experimentos-mlflow-1/starter
 docker compose up -d
 export MLFLOW_TRACKING_URI=http://localhost:5050
 ```
+
+En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhost:5050"`. La variable vale solo en esa terminal: abre `jupyter lab` desde ahí. Si el notebook no la recibe, MLflow no da error: guarda el registro en una carpeta `mlruns/` al lado del notebook y el servidor no muestra nada. La celda del paso 1 imprime dónde está guardando.
 
 ## Ejercicio 1: tarifa de los viajes
 

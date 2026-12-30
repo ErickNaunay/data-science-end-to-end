@@ -10,7 +10,7 @@
 
 ### Contrato
 
-El contrato dice qué datos recibe el servicio, de qué tipo y en qué rango. FastAPI lo revisa con Pydantic antes de llegar al modelo.
+El contrato dice qué datos recibe el servicio, de qué tipo y en qué rango. FastAPI lo revisa con Pydantic antes de llegar al modelo. Un rango se declara con `Field(gt=0, le=200)` y una lista cerrada de valores con `Literal["app", "tarjeta"]`.
 
 | Código | Significado | Quién lo corrige |
 |---|---|---|
@@ -86,6 +86,8 @@ python comprobar.py
 3. Responde con 7 dólares por metro cuadrado cuando no hay modelo.
 4. Registra cada predicción.
 5. Escribe el `Dockerfile` y levanta el contenedor.
+
+Si el servicio del ejercicio 1 sigue corriendo, detenlo antes: los dos usan el puerto 8000.
 
 ```
 python entrenar_alquiler.py

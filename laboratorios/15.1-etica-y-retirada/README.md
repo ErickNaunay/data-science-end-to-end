@@ -133,7 +133,7 @@ python comprobar.py
 
 <details><summary>Respuesta</summary>
 
-**A.** El respaldo también envejece. Se mide cada mes con los mismos casos que el modelo.
+**A.** El respaldo también envejece. Se mide con la misma frecuencia y los mismos casos que el modelo.
 
 </details>
 
@@ -141,12 +141,12 @@ python comprobar.py
 
 - A) Que se logra con un modelo con más capacidad.
 - B) Que se logra quitando la columna del barrio.
-- C) Que con esas proporciones no se puede, y hay que elegir cuál igualar.
+- C) Que con esas proporciones no se puede sin perder la calibración, y hay que elegir cuál igualar.
 - D) Que se logra con el mismo umbral en los dos barrios.
 
 <details><summary>Respuesta</summary>
 
-**C.** Es un resultado matemático. La conversación útil es quién paga cada error y cuál es peor.
+**C.** Es un resultado matemático: con distinta proporción de positivos, un puntaje calibrado no iguala los dos errores salvo que acierte siempre. La conversación útil es quién paga cada error y cuál es peor.
 
 </details>
 

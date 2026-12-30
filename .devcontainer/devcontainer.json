@@ -28,7 +28,9 @@
     "PIP_DISABLE_PIP_VERSION_CHECK": "1",
     // Direccion del servidor de MLflow (clase 10.2). MLflow la lee de esta variable,
     // asi que los notebooks no la escriben: en una empresa apuntaria al servidor del equipo.
-    "MLFLOW_TRACKING_URI": "http://127.0.0.1:5050"
+    "MLFLOW_TRACKING_URI": "http://127.0.0.1:5050",
+    // Sin esto, cada load_model llena el notebook de barras de descarga y avisos de tqdm.
+    "MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR": "false"
   },
   "remoteEnv": {
     "PATH": "${containerEnv:PATH}:/home/vscode/.local/bin"

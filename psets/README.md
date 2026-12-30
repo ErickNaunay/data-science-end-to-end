@@ -7,11 +7,11 @@ Los cuatro PSets construyen un solo proyecto. Cada uno entrega la siguiente etap
 | [1. Propuesta y diseño](./pset-01/README.md) | Memo y pitch de negocio | 02.2 | 04.1 | 01.2, 02.1 y 02.2 |
 | [2. Pipeline de datos](./pset-02/README.md) | De la fuente a la OBT en Snowflake | 04.1 | 07.2 | 03.2 a 07.2 |
 | [3. Experimentación y selección](./pset-03/README.md) | Modelo registrado en MLflow, con evidencia | 08.2 | 12.1 | 08.2 a 11.2 |
-| [4. Proyecto final](./pset-04/README.md) | Despliegue, monitoreo, reentrenamiento y resultado de negocio | 12.1 | 15.2 | 12.1 a 15.1 |
+| [4. Despliegue, monitoreo y comunicación](./pset-04/README.md) | Despliegue, monitoreo, reentrenamiento y resultado de negocio | 12.1 | 15.2 | 12.1 a 15.1 |
 
 En la clase 16.1 presentas el proyecto completo. La guía está en [`16.1-presentacion-ejecutiva`](../laboratorios/16.1-presentacion-ejecutiva/README.md).
 
-Los cuatro valen 25% de la nota final, 6.25% cada uno.
+En pregrado, los cuatro valen 25% de la nota final, 6.25% cada uno.
 
 ## Dónde va tu trabajo
 
@@ -46,12 +46,12 @@ Los enunciados de `psets/` no se modifican.
 | MLflow, línea base y candidatos | 10.2 |
 | Tuning, corridas anidadas y LLM | 11.1 |
 | Pruebas estadísticas y registro del ganador | 11.2 |
-| Pruebas y CI | 12.1 |
+| Batch u online, pruebas y CI | 12.1 |
 | API, contrato, respaldo y registro de predicciones | 12.2 |
 | Promoción, rollback y publicación de la imagen | 13.1 |
 | Tablero y unión con la verdad | 13.2 |
 | Deriva, alertas y reentrenamiento con aprobación | 14.1 |
-| Presentación ejecutiva | 14.2 |
+| Documento técnico y presentación ejecutiva | 14.2 |
 | Subgrupos, criterios de retirada e interruptor | 15.1 |
 
 ## Cómo entregar
@@ -72,4 +72,4 @@ git push -f origin pset-02
 
 Antes del tag, corre cada notebook con **Restart** y **Run All**, y prueba tu README en una carpeta nueva.
 
-¡No subas contraseñas, tokens ni credenciales al repositorio!
+No subas contraseñas, tokens ni credenciales. Van en un archivo `.env`, que está en `.gitignore`.

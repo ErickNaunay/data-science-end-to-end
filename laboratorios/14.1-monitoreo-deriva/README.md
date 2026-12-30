@@ -26,7 +26,15 @@ Una deriva de datos no siempre daña el modelo. En el feriado el error puede baj
 
 ### PSI y pruebas
 
-El PSI mide el tamaño del cambio. KS y chi-cuadrado dicen si puede ser azar. Se usan juntos:
+El PSI mide el tamaño del cambio:
+
+```
+PSI = Σ (actual − referencia) × ln(actual / referencia)
+```
+
+Se suma sobre las casillas, con la proporción de casos que cae en cada una. En una columna numérica, las casillas son los deciles de la referencia. En una categórica, cada categoría es una casilla. Si nada cambia, da 0.
+
+KS y chi-cuadrado dicen si el cambio puede ser azar. Se usan juntos:
 
 - Con millones de filas, cualquier diferencia mínima da un valor p casi cero. El PSI dice si importa.
 - Con pocas filas, el PSI de una semana normal ya es mayor a 0. El umbral se calcula con muestras de la propia referencia.
@@ -121,7 +129,7 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 **4.** Un modelo de riesgo mantiene su ROC AUC en 0.79. Estima 5% de impago en promedio y el real es 11%. ¿Qué parte falla?
 
 - A) El orden de los clientes, porque el AUC es muy bajo.
-- B) La calibración: ordena igual y estima la mitad.
+- B) La calibración: ordena igual y estima menos de la mitad.
 - C) La latencia del servicio, porque responde tarde.
 - D) La división entre entrenamiento y prueba.
 

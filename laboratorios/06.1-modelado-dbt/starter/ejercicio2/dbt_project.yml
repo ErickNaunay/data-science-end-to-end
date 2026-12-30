@@ -9,8 +9,6 @@ models:
       +materialized: view
     silver:
       +materialized: table
-    gold:
-      +materialized: table
 
 flags:
   send_anonymous_usage_stats: false

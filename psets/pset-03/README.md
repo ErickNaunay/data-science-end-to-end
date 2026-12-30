@@ -12,7 +12,7 @@ OBT → EDA → Features → Pipeline → Línea base → Candidatos → Tuning 
 
 Este PSet termina con un modelo registrado en MLflow y listo para desplegarse en el PSet 4 (Proyecto Final).
 
-> **Importante:** este PSet evalúa la calidad de la evidencia, no la métrica más alta!
+> **Importante:** este PSet evalúa la calidad de la evidencia, ¡no la métrica más alta!
 >
 > Un modelo modesto bien evaluado tiene más valor que uno "state-of-the-art" sin fundamento.
 
@@ -115,7 +115,7 @@ Para cada modelo, reporta la métrica en entrenamiento y en CV, la brecha entre 
 
 Además, prueba un LLM mediante prompting. Si tu problema no se puede plantear de esa forma, explica por qué.
 
-## 7. Ajuste de hiperparámetros (fine-tuning)
+## 7. Ajuste de hiperparámetros (tuning)
 
 Ajusta los 3 mejores candidatos de la fase anterior:
 
@@ -130,7 +130,7 @@ Presupuesto mínimo de experimentación:
 
 | Fase | Ejecuciones mínimas |
 |---|---|
-| Línea base | 2 o 1 |
+| Línea base | 2 (1 si no hay regla de negocio) |
 | Candidatos | 5 |
 | Tuning | 90 (3 modelos × 30) |
 | Final | 1 |
@@ -139,12 +139,12 @@ Presupuesto mínimo de experimentación:
 
 Elige el ganador con evidencia en los experimentos:
 
-1. Compara los dos mejores con la **prueba t pareada corregida** sobre validación cruzada repetida (5 pliegues, 5 repeticiones). ¿La diferencia supera la variación entre pliegues?
+1. Compara los dos mejores con la **prueba t pareada corregida** sobre validación cruzada repetida (5 pliegues, 5 repeticiones). ¿El p-valor corregido da evidencia de que uno es mejor?
 2. Evalúa ambos una sola vez en el conjunto de prueba y calcula el **intervalo de confianza con bootstrap pareado** de la diferencia.
 3. Calcula la métrica de negocio. Si clasificas, elige el umbral de decisión según el costo de cada tipo de error, con probabilidades de validación.
 4. Compara el costo y la explicabilidad: tiempo de entrenamiento e inferencia. ¿Puedes explicar por qué el modelo hace una predicción?
 
-Si las dos pruebas favorecen al mismo modelo, gana ese. Si alguna no es concluyente, gana el más simple, barato o explicable, y lo justificas. Las dos pruebas son las de la clase 11.2. Si tus datos necesitan un esquema temporal o por grupo, usa el bootstrap sobre los errores de ese esquema y explica por qué no aplicas la prueba t.
+Fija la diferencia mínima que le importa al negocio antes de ver los resultados. Si las dos pruebas favorecen al mismo modelo y la diferencia llega a ese mínimo, gana ese. Si alguna no es concluyente, gana el más simple, barato o explicable, y lo justificas. Las dos pruebas son las de la clase 11.2. Si tus datos necesitan un esquema temporal o por grupo, la prueba t corregida no aplica, porque supone pliegues al azar repetidos. En ese caso usa el bootstrap pareado en la prueba, sorteando días o grupos completos, y explica por qué.
 
 Registra el ganador en el Model Registry de MLflow:
 
@@ -177,7 +177,7 @@ La división de los datos, el esquema de CV y las dos métricas.
 
 ### 4. Diseño experimental
 
-¿Cuántas ejecuciones hiciste, qué registraste en cada una y una captura de pantalla de la comparación en la interfaz de MLflow?
+Cuántas ejecuciones hiciste, qué registraste en cada una y una captura de pantalla de la comparación en la interfaz de MLflow.
 
 ### 5. Resultados
 

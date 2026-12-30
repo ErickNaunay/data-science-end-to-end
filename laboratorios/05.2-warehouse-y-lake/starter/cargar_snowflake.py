@@ -1,6 +1,6 @@
 """Carga en Snowflake la tabla ventas que construyo el ejercicio 1.
 
-    pip install "snowflake-connector-python[pandas]"
+    pip install "snowflake-connector-python[pandas]==3.12.4"
     set -a; source .env; set +a
     python3 cargar_snowflake.py
 
@@ -8,10 +8,21 @@ Las credenciales llegan de .env, que no se sube al repositorio.
 """
 
 import os
+import sys
 
 import duckdb
-import snowflake.connector
-from snowflake.connector.pandas_tools import write_pandas
+
+try:
+    import snowflake.connector
+    from snowflake.connector.pandas_tools import write_pandas
+except ImportError:
+    sys.exit('Falta el conector. Instalalo con: pip install "snowflake-connector-python[pandas]==3.12.4"')
+
+faltan = [v for v in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD") if not os.environ.get(v)]
+if faltan:
+    sys.exit(f"Faltan {', '.join(faltan)}. Completa .env y cargalo con: set -a; source .env; set +a")
+if not os.path.exists("almacen.duckdb"):
+    sys.exit("No existe almacen.duckdb. Corre antes python3 ejercicio1_pedidos.py en esta carpeta.")
 
 opciones = {
     "account": os.environ["SNOWFLAKE_ACCOUNT"],

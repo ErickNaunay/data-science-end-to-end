@@ -115,7 +115,7 @@ Comprueba con `python3 comprobar.py 3`.
 
 </details>
 
-**5.** La tabla de hechos tiene 10 000 filas. La OBT tiene 10 000 filas y 9 950 claves distintas. ¿Qué pasó?
+**5.** La tabla de hechos tiene 10 000 filas, cada una con una clave distinta. La OBT tiene 10 000 filas y 9 950 claves distintas. ¿Qué pasó?
 
 - A) Se repitieron unas filas y se perdieron otras en la misma cantidad.
 - B) Nada, porque el número de filas es el mismo en las dos.

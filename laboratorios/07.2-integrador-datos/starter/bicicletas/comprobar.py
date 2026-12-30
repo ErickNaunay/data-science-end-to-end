@@ -12,7 +12,8 @@ from pathlib import Path
 
 import duckdb
 
-con = duckdb.connect("bicicletas.duckdb", read_only=True)
+# Sin base todavia, las consultas fallan y los pasos dicen revisa.
+con = duckdb.connect("bicicletas.duckdb", read_only=True) if Path("bicicletas.duckdb").exists() else duckdb.connect()
 
 
 def comprobar(numero, condicion):
@@ -32,13 +33,16 @@ if sys.argv[1:] == ["2"]:
     comprobar(2, valor("SELECT count(*) = count(DISTINCT envio_id) FROM raw.viajes"))
     comprobar(3, valor("SELECT typeof(inicio) FROM stg_viajes LIMIT 1") == "TIMESTAMP")
     comprobar(4, valor("SELECT count(*) FROM int_viajes") == 80 * dias == valor("SELECT count(DISTINCT viaje_id) FROM int_viajes"))
-    resultados = json.loads(Path("dbt/target/run_results.json").read_text())["results"]
+    archivo = Path("dbt/target/run_results.json")
+    resultados = json.loads(archivo.read_text())["results"] if archivo.exists() else []
     pruebas = [r["status"] for r in resultados if r["unique_id"].startswith("test.")]
     comprobar(5, valor("SELECT count(*) FROM dim_estacion") == 9 and len(pruebas) >= 5 and set(pruebas) == {"pass"})
 else:
     malo = "SELECT count(*) FROM raw.viajes WHERE fecha = '2026-05-04' AND duracion < 60"
-    comprobar(6, "sys.exit(" in Path("cargar.py").read_text().split("TODO 6")[1] and valor(malo) == 0)
+    # Solo cuenta el codigo despues del TODO 6, no los comentarios.
+    codigo = [linea for linea in Path("cargar.py").read_text().split("TODO 6")[1].splitlines() if not linea.strip().startswith("#")]
+    comprobar(6, any("sys.exit(" in linea for linea in codigo) and valor(malo) == 0)
     obt = "read_parquet('salida/obt/*/*.parquet', hive_partitioning = true)"
     comprobar(7, valor(f"SELECT count(*) = count(DISTINCT viaje_id) FROM {obt}") and valor(f"SELECT count(barrio_destino) FROM {obt}") == valor("SELECT count(*) FROM fct_viajes"))
     comprobar(8, valor("SELECT count(DISTINCT fecha) FROM fct_viajes WHERE fecha BETWEEN '2026-05-01' AND '2026-05-06'") == 6)
-    comprobar(9, valor("SELECT avg(duracion_min) FROM fct_viajes WHERE fecha = '2026-05-04'") > 5 and valor("SELECT count(*) FROM fct_viajes") == 80 * dias)
+    comprobar(9, (valor("SELECT avg(duracion_min) FROM fct_viajes WHERE fecha = '2026-05-04'") or 0) > 5 and valor("SELECT count(*) FROM fct_viajes") == 80 * dias)

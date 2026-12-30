@@ -25,11 +25,11 @@ Una red aprende en pasos: predice, mide el error, y mueve cada peso un poco en l
 
 Funciona, pero pide más: columnas estandarizadas, más tiempo y más configuración. En tablas, el gradient boosting sigue siendo un punto de partida difícil de superar por su costo. La red es la mejor opción con texto, imagen y audio.
 
+La parada temprana separa una parte del entrenamiento y se detiene cuando el error ahí deja de bajar.
+
 ### Modelos fundacionales para tablas
 
 TabPFN y otros modelos parecidos llegan entrenados con millones de tablas artificiales. Reciben tus filas como ejemplos y predicen sin ajuste. En tablas pequeñas ya superan al boosting en los rankings públicos. Piden GPU para responder rápido, son más lentos por predicción y algunos no permiten uso comercial. Son un candidato más: se miden con los mismos pliegues.
-
-La parada temprana separa una parte del entrenamiento y se detiene cuando el error ahí deja de bajar.
 
 ### Hiperparámetros
 

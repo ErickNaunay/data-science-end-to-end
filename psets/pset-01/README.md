@@ -80,10 +80,10 @@ Después formula el problema de ciencia de datos incluyendo:
   - **Target:** la salida concreta que quieres predecir o estimar.
   - **Horizonte:** para qué período o con cuánta anticipación haces la predicción.
 - **Métrica técnica:** cómo evaluarás la calidad de la predicción.
-- **Baseline:** contra qué regla, heurística o proceso actual se va a evaluar.
+- **Línea base:** contra qué regla, heurística o proceso actual se va a evaluar.
 - **Acción:** ¿qué acción se va a tomar con esa predicción?
-- **Umbral de decisión:** el momento en que se toma la acción.
-- **Juicio**: ¿Necesitamos un juicio humano o es automático? ¿Cómo será el juicio?
+- **Umbral de decisión:** el valor de la predicción desde el cual se actúa, según qué error cuesta más.
+- **Juicio:** ¿Necesitamos un juicio humano o es automático? ¿Cómo será el juicio?
 - **Resultado:** ¿Cuál es el resultado que esperamos?
 - **Métrica de éxito:** cómo sabrás si actuar según la predicción generó valor.
 
@@ -150,7 +150,7 @@ El proyecto debe avanzar por estas etapas:
 
 Presenta **únicamente la idea seleccionada** en 10 a 15 diapositivas.
 
-El pitch debe permitir que un inversor entienda por qué vale la pena apoyar el proyecto.
+El pitch debe permitir que un patrocinador entienda por qué vale la pena apoyar el proyecto.
 
 1. Título
 2. Problema y oportunidad
@@ -170,7 +170,7 @@ Cada criterio se califica con 10 (excelente), 7.5 (logrado), 5 (en desarrollo), 
 |---|---|---|
 | Tres ideas | 10% | Cada idea está planteada como problema de negocio, con su problema, predicción, datos (con fuente), acción y riesgo principal. |
 | Comparación y selección | 10% | La matriz califica los seis criterios con una razón por calificación. La decisión se justifica por valor, datos, acción y alcance, y es coherente con el resto del documento. |
-| Problema y formulación | 25% | Define el problema, a quién afecta y la decisión que se toma hoy. Define unidad, target, horizonte, una métrica técnica adecuada y un baseline que se pueda calcular con los datos disponibles. El umbral tiene una razón de negocio (qué error cuesta más), el juicio humano está explícito y la métrica de éxito mide si actuar valió la pena. La cadena Problema → Predicción → Decisión → Acción → Resultado cierra con tus datos. |
+| Problema y formulación | 25% | Define el problema, a quién afecta y la decisión que se toma hoy. Define unidad, target, horizonte, una métrica técnica adecuada y una línea base que se pueda calcular con los datos disponibles. El umbral tiene una razón de negocio (qué error cuesta más), el juicio humano está explícito y la métrica de éxito mide si actuar valió la pena. La cadena Problema → Predicción → Decisión → Acción → Resultado cierra con tus datos. |
 | Viabilidad técnica y de datos | 15% | Para cada fuente: origen, estado real del acceso, contenido con la ubicación del target, cobertura y restricciones. No se asume disponibilidad. |
 | Viabilidad de negocio | 10% | Responde qué decisión se toma hoy y cómo cambiaría, quién actúa y cuándo interviene el criterio humano, y qué métrica de negocio demuestra la mejora. Si no hay una organización real, aclara cómo se estima esa métrica, por ejemplo con una simulación. |
 | Riesgos | 10% | Al menos 4: 2 técnicos y 2 de negocio o adopción. Cada uno con un supuesto comprobable, cómo se verifica, su severidad y la respuesta si ocurre. Incluye el riesgo principal del proyecto. |

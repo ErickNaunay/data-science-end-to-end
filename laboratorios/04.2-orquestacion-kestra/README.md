@@ -94,7 +94,7 @@ Comprueba con `python3 comprobar.py`.
 
 **Carpeta:** [`starter/ejercicio3/`](./starter/ejercicio3/). Una bodega cuenta su inventario cada lunes. El orquestador estuvo apagado y faltan tres lunes.
 
-1. Corrige la carga para que se pueda repetir (`TODO 1`).
+1. Corrige la carga para que se pueda repetir (`TODO 1`). Súbela y ejecuta el flow dos veces: el 2026-01-01 queda con tres filas, aunque antes lo hayas corrido sin corregir.
 2. Pasa la fecha de la ejecución al script (`TODO 2`).
 3. Programa el flow los lunes a las 7 de la mañana (`TODO 3`).
 4. Recupera los tres últimos lunes con un backfill.

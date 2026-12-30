@@ -29,7 +29,7 @@ for paso, estado in enumerate(ESTADOS):
 # El productor no recibio respuesta y envio dos eventos otra vez.
 eventos.insert(9, dict(eventos[7]))
 eventos.insert(16, dict(eventos[13]))
-# Un evento de las 10:01 llego de ultimo, por un problema de red.
+# Un evento de las 10:02 llego de ultimo, por un problema de red.
 eventos.append(eventos.pop(5))
 
 productor = KafkaProducer(

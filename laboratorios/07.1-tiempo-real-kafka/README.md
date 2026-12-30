@@ -25,7 +25,7 @@ Dentro de un grupo, cada partición la lee un solo consumidor. Con 4 particiones
 
 Dos grupos distintos leen los mismos eventos y cada uno lleva sus offsets. Así Fraude y Atención al Cliente no se afectan.
 
-El **lag** es cuántos eventos le faltan a un grupo: el último offset menos el confirmado. Si crece, el grupo no alcanza a procesar lo que llega.
+El **lag** es cuántos eventos le faltan a un grupo: el offset final de la partición, donde va a entrar el próximo evento, menos el confirmado, que es el próximo que va a leer el grupo. Si crece, el grupo no alcanza a procesar lo que llega.
 
 ### Repetidos
 
@@ -169,4 +169,4 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Entrega
 
-Los ejercicios 2 y 3 y la salida de cada script en el mensaje del pull request. Apaga Redpanda con `docker compose down`.
+Los ejercicios 2 y 3 y la salida de cada script en el mensaje del pull request. Apaga Redpanda con `docker compose down -v`: borra también los eventos guardados.

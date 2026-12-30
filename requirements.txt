@@ -17,6 +17,10 @@ pyspark==3.5.3
 kafka-python==2.0.2
 matplotlib==3.9.2
 scikit-learn==1.5.2
+# Las pruebas estadisticas (11.1, 11.2, 14.1) usan scipy y la 12.1 lee YAML. Llegan como
+# dependencias de otras librerias; se fijan para que un Codespace nuevo no reciba otra version.
+scipy==1.17.1
+pyyaml==6.0.5
 ipykernel==6.29.5
 jupyterlab==4.2.5
 # Registro de experimentos (clase 10.2 en adelante) y ajuste de hiperparametros (clase 11.1).

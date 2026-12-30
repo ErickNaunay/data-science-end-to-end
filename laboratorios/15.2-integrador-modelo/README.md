@@ -25,6 +25,16 @@ Dos hoteles de Portugal, uno de ciudad y uno de playa. Cada lunes, el área de i
 | Validación | Enero a abril de 2017 | Umbral y selección |
 | Producción | Mayo a agosto de 2017 | Hace de futuro. No se toca hasta el monitoreo |
 
+### Decisión de cada mes
+
+| Decisión | Cuándo |
+|---|---|
+| Retirar | El modelo cuesta igual o más que no usarlo |
+| Ajustar | Todavía conviene, pero el recall cayó por debajo de 85% del de validación o el PSI de `lead_time` pasó 0.25 |
+| Mantener | En los demás casos |
+
+El PSI de `lead_time` se compara contra el mismo mes del año anterior.
+
 ### Cadena
 
 | Archivo | Qué hace | Clase |
@@ -117,10 +127,10 @@ python comprobar.py
 
 </details>
 
-**2.** El boosting tiene AUC de 0.86 y la logística de 0.84. El costo por reserva es igual, con un intervalo de [−0.7, 0.6]. ¿Cuál registras como champion?
+**2.** El boosting tiene AUC de 0.86 y la logística de 0.84. La diferencia de costo por reserva tiene un intervalo de [−0.7, 0.6]. ¿Cuál registras como champion?
 
 - A) El boosting, porque ordena mejor las reservas.
-- B) La logística: cuesta lo mismo y es más simple.
+- B) La logística: su costo no se distingue y es más simple.
 - C) Los dos, y se alternan cada semana.
 - D) Ninguno, hasta que uno gane en las dos métricas.
 
@@ -156,7 +166,7 @@ python comprobar.py
 
 </details>
 
-**5.** En agosto el modelo cuesta 110 000 euros y no usarlo habría costado 112 000. El recall cayó. ¿Qué decides con el criterio del laboratorio?
+**5.** En agosto el modelo cuesta 110 000 euros y no usarlo habría costado 112 000. El recall bajó al 70% del de validación. ¿Qué decides con el criterio del laboratorio?
 
 - A) Mantener, porque todavía ahorra 2000 euros.
 - B) Retirar, porque el recall cayó.
@@ -184,4 +194,4 @@ python comprobar.py
 
 ## Entrega
 
-La carpeta `playa/` con tu código, `decision.md`, `monitoreo.csv` y `costo.png`. El archivo `playa.duckdb` no se sube.
+La carpeta `playa/` con tu código, `decision.md`, `monitoreo.csv` y `costo.png`. El archivo `playa.duckdb` no se sube. Hoy vence el [PSet 4](../../psets/pset-04/README.md).

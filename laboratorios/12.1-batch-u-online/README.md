@@ -21,7 +21,7 @@
 | Si falla | Se vuelve a correr antes de usarlo | El usuario lo nota en el acto |
 | Costo | Bajo: la máquina se enciende y se apaga | Un servicio encendido todo el tiempo |
 
-Dos preguntas deciden: ¿conoces los casos con anticipación?, ¿la predicción pierde valor si tiene horas de vieja? Si los conoces y no pierde valor, usa lotes. Es más simple y más barato.
+De las cuatro preguntas de la clase (cuánto puede esperar la decisión, si conoces los casos, si las features existen antes y qué pagas), dos suelen decidir: ¿conoces los casos con anticipación?, ¿la predicción pierde valor si tiene horas de vieja? Si los conoces y no pierde valor, usa lotes. Es más simple y más barato.
 
 ### Proceso por lotes
 
@@ -170,4 +170,4 @@ python comprobar.py
 
 ## Entrega
 
-Las carpetas `ejercicio2/` y `ejercicio3/` con tu código, los dos workflows en `.github/workflows/` y una captura de **Actions** en verde. Los archivos `.joblib` no se suben.
+Las carpetas `ejercicio2/` y `ejercicio3/` con tu código, los dos workflows en `.github/workflows/` y una captura de **Actions** en verde. Los archivos `.joblib` no se suben. Hoy vence el [PSet 3](../../psets/pset-03/README.md) y se asigna el [PSet 4](../../psets/pset-04/README.md).
