@@ -37,7 +37,13 @@ Dos hoteles de Portugal, uno de ciudad y uno de playa. Cada lunes, el área de i
 
 ## Preparación
 
-El servidor de MLflow tiene que responder en el puerto 5050.
+El servidor de MLflow tiene que responder en el puerto 5050. En el Codespace, compruébalo desde la raíz del repositorio. Si estaba detenido, este comando lo levanta:
+
+```
+bash .devcontainer/mlflow-server.sh
+```
+
+En tu computador, levántalo como en la [Preparación de la 10.2](../10.2-experimentos-mlflow-1/README.md#preparación).
 
 ## Ejercicio 1: hotel de ciudad
 

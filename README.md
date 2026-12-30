@@ -49,7 +49,7 @@ El número indica la semana y la clase: `11.2` es la segunda clase de la semana 
 
 Los PSets están en [`psets/`](./psets/README.md).
 
-## Cómo es un laboratorio
+## Laboratorios
 
 Cada carpeta tiene un `README.md`. Los laboratorios con código, de la 03.1 a la 15.2, tienen además una carpeta `starter/` con los archivos.
 
@@ -62,7 +62,8 @@ Cada carpeta tiene un `README.md`. Los laboratorios con código, de la 03.1 a la
 
 En los laboratorios con código:
 
-- Todos los archivos corren sin resolver. Córrelos primero y mira qué sale.
+- Los archivos del ejercicio 1 corren sin resolver. Córrelos primero y mira qué sale.
+- En los ejercicios 2 y 3, algunos archivos se detienen y te dicen qué paso falta. Complétalo y vuelve a correrlos.
 - Lo que tienes que escribir está marcado con `TODO` o con el número del paso.
 - Los ejercicios 2 y 3 dicen `OK` o `revisa` por cada paso. No borres la comprobación.
 - Antes de subir un notebook, usa **Restart** y después **Run All**.
