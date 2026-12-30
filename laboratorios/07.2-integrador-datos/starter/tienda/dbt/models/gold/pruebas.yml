@@ -1,0 +1,16 @@
+version: 2
+
+models:
+  - name: dim_cliente
+    columns:
+      - name: cliente_id
+        data_tests: [unique, not_null]
+  - name: fct_ventas
+    columns:
+      - name: venta_id
+        data_tests: [unique, not_null]
+      - name: cliente_id
+        data_tests:
+          - relationships:
+              to: ref('dim_cliente')
+              field: cliente_id

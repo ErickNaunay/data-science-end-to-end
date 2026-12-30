@@ -1,0 +1,5 @@
+version: 2
+
+# TODO 3: unique y not_null en la clave de cada dimension y de los hechos.
+# TODO 4: relationships de fct_prestamos con las tres dimensiones.
+models: []

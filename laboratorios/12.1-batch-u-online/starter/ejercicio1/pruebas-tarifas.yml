@@ -1,0 +1,19 @@
+# Copia este archivo en .github/workflows/ de tu fork. En cada push, GitHub crea
+# una maquina limpia, instala las librerias y corre las pruebas.
+name: pruebas-tarifas
+on:
+  push:
+    paths: ["laboratorios/12.1-batch-u-online/**"]
+  pull_request:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -v
+        working-directory: laboratorios/12.1-batch-u-online/starter/ejercicio1

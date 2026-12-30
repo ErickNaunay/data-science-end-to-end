@@ -1,42 +1,179 @@
-# PSet 1: Propuesta del proyecto y su ambiente
+# PSet 1: Propuesta y diseño del proyecto
 
-**Asignado:** Semana 2, Sesión 2. **Vence:** Semana 4, Sesión 1.
+**Se asigna:** clase 02.2. **Se entrega:** clase 04.1. **Clases que usa:** 01.2, 02.1 y 02.2.
 
-Formaliza, con la calidad de un documento profesional real (el que le mostrarías a un patrocinador para conseguir su aprobación, no un ejercicio de clase), la evaluación de viabilidad que empezaste en el laboratorio de la Semana 2, Sesión 2, y deja listo el ambiente donde va a correr el proyecto (Semana 3). Los tres primeros entregables van en [`psets/proyecto/docs/`](../proyecto/docs/), la carpeta de documentos del proyecto que vas a construir el resto del semestre; el cuarto, en la raíz de [`psets/proyecto/`](../proyecto/):
+Proponer y defender un proyecto de ciencia de datos que sea útil para una empresa con o sin fines de lucro, técnicamente realizable y suficientemente acotado para desarrollarlo de principio a fin durante el semestre.
 
-## 1. Canvas de Viabilidad y Riesgos (versión final)
+| Entregable | Requisito |
+|---|---|
+| 1. Propuesta de proyecto | Documento de **3 a 5 páginas**. Explica el problema, la formulación en ciencia de datos, la viabilidad y los riesgos. |
+| 2. Pitch de negocio | Presentación de **10 a 15 diapositivas**. Debe convencer a un patrocinador de que el proyecto merece avanzar. |
 
-Parte del `canvas-<tu-nombre>.md` que llenaste en el laboratorio (`laboratorios/semana-02-sesion-02/`) y guarda la versión final como `docs/canvas.md`. Revísalo con lo que aprendiste de la retroalimentación de tu pareja y de la puesta en común: corrige cualquier sección que haya quedado genérica, y confirma que los dos riesgos mínimos tengan evidencia real, no solo una intuición.
+**Problema → Predicción → Decisión → Acción → Resultado de negocio**
 
-## 2. Documento de propuesta (1 a 2 páginas)
+Tu propuesta debe mantener esta cadena completa.
 
-Un documento de texto (`docs/propuesta.pdf`, o en Markdown como `docs/propuesta.md`) que desarrolla el canvas en prosa, dirigido a alguien que no estuvo en la sesión de clase y necesita entender el proyecto desde cero. Debe cubrir, en este orden:
+> ***Importante:** este PSet evalúa el diseño del proyecto, no la selección del algoritmo.*
 
-1. El problema de negocio y la métrica de éxito (de la Semana 2, Sesión 1).
-2. La viabilidad técnica: qué se predice, qué datos existen y con qué estado de acceso.
-3. La viabilidad de negocio: qué acción cambia, quién aplica juicio, cómo se mide el resultado.
-4. Los riesgos principales, con el supuesto que rompen y cómo se mitigarían o se verificarían antes de invertir más tiempo.
+## 1. Propón tres ideas de proyecto
 
-Parte de la plantilla [`plantilla-documento-propuesta.md`](./plantilla-documento-propuesta.md) si quieres una estructura de arranque; no es obligatoria, pero cubre exactamente estas cuatro secciones en el orden pedido.
+Antes de comprometerte con una solución, plantea **tres oportunidades**. Cada idea debe expresarse como un problema de negocio.
 
-## 3. Presentación de negocio (5 a 8 diapositivas)
+Para cada idea responde:
 
-Una presentación visual, en el formato de una propuesta a un patrocinador o inversionista (no el formato de la presentación de clase, que es texto plano): problema y oportunidad, la solución propuesta, evidencia de viabilidad, riesgos principales y qué se necesita para avanzar. Herramienta libre (Google Slides, PowerPoint, Gamma, Canva); lo que se evalúa es la claridad y el rigor del contenido, no el diseño. Exporta la versión final a `docs/presentacion.pdf`.
+- **Problema de negocio:** ¿Qué ocurre y a quién afecta?
+- **Predicción:** ¿Qué valor concreto quieres predecir?
+- **Datos:** ¿Qué datos necesitarías y de dónde saldrían?
+- **Acción:** ¿Qué decisión cambiaría según la predicción?
+- **Riesgo principal:** ¿Qué supuesto podría hacer inviable la idea?
 
-Consulta [`plantilla-presentacion-negocio.md`](./plantilla-presentacion-negocio.md) para una guía de qué debe llevar cada diapositiva.
+En esta etapa, debes recopilar información suficiente para realizar un análisis comparativo de la viabilidad.
 
-## 4. El ambiente del proyecto
+## 2. Compara y selecciona la idea más viable
 
-Lo que construiste en el Ejercicio 3 de la Semana 3, Sesión 1, y el patrón de la Semana 3, Sesión 2, aplicados a tu proyecto:
+Compara las tres ideas y elige. Clasifica como **Alto (3), Medio (2) o Bajo (1)** y explica.
 
-- `Dockerfile` y `requirements.txt`, en la raíz de `proyecto/`: la imagen que corre tu ingesta, con las versiones de las librerías fijadas.
-- `ingesta/`: el script que trae los datos de tu fuente y los deja en `data/raw/`.
-- `infra/docker-compose.yml` o `infra/main.tf`: la base de datos de tu proyecto, levantada con un solo comando, a la que tu ingesta se conecta por nombre de servicio.
+1. **Valor de negocio:** ¿Resolver el problema cambiaría un resultado que le importe a una empresa o a un usuario?
+2. **Acceso a datos:** ¿Existen los datos y puedes acceder a ellos durante el semestre?
+3. **Target:** ¿Puedes observar o reconstruir lo que quieres predecir?
+4. **Acción:** ¿Existe alguna decisión concreta que pueda cambiar según la predicción?
+5. **Evaluación:** ¿Puedes comparar el resultado con una regla o con un proceso actual?
+6. **Alcance:** ¿Puedes construir, evaluar y desplegar un MVP durante el semestre?
 
-En `proyecto/README.md`, completa la sección **Datos**: de dónde salen, cómo se obtienen y en qué archivo de `data/raw/` quedan.
+### Matriz
 
-## Cómo se evalúa
+| Criterio | Idea 1 | Idea 2 | Idea 3 |
+|---|---|---|---|
+| Valor de negocio | Alto / Medio / Bajo |  |  |
+| Acceso a datos |  |  |  |
+| Target |  |  |  |
+| Acción |  |  |  |
+| Evaluación |  |  |  |
+| Alcance |  |  |  |
 
-Los cuatro entregables se evalúan como una sola entrega dentro del componente de PSets (25% de la nota final entre los 4 PSets). Para entregar, sigue la sección "Cómo entregar" de [`psets/README.md`](../README.md): el tag de este PSet es `pset-01`. El criterio central: que la viabilidad técnica y de negocio esté sustentada con evidencia concreta del proyecto propio, no con afirmaciones genéricas, y que los riesgos identificados sean específicos y verificables, siguiendo el mismo criterio de evidencia usado en la Semana 1, Sesión 2 y en el laboratorio de esta sesión.
+### Decisión
 
-La rúbrica completa, con los seis criterios de calificación y sus niveles, está en [`rubrica.md`](./rubrica.md). Revísala antes de entregar.
+Selecciona **una idea** y justifica la elección.
+
+Explica por qué ofrece la mejor combinación de:
+
+- valor
+- datos disponibles
+- acción
+- alcance
+
+## 3. Propuesta del proyecto
+
+### 3.1 Problema de negocio y formulación de ciencia de datos
+
+Explica el problema de negocio:
+
+- Qué ocurre hoy
+- A quién afecta
+- Qué decisión se toma actualmente
+- Por qué vale la pena mejorarla
+
+Después formula el problema de ciencia de datos incluyendo:
+
+- **Predicción:** Qué se va a predecir
+  - **Unidad de predicción:** cliente, factura, SKU, transacción, orden, máquina, etc.
+  - **Target:** la salida concreta que quieres predecir o estimar.
+  - **Horizonte:** para qué período o con cuánta anticipación haces la predicción.
+- **Métrica técnica:** cómo evaluarás la calidad de la predicción.
+- **Baseline:** contra qué regla, heurística o proceso actual se va a evaluar.
+- **Acción:** ¿qué acción se va a tomar con esa predicción?
+- **Umbral de decisión:** el momento en que se toma la acción.
+- **Juicio**: ¿Necesitamos un juicio humano o es automático? ¿Cómo será el juicio?
+- **Resultado:** ¿Cuál es el resultado que esperamos?
+- **Métrica de éxito:** cómo sabrás si actuar según la predicción generó valor.
+
+La propuesta debe dejar en claro:
+
+| Pregunta | Tipo de métrica |
+|---|---|
+| ¿Qué tan bien predice el modelo? | Métrica técnica |
+| ¿Valió la pena actuar según esa predicción? | Métrica de negocio |
+
+### 3.2 Viabilidad técnica y de datos
+
+Para cada fuente, explica su estado. No asumas la disponibilidad.
+
+| Fuente | Qué debes especificar |
+|---|---|
+| Origen | Sistema, API, archivo, base de datos, dataset público, sensor, formulario, etc. |
+| Acceso | Confirmado / pendiente / por recolectar. |
+| Contenido | Variables necesarias y dónde aparece el target. |
+| Cobertura | Período, granularidad, frecuencia y volumen. |
+| Restricciones | Privacidad, licencias, calidad, costo, terceros o actualización. |
+
+### 3.3 Viabilidad de negocio
+
+Describe cómo cambiaría el proceso si la predicción funcionara.
+
+Responde tres preguntas:
+
+1. ¿Qué decisión o acción se toma hoy y cómo cambiaría?
+2. ¿Quién actúa sobre la predicción y cuándo interviene el criterio humano (si es que lo hace)?
+3. ¿Qué métrica de negocio demostrará que la acción es mejor que el proceso actual?
+
+### 3.4 Riesgos
+
+Incluye al menos **4 riesgos**:
+
+- 2 relacionados con viabilidad técnica.
+- 2 relacionados con la viabilidad del negocio o con la adopción.
+
+Cada riesgo debe expresar un **supuesto comprobable.**
+
+1. **Supuesto en riesgo**
+2. **Cómo lo verificarás**
+3. **Severidad**
+4. **Respuesta si ocurre**
+
+### 3.5 Alcance del semestre
+
+Cierra la propuesta definiendo el MVP:
+
+- Qué producto entregarás al final del semestre
+- Lo que queda explícitamente fuera de alcance.
+
+El proyecto debe avanzar por estas etapas:
+
+**DATOS → EXPLORACIÓN / FEATURES → MODELO → DESPLIEGUE → MONITOREO**
+
+**Nombre del archivo:** `PSet1_memo_<apellido_1>_<apellido_2>.pdf`
+
+- Máximo **5 páginas**.
+- Evita una portada.
+
+## 4. Pitch de negocio
+
+Presenta **únicamente la idea seleccionada** en 10 a 15 diapositivas.
+
+El pitch debe permitir que un inversor entienda por qué vale la pena apoyar el proyecto.
+
+1. Título
+2. Problema y oportunidad
+3. Solución propuesta
+4. Evidencia de viabilidad: técnica y de negocio
+5. Riesgos
+6. Qué se necesita para avanzar
+7. Anexos, solo si los necesitas
+
+**Nombre del archivo:** `PSet1_pitch_<apellido_1>_<apellido_2>.pdf`
+
+## Rúbrica
+
+Cada criterio se califica con 10 (excelente), 7.5 (logrado), 5 (en desarrollo), 2.5 (insuficiente) o 0 (no entregado).
+
+| Criterio | Peso | Qué se espera |
+|---|---|---|
+| Tres ideas | 10% | Cada idea está planteada como problema de negocio, con su problema, predicción, datos (con fuente), acción y riesgo principal. |
+| Comparación y selección | 10% | La matriz califica los seis criterios con una razón por calificación. La decisión se justifica por valor, datos, acción y alcance, y es coherente con el resto del documento. |
+| Problema y formulación | 25% | Define el problema, a quién afecta y la decisión que se toma hoy. Define unidad, target, horizonte, una métrica técnica adecuada y un baseline que se pueda calcular con los datos disponibles. El umbral tiene una razón de negocio (qué error cuesta más), el juicio humano está explícito y la métrica de éxito mide si actuar valió la pena. La cadena Problema → Predicción → Decisión → Acción → Resultado cierra con tus datos. |
+| Viabilidad técnica y de datos | 15% | Para cada fuente: origen, estado real del acceso, contenido con la ubicación del target, cobertura y restricciones. No se asume disponibilidad. |
+| Viabilidad de negocio | 10% | Responde qué decisión se toma hoy y cómo cambiaría, quién actúa y cuándo interviene el criterio humano, y qué métrica de negocio demuestra la mejora. Si no hay una organización real, aclara cómo se estima esa métrica, por ejemplo con una simulación. |
+| Riesgos | 10% | Al menos 4: 2 técnicos y 2 de negocio o adopción. Cada uno con un supuesto comprobable, cómo se verifica, su severidad y la respuesta si ocurre. Incluye el riesgo principal del proyecto. |
+| Alcance del semestre | 10% | Define el MVP, lo que queda fuera y qué se entrega en cada una de las cinco etapas. |
+| Pitch de negocio | 10% | De 10 a 15 diapositivas, solo con la idea seleccionada y con las secciones pedidas. Muestra cifras que dimensionan el problema y el beneficio, y es consistente con el memo. |
+| **Total** | **100%** | |

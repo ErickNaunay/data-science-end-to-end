@@ -1,0 +1,49 @@
+"""Ejercicio 2: reservas de hoteles, del JSON crudo a una tabla.
+
+    python3 ejercicio2_reservas.py
+
+Al final dice OK o revisa por cada paso.
+"""
+
+import duckdb
+
+con = duckdb.connect("hoteles.duckdb")
+LAGO = "lago/reservas/*/reservas.json"
+
+print(con.execute(f"SELECT * FROM read_json_auto('{LAGO}', hive_partitioning = true) LIMIT 2").df().to_string())
+
+# TODO 1: crea la tabla noches, con una fila por noche: reserva_id, mes, origen,
+# hotel_id, pais y la noche con su tarifa.
+
+# TODO 2: crea la tabla tarifas a partir de noches, con la columna tarifa_usd.
+# La agencia envia centavos y las reservas directas dolares.
+
+# TODO 3: carga hoteles.csv en la tabla hoteles. Deja en por_ciudad las columnas
+# ciudad, noches (cuantas) y monto (suma de tarifa_usd). Las noches de hoteles que no
+# estan en el catalogo van en 'sin registrar'.
+por_ciudad = None
+print(por_ciudad)
+
+# TODO 4: deja en noches_sin_hotel cuantas noches quedarian fuera con un JOIN
+# comun.
+noches_sin_hotel = None
+print("Noches sin hotel en el catalogo:", noches_sin_hotel)
+
+
+def comprobar(numero, condicion):
+    print(f"Paso {numero}: {'OK' if condicion else 'revisa'}")
+
+
+def valor(consulta):
+    try:
+        return con.execute(consulta).fetchone()[0]
+    except duckdb.Error:
+        return None
+
+
+esperadas = valor(f"SELECT sum(len(noches)) FROM read_json_auto('{LAGO}')")
+comprobar(1, valor("SELECT count(*) FROM noches") == esperadas)
+comprobar(2, (valor("SELECT max(tarifa_usd) FROM tarifas") or 1e9) <= 160)
+comprobar(3, por_ciudad is not None and por_ciudad["noches"].sum() == esperadas and "sin registrar" in set(por_ciudad["ciudad"]))
+comprobar(4, noches_sin_hotel == valor(f"SELECT sum(len(noches)) FROM read_json_auto('{LAGO}') WHERE hotel.id = 9"))
+con.close()

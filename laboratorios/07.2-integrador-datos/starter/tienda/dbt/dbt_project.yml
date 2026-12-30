@@ -1,0 +1,11 @@
+name: tienda
+version: "1.0.0"
+config-version: 2
+profile: tienda
+
+models:
+  tienda:
+    +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

@@ -1,0 +1,27 @@
+version: 2
+
+models:
+  - name: dim_cliente
+    columns:
+      - name: cliente_id
+        data_tests: [unique, not_null]
+      - name: segmento
+        data_tests:
+          - accepted_values:
+              values: [minorista, mayorista]
+
+  - name: dim_producto
+    columns:
+      - name: producto_id
+        data_tests: [unique, not_null]
+
+  - name: fct_ventas
+    columns:
+      - name: venta_id
+        data_tests: [unique, not_null]
+      # TODO 5: agrega relationships en cliente_id y en producto_id: toda venta
+      # debe tener su cliente en dim_cliente y su producto en dim_producto.
+      - name: cliente_id
+        data_tests: [not_null]
+      - name: producto_id
+        data_tests: [not_null]

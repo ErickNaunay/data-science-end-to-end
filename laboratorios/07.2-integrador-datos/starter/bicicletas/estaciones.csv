@@ -1,0 +1,12 @@
+estacion_id,nombre,barrio,vigente
+1,Parque,Centro,si
+2,Mercado,Centro,si
+3,Estadio,Norte,si
+4,Universidad,Norte,si
+5,Hospital,Sur,si
+6,Terminal,Sur,si
+6,Terminal vieja,Centro,no
+7,Museo,Centro,si
+8,Biblioteca,Norte,si
+8,Biblioteca,Sur,no
+9,Puente,Sur,si

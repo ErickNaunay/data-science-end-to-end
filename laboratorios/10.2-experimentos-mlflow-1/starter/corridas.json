@@ -1,0 +1,53 @@
+[
+  {
+    "corrida": "ana",
+    "tipo": "GradientBoostingRegressor",
+    "parametros": {
+      "n_estimators": 150,
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "random_state": 7
+    },
+    "huella_datos": "290c27495bbe",
+    "filas_entrenamiento": 2038,
+    "mae_entrenamiento": 40.4082,
+    "mae_validacion": 53.4716
+  },
+  {
+    "corrida": "luis",
+    "tipo": "DecisionTreeRegressor",
+    "parametros": {
+      "random_state": 42
+    },
+    "huella_datos": "290c27495bbe",
+    "filas_entrenamiento": 2038,
+    "mae_entrenamiento": 0.0,
+    "mae_validacion": 80.2331
+  },
+  {
+    "corrida": "sara",
+    "tipo": "DecisionTreeRegressor",
+    "parametros": {
+      "max_depth": 2,
+      "random_state": 42
+    },
+    "huella_datos": "290c27495bbe",
+    "filas_entrenamiento": 2038,
+    "mae_entrenamiento": 161.4151,
+    "mae_validacion": 155.7014
+  },
+  {
+    "corrida": "pablo",
+    "tipo": "GradientBoostingRegressor",
+    "parametros": {
+      "n_estimators": 150,
+      "max_depth": 3,
+      "learning_rate": 0.1,
+      "random_state": 7
+    },
+    "huella_datos": "c681602a157f",
+    "filas_entrenamiento": 1401,
+    "mae_entrenamiento": 27.7299,
+    "mae_validacion": 34.6548
+  }
+]

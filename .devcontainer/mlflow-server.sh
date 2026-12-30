@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Servidor de seguimiento de MLflow del curso (Semana 11 en adelante).
+# Servidor de seguimiento de MLflow del curso (clase 10.2 en adelante).
 # Se levanta solo cada vez que inicia el Codespace (postStartCommand). Si se cae,
 # o si lo detuviste, vuelve a levantarlo con: bash .devcontainer/mlflow-server.sh
 #

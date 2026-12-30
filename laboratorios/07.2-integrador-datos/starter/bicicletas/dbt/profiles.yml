@@ -1,0 +1,6 @@
+bicicletas:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../bicicletas.duckdb

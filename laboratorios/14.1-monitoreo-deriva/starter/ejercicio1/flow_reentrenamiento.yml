@@ -1,0 +1,69 @@
+# Reentrenamiento con aprobacion. El flujo mide cada lunes. Si hay alerta, entrena un
+# challenger y espera a que una persona lo apruebe.
+#
+#     docker build -t tarifas-lab:v1 imagen/
+#     bash ../../../04.2-orquestacion-kestra/starter/subir_a_kestra.sh flow_reentrenamiento.yml \
+#         reentrenar.py features_taxis.py preparacion_taxis.py viajes_features.csv viajes_noviembre.csv
+id: reentrenamiento_tarifas
+namespace: curso.tarifas
+
+tasks:
+  - id: medir
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: tarifas-lab:v1
+    namespaceFiles:
+      enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+    commands:
+      - python reentrenar.py medir
+
+  - id: si_hay_alerta
+    type: io.kestra.plugin.core.flow.If
+    condition: "{{ outputs.medir.vars.alerta }}"
+    then:
+      - id: entrenar
+        type: io.kestra.plugin.scripts.shell.Commands
+        containerImage: tarifas-lab:v1
+        namespaceFiles:
+          enabled: true
+        taskRunner:
+          type: io.kestra.plugin.scripts.runner.docker.Docker
+          pullPolicy: NEVER
+        outputFiles:
+          - challenger.joblib
+        commands:
+          - python reentrenar.py entrenar
+
+      # El flujo se detiene aqui. En Kestra aparece el boton Resume.
+      - id: esperar_aprobacion
+        type: io.kestra.plugin.core.flow.Pause
+        onResume:
+          - id: aprobado
+            type: BOOL
+            description: "Mejora de {{ outputs.entrenar.vars.mejora }} dolares por viaje. Lo pasamos a produccion?"
+
+      - id: si_se_aprueba
+        type: io.kestra.plugin.core.flow.If
+        condition: "{{ outputs.esperar_aprobacion.onResume.aprobado }}"
+        then:
+          - id: promover
+            type: io.kestra.plugin.scripts.shell.Commands
+            containerImage: tarifas-lab:v1
+            namespaceFiles:
+              enabled: true
+            taskRunner:
+              type: io.kestra.plugin.scripts.runner.docker.Docker
+              pullPolicy: NEVER
+            inputFiles:
+              challenger.joblib: "{{ outputs.entrenar.outputFiles['challenger.joblib'] }}"
+            outputFiles:
+              - modelo_tarifa.joblib
+            commands:
+              - python reentrenar.py promover
+
+triggers:
+  - id: cada_lunes
+    type: io.kestra.plugin.core.trigger.Schedule
+    cron: "0 7 * * 1"

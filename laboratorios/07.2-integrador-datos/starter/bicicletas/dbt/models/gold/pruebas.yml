@@ -1,0 +1,5 @@
+version: 2
+
+# TODO 5: unique y not_null en las dos claves, y relationships de
+# estacion_origen con dim_estacion.
+models: []

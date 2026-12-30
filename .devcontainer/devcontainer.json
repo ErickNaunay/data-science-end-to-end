@@ -15,8 +15,8 @@
     "ghcr.io/devcontainers/features/terraform:1": {}
   },
 
-  // Minimo de Codespaces: la maquina de 2 nucleos (8 GB de RAM). Kestra y el
-  // laboratorio integrador piden cambiar a 4 nucleos en su README.
+  // Minimo de Codespaces: la maquina de 2 nucleos (8 GB de RAM). El laboratorio de
+  // Kestra (04.2) pide cambiar a 4 nucleos en su README.
   "hostRequirements": {
     "cpus": 2,
     "memory": "8gb",
@@ -26,7 +26,7 @@
   "containerEnv": {
     "SPARK_LOCAL_IP": "127.0.0.1",
     "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-    // Direccion del servidor de MLflow (Semana 11). MLflow la lee de esta variable,
+    // Direccion del servidor de MLflow (clase 10.2). MLflow la lee de esta variable,
     // asi que los notebooks no la escriben: en una empresa apuntaria al servidor del equipo.
     "MLFLOW_TRACKING_URI": "http://127.0.0.1:5050"
   },
@@ -40,12 +40,12 @@
   // kernels de Jupyter para uso interno) no se reenvia ni aparece en Ports.
   "forwardPorts": [5050],
   "portsAttributes": {
-    "5050": { "label": "MLflow (Semana 11)", "onAutoForward": "notify" },
-    "8000": { "label": "Servicio de predicción (Semana 12)", "onAutoForward": "notify" },
-    "8080": { "label": "Kestra (Semanas 4 y 7)", "onAutoForward": "notify" },
-    "8085": { "label": "pgAdmin (Semanas 3 y 7)", "onAutoForward": "notify" },
-    "5432": { "label": "Postgres (Semanas 3 y 7)", "onAutoForward": "silent" },
-    "9092": { "label": "Redpanda / Kafka (Semana 6)", "onAutoForward": "silent" }
+    "5050": { "label": "MLflow (10.2 en adelante)", "onAutoForward": "notify" },
+    "8000": { "label": "API de predicción (12.2)", "onAutoForward": "notify" },
+    "8080": { "label": "Kestra (04.2)", "onAutoForward": "notify" },
+    "8085": { "label": "pgAdmin (04.1)", "onAutoForward": "notify" },
+    "5432": { "label": "Postgres (04.1)", "onAutoForward": "silent" },
+    "9092": { "label": "Redpanda / Kafka (07.1)", "onAutoForward": "silent" }
   },
   "otherPortsAttributes": { "onAutoForward": "ignore" },
 

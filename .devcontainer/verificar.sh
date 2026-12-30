@@ -13,7 +13,7 @@ docker --version
 docker compose version
 dbt --version | sed -n '1,3p'
 python - <<'PY'
-import duckdb, kafka, matplotlib, pandas, pyspark, sklearn
+import duckdb, kafka, matplotlib, optuna, pandas, pyspark, sklearn
 print(f"pandas {pandas.__version__} | duckdb {duckdb.__version__} | pyspark {pyspark.__version__}")
 print(f"scikit-learn {sklearn.__version__} | matplotlib {matplotlib.__version__} | kafka-python {kafka.__version__}")
 PY
@@ -31,4 +31,4 @@ else
 fi
 
 echo
-echo "Ambiente listo. Si algo de lo anterior fallo, avisame antes de la proxima sesion."
+echo "Ambiente listo. Si algo de lo anterior fallo, avisame antes de la proxima clase."

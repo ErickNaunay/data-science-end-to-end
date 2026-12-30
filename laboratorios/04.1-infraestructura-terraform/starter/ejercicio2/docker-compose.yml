@@ -1,0 +1,29 @@
+# Ejercicio 2: una base y una carga de ventas. Asi como esta, la carga falla.
+
+services:
+  base:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: tienda
+      POSTGRES_DB: tienda
+      # TODO 1: saca la clave del archivo. Debe llegar de .env, en la variable
+      # DB_PASSWORD.
+      POSTGRES_PASSWORD: tienda123
+    # El 5433 es para entrar desde tu maquina. Dentro de la red, la base sigue
+    # escuchando en el 5432.
+    ports:
+      - "5433:5432"
+    # TODO 3: healthcheck con pg_isready.
+    # TODO 4: volumen con nombre para los datos.
+
+  carga:
+    build: .
+    environment:
+      # TODO 1: la misma variable de .env.
+      # TODO 2: corrige el host y el puerto.
+      DB_PASSWORD: tienda123
+      DB_HOST: localhost
+      DB_PORT: 5433
+    # TODO 3: espera a que la base acepte conexiones.
+    depends_on:
+      - base

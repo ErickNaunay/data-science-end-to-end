@@ -1,0 +1,11 @@
+# TODO 5: completa el workflow. Tiene que correr en cada push y en cada pull
+# request, usar Python 3.11, instalar requirements.txt y correr pytest en esta
+# carpeta. Despues copialo en .github/workflows/ y haz push.
+name: pruebas-envios
+on:
+  push:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4

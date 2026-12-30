@@ -1,0 +1,6 @@
+biblioteca:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: biblioteca.duckdb

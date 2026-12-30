@@ -1,0 +1,29 @@
+# Ejercicio 3: conteo semanal de una bodega. Para subirlo y comprobarlo:
+#     bash ../subir_a_kestra.sh flow_inventario.yml ingesta_inventario.py fuente.py
+#     python3 comprobar.py
+
+id: inventario_semanal
+namespace: curso.inventario
+
+tasks:
+  - id: cargar
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ingesta-lab:v1
+    namespaceFiles:
+      enabled: true
+    env:
+      ALMACEN_CLAVE: "{{ secret('ALMACEN_CLAVE') }}"
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+      networkMode: kestra-red
+    retry:
+      type: exponential
+      maxAttempts: 5
+      interval: PT2S
+      maxInterval: PT30S
+    commands:
+      # TODO 2: esta fecha es fija. Pasale la fecha de la ejecucion.
+      - python ingesta_inventario.py 2026-01-01
+
+# TODO 3: que corra solo todos los lunes a las 7 de la manana.

@@ -1,0 +1,27 @@
+# Ejercicio 2: lecturas de una estacion de clima. Para subirlo y comprobarlo:
+#     bash ../subir_a_kestra.sh flow_clima.yml ingesta_clima.py
+#     python3 comprobar.py
+
+# TODO 1: id lecturas_clima, namespace curso.clima.
+id: TODO
+namespace: TODO
+
+tasks:
+  # TODO 2: antes de registrar, agrega la tarea comprobar_acceso, con la
+  # misma imagen. Corre "python ingesta_clima.py acceso". Decide si lleva
+  # retry.
+  - id: registrar
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ingesta-lab:v1
+    namespaceFiles:
+      enabled: true
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+    # TODO 3: la estacion responde 429 seis de cada diez veces. Agrega un
+    # retry exponencial: hasta 6 intentos, desde 2 segundos y hasta 40.
+    commands:
+      - python ingesta_clima.py registrar
+
+  # TODO 4: despues de registrar, agrega la tarea resumen, que corre
+  # "python ingesta_clima.py resumen".

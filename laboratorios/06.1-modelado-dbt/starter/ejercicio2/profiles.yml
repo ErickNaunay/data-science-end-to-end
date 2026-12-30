@@ -1,0 +1,6 @@
+clinica:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: clinica.duckdb

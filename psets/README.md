@@ -1,61 +1,75 @@
-# Tu proyecto y sus cuatro PSets
+# PSets
 
-Durante el semestre construyes un solo proyecto de ciencia de datos, y cada PSet entrega la siguiente etapa del mismo proyecto. El código, los datos y los documentos viven en una sola carpeta, [`proyecto/`](./proyecto/), organizada como la organizaría un equipo de datos: cualquiera que clone tu fork encuentra cada pieza en el mismo lugar. Las carpetas `pset-01/` a `pset-04/` traen el enunciado y la rúbrica de cada entrega; tu trabajo no va ahí, va en `proyecto/`.
+Los cuatro PSets construyen un solo proyecto. Cada uno entrega la siguiente etapa, y el PSet 4 es el proyecto final.
 
-| PSet | Qué entrega | Semanas | Se asigna | Vence | Dónde queda en `proyecto/` |
-|---|---|---|---|---|---|
-| [PSet 1](./pset-01/README.md) | Propuesta del proyecto y su ambiente | 1 a 3 | Semana 2, Sesión 2 | Semana 4, Sesión 1 | `docs/`, `Dockerfile`, `requirements.txt`, `ingesta/`, `infra/` |
-| [PSet 2](./pset-02/README.md) | Pipeline de datos | 4 a 6, cerrado en la 7 | Semana 4, Sesión 1 | Semana 7, Sesión 2 | `orquestacion/`, `calidad/`, `warehouse/`, `procesamiento/` |
-| [PSet 3](./pset-03/README.md) | Exploración, features y modelo entrenado y trackeado | 8 (Sesión 2) a 11 | Semana 8, Sesión 2 | Semana 12, Sesión 1 | `modelado/` y `docs/decision_modelo.md` |
-| [PSet 4](./pset-04/README.md) | Despliegue, monitoreo y comunicación del modelo | 12 a 15 (Sesión 1) | Semana 12, Sesión 1 | Semana 15, Sesión 2 | `servicio/`, `monitoreo/` y `docs/` |
+| PSet | Qué entregas | Se asigna | Se entrega | Clases que usa |
+|---|---|---|---|---|
+| [1. Propuesta y diseño](./pset-01/README.md) | Memo y pitch de negocio | 02.2 | 04.1 | 01.2, 02.1 y 02.2 |
+| [2. Pipeline de datos](./pset-02/README.md) | De la fuente a la OBT en Snowflake | 04.1 | 07.2 | 03.2 a 07.2 |
+| [3. Experimentación y selección](./pset-03/README.md) | Modelo registrado en MLflow, con evidencia | 08.2 | 12.1 | 08.2 a 11.2 |
+| [4. Proyecto final](./pset-04/README.md) | Despliegue, monitoreo, reentrenamiento y resultado de negocio | 12.1 | 15.2 | 12.1 a 15.1 |
 
-En la Semana 16, Sesión 1 presentas el proyecto completo, tal como quedó en el PSet 4.
+En la clase 16.1 presentas el proyecto completo. La guía está en [`16.1-presentacion-ejecutiva`](../laboratorios/16.1-presentacion-ejecutiva/README.md).
 
-Los cuatro PSets valen en conjunto 25% de la nota final, 6.25% cada uno.
+Los cuatro valen 25% de la nota final, 6.25% cada uno.
 
-## La estructura de `proyecto/`
+## Dónde va tu trabajo
+
+En la raíz de tu fork, con las carpetas que pide cada enunciado:
 
 ```
-proyecto/
-  README.md              Qué resuelve tu proyecto y cómo se corre de principio a fin
-  Dockerfile             La imagen de tu proyecto (Semana 3, Sesión 1), la que corre Kestra
-  requirements.txt       Las librerías de tu proyecto, no las del curso
-  .dockerignore          Lo que no entra a ninguna imagen (los datos llegan con un volumen)
-  conftest.py            Deja psets/proyecto/ en la ruta de las pruebas (no lo modifiques)
-  docs/                  Propuesta (PSet 1), decisión del modelo (PSet 3), despliegue, comunicación y retirada (PSet 4)
-  data/
-    raw/                 Lo que trae tu ingesta, sin tocar (no se sube a git)
-    processed/           Lo que deja tu limpieza, listo para cargar y modelar (no se sube a git)
-  ingesta/               El script que trae los datos (Semanas 3 y 4)
-  infra/                 docker-compose.yml o main.tf de tu base de datos (Semanas 3 y 7)
-  orquestacion/          El flow de Kestra (Semana 4, Sesión 1)
-  calidad/               Notebook de diagnóstico (Semana 4, Sesión 2) y script de limpieza (Semana 7)
-  warehouse/             Carga a DuckDB (Semana 5, Sesión 1) y proyecto de dbt en dbt/ (Semana 5, Sesión 2)
-  procesamiento/         Job de Spark (Semana 6, Sesión 1); productor y consumidor (Semana 6, Sesión 2), si tu proyecto usa streaming
-  modelado/              Exploración, features y pipeline_proyecto.py (Semanas 8 y 9); modelos, experimentos y validación (Semanas 10 y 11)
-  servicio/              El modelo como servicio de predicción, con sus pruebas y su propio Dockerfile (Semana 12)
-  monitoreo/             Métricas del servicio y simulación de deriva (Semanas 13 y 14)
+data-science-end-to-end/
+├── pset_1/            memo y pitch
+├── pset_2/            pipeline de datos
+├── pset_3/            experimentos
+└── proyecto_final/    todo junto, en el PSet 4
 ```
 
-Cada laboratorio dice en qué carpeta va lo que produce su Ejercicio 3. Dos carpetas mezclan notebooks y scripts a propósito: en `calidad/`, el notebook donde diagnosticas queda al lado de `limpiar.py`, el script que aplica lo que decidiste; en `modelado/`, los notebooks quedan al lado de `pipeline_proyecto.py` para importarlo (`from pipeline_proyecto import ...`) sin copiar su código.
+Los enunciados de `psets/` no se modifican.
 
-Desde la Semana 12, cada pieza de código tiene sus pruebas al lado (`modelado/test_pipeline_proyecto.py`, `servicio/test_api.py`), y GitHub Actions las corre en cada push con `pytest psets/proyecto` (el workflow está en [`.github/workflows/pruebas.yml`](../.github/workflows/pruebas.yml); en tu fork se activa una vez desde la pestaña **Actions**). Las pruebas arman sus propios datos de pocas filas: no leen `data/`, que no se sube.
+## Dónde se practica cada parte
 
-Las rutas a los datos se escriben relativas a la carpeta del archivo que las usa: desde `modelado/` o `calidad/`, tu archivo limpio es `../data/processed/<archivo>`. Los notebooks corren con su propia carpeta como directorio de trabajo, y los scripts se corren desde su carpeta (`cd psets/proyecto/calidad && python limpiar.py`).
-
-## Lo que no se sube
-
-Tus datos no se suben a git: `data/raw/` y `data/processed/` están en `.gitignore`, igual que los archivos `.duckdb` y el registro de MLflow. En su lugar, la sección "Datos" de `proyecto/README.md` dice de dónde salen y con qué comando se regeneran. Las contraseñas tampoco se suben: si tu ingesta usa una API con clave, la clave va en un archivo `.env` que no se sube, y el código la lee con `os.environ`.
+| Lo que pide el PSet | Clase |
+|---|---|
+| Formular el problema, el umbral y la métrica de negocio | 02.1 |
+| Comparar ideas y escribir riesgos comprobables | 02.2 |
+| Docker y `docker-compose.yml` | 03.2 y 04.1 |
+| Kestra: trigger, retries y backfill | 04.2 |
+| Calidad de datos con evidencia | 05.1 |
+| Conexión a Snowflake | 05.2 |
+| Bronze, Silver, Gold y star schema con dbt | 06.1 |
+| OBT con Spark y validación de joins | 06.2 |
+| Batch o streaming | 07.1 |
+| EDA, Z-score, Pearson o Spearman | 08.2 |
+| Features sin fuga y pipeline | 09.1 y 09.2 |
+| Esquema de validación y métricas | 10.1 |
+| MLflow, línea base y candidatos | 10.2 |
+| Tuning, corridas anidadas y LLM | 11.1 |
+| Pruebas estadísticas y registro del ganador | 11.2 |
+| Pruebas y CI | 12.1 |
+| API, contrato, respaldo y registro de predicciones | 12.2 |
+| Promoción, rollback y publicación de la imagen | 13.1 |
+| Tablero y unión con la verdad | 13.2 |
+| Deriva, alertas y reentrenamiento con aprobación | 14.1 |
+| Presentación ejecutiva | 14.2 |
+| Subgrupos, criterios de retirada e interruptor | 15.1 |
 
 ## Cómo entregar
 
-Haz commit y push de tu trabajo, y marca la entrega con un tag de git desde la raíz de tu fork:
+Haz commit y push, y marca la entrega con un tag:
 
 ```
 git tag pset-02
 git push origin pset-02
 ```
 
-Califico el proyecto tal como quedó en ese tag. Como el proyecto sigue creciendo después de cada entrega, el tag deja fija la versión que corresponde a cada PSet: lo que cambies después cuenta para el siguiente, no para este. Si necesitas corregir algo antes de la fecha de entrega, mueve el tag con `git tag -f pset-02` y `git push -f origin pset-02`.
+Califico lo que está en ese tag. Si corriges algo antes de la fecha, muévelo:
 
-Antes de marcar el tag, reinicia el kernel y corre todo (**Restart** y después **Run All**) en cada notebook de la entrega, y comprueba que cada script corre desde una terminal nueva.
+```
+git tag -f pset-02
+git push -f origin pset-02
+```
+
+Antes del tag, corre cada notebook con **Restart** y **Run All**, y prueba tu README en una carpeta nueva.
+
+¡No subas contraseñas, tokens ni credenciales al repositorio!

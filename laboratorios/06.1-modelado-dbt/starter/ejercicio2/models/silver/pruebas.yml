@@ -1,0 +1,6 @@
+version: 2
+
+# TODO 4: en int_citas_con_pago, pruebas unique y not_null sobre cita_id,
+# accepted_values sobre estado (atendida, cancelada) y relationships de
+# paciente_id con stg_pacientes.
+models: []

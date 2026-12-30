@@ -1,0 +1,30 @@
+{"pedido_id": 61, "canal": "web", "moneda": "centavos", "cliente": {"id": 119}, "items": [{"producto": "cafe", "cantidad": 1, "precio": 450}, {"producto": "molino", "cantidad": 4, "precio": 4800}]}
+{"pedido_id": 62, "canal": "web", "moneda": "centavos", "cliente": {"id": 123}, "items": [{"producto": "taza", "cantidad": 2, "precio": 700}, {"producto": "molino", "cantidad": 4, "precio": 4800}, {"producto": "cafe", "cantidad": 1, "precio": 450}]}
+{"pedido_id": 63, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 120}, "items": [{"producto": "taza", "cantidad": 2, "precio": 7.0}, {"producto": "te", "cantidad": 3, "precio": 3.2}, {"producto": "filtro", "cantidad": 3, "precio": 2.8}]}
+{"pedido_id": 64, "canal": "web", "moneda": "centavos", "cliente": {"id": 104}, "items": [{"producto": "taza", "cantidad": 3, "precio": 700}, {"producto": "molino", "cantidad": 3, "precio": 4800}]}
+{"pedido_id": 65, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 112}, "items": [{"producto": "cafe", "cantidad": 3, "precio": 4.5}, {"producto": "molino", "cantidad": 2, "precio": 48.0}]}
+{"pedido_id": 66, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 103}, "items": [{"producto": "te", "cantidad": 2, "precio": 3.2}, {"producto": "filtro", "cantidad": 2, "precio": 2.8}, {"producto": "cafe", "cantidad": 4, "precio": 4.5}]}
+{"pedido_id": 67, "canal": "web", "moneda": "centavos", "cliente": {"id": 108}, "items": [{"producto": "filtro", "cantidad": 4, "precio": 280}]}
+{"pedido_id": 68, "canal": "web", "moneda": "centavos", "cliente": {"id": 122}, "items": [{"producto": "te", "cantidad": 2, "precio": 320}, {"producto": "taza", "cantidad": 3, "precio": 700}]}
+{"pedido_id": 69, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 125}, "items": [{"producto": "taza", "cantidad": 2, "precio": 7.0}, {"producto": "filtro", "cantidad": 1, "precio": 2.8}, {"producto": "molino", "cantidad": 3, "precio": 48.0}]}
+{"pedido_id": 70, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 115}, "items": [{"producto": "taza", "cantidad": 2, "precio": 7.0}, {"producto": "te", "cantidad": 3, "precio": 3.2}]}
+{"pedido_id": 71, "canal": "web", "moneda": "centavos", "cliente": {"id": 123}, "items": [{"producto": "molino", "cantidad": 1, "precio": 4800}]}
+{"pedido_id": 72, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 108}, "items": [{"producto": "taza", "cantidad": 4, "precio": 7.0}]}
+{"pedido_id": 73, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 114}, "items": [{"producto": "te", "cantidad": 1, "precio": 3.2}, {"producto": "molino", "cantidad": 1, "precio": 48.0}]}
+{"pedido_id": 74, "canal": "web", "moneda": "centavos", "cliente": {"id": 106}, "items": [{"producto": "molino", "cantidad": 1, "precio": 4800}]}
+{"pedido_id": 75, "canal": "web", "moneda": "centavos", "cliente": {"id": 112}, "items": [{"producto": "taza", "cantidad": 4, "precio": 700}, {"producto": "molino", "cantidad": 2, "precio": 4800}, {"producto": "filtro", "cantidad": 1, "precio": 280}]}
+{"pedido_id": 76, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 114}, "items": [{"producto": "molino", "cantidad": 4, "precio": 48.0}, {"producto": "taza", "cantidad": 2, "precio": 7.0}]}
+{"pedido_id": 77, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 102}, "items": [{"producto": "taza", "cantidad": 3, "precio": 7.0}]}
+{"pedido_id": 78, "canal": "web", "moneda": "centavos", "cliente": {"id": 110}, "items": [{"producto": "filtro", "cantidad": 1, "precio": 280}]}
+{"pedido_id": 79, "canal": "web", "moneda": "centavos", "cliente": {"id": 115}, "items": [{"producto": "cafe", "cantidad": 1, "precio": 450}, {"producto": "te", "cantidad": 3, "precio": 320}, {"producto": "molino", "cantidad": 3, "precio": 4800}]}
+{"pedido_id": 80, "canal": "web", "moneda": "centavos", "cliente": {"id": 105}, "items": [{"producto": "cafe", "cantidad": 1, "precio": 450}]}
+{"pedido_id": 81, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 115}, "items": [{"producto": "te", "cantidad": 4, "precio": 3.2}, {"producto": "taza", "cantidad": 4, "precio": 7.0}]}
+{"pedido_id": 82, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 105}, "items": [{"producto": "molino", "cantidad": 4, "precio": 48.0}]}
+{"pedido_id": 83, "canal": "web", "moneda": "centavos", "cliente": {"id": 111}, "items": [{"producto": "cafe", "cantidad": 1, "precio": 450}]}
+{"pedido_id": 84, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 110}, "items": [{"producto": "cafe", "cantidad": 1, "precio": 4.5}]}
+{"pedido_id": 85, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 117}, "items": [{"producto": "filtro", "cantidad": 3, "precio": 2.8}, {"producto": "molino", "cantidad": 1, "precio": 48.0}]}
+{"pedido_id": 86, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 123}, "items": [{"producto": "te", "cantidad": 4, "precio": 3.2}, {"producto": "cafe", "cantidad": 3, "precio": 4.5}]}
+{"pedido_id": 87, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 103}, "items": [{"producto": "molino", "cantidad": 1, "precio": 48.0}]}
+{"pedido_id": 88, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 102}, "items": [{"producto": "te", "cantidad": 2, "precio": 3.2}, {"producto": "cafe", "cantidad": 4, "precio": 4.5}]}
+{"pedido_id": 89, "canal": "web", "moneda": "centavos", "cliente": {"id": 117}, "items": [{"producto": "molino", "cantidad": 2, "precio": 4800}, {"producto": "filtro", "cantidad": 4, "precio": 280}]}
+{"pedido_id": 90, "canal": "tienda", "moneda": "dolares", "cliente": {"id": 118}, "items": [{"producto": "te", "cantidad": 1, "precio": 3.2}]}

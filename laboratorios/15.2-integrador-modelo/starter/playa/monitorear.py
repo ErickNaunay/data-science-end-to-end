@@ -1,0 +1,84 @@
+"""Paso 4: mide el champion mes a mes en produccion y decide.
+
+    python monitorear.py              tabla, error por grupo y grafico
+    python monitorear.py rollback     vuelve a la version anterior
+"""
+
+import sys
+
+import matplotlib
+import mlflow
+import numpy as np
+import pandas as pd
+from mlflow import MlflowClient
+
+from comun import MODELO, costo, leer
+from puntuar import champion
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+PSI_MAXIMO, CAIDA_RECALL = 0.25, 0.85
+cliente = MlflowClient()
+
+
+def psi(referencia, actual):
+    """PSI de lead_time contra el mismo mes del ano anterior. No la modifiques."""
+    cortes = np.quantile(referencia, np.linspace(0, 1, 11))
+    cortes[0], cortes[-1] = -np.inf, np.inf
+    r, a = [np.clip(np.histogram(x, bins=np.unique(cortes))[0] / len(x), 0.0001, None) for x in (referencia, actual)]
+    return float(((a - r) * np.log(a / r)).sum())
+
+
+def decidir(resumen, recall_validacion):
+    # EJERCICIO 3, PASO 3: devuelve una lista con la decision de cada mes. "retirar" si el modelo
+    # cuesta igual o mas que no usarlo. Si no, "ajustar" si psi pasa PSI_MAXIMO o el recall es
+    # menor a CAIDA_RECALL veces el de validacion. Si no, "mantener".
+    return None
+
+
+def reubicados(puntuadas):
+    # EJERCICIO 3, PASO 4: entre las reservas que no se cancelaron, devuelve la proporcion con
+    # revender en True de los huespedes de Portugal (PRT) y del resto, con 3 decimales.
+    return None
+
+
+def rollback():
+    """El champion vuelve a la version anterior. No la modifiques."""
+    anterior = cliente.get_model_version_by_alias(MODELO, "anterior").version
+    cliente.set_registered_model_alias(MODELO, "champion", anterior)
+    return int(anterior)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["rollback"]:
+        print("Champion: version", rollback())
+        raise SystemExit
+    modelo, umbral, version = champion()
+    recall_validacion = mlflow.get_run(cliente.get_model_version(MODELO, version).run_id).data.metrics["recall_validacion"]
+    historia, produccion = leer("entrenamiento"), leer("produccion")
+    produccion["probabilidad"] = modelo.predict_proba(produccion)[:, 1]
+    produccion["revender"] = produccion["probabilidad"] >= umbral
+
+    filas = []
+    for mes, d in produccion.groupby("mes"):
+        fecha = pd.to_datetime(historia["arrival_date"])
+        referencia = historia[(historia["mes"] == mes) & (fecha.dt.year == 2016)]
+        cancelo = d["is_canceled"] == 1
+        filas.append({
+            "mes": f"2017-{mes:02d}", "reservas": len(d), "recall": round(d.loc[cancelo, "revender"].mean(), 3),
+            "costo_modelo": int(costo(cancelo, d["probabilidad"], umbral).sum()), "costo_sin_modelo": int(cancelo.sum() * 100),
+            "psi": round(psi(referencia["lead_time"], d["lead_time"]), 3),
+        })
+    resumen = pd.DataFrame(filas)
+    resumen["decision"] = decidir(resumen, recall_validacion)
+    resumen.to_csv("monitoreo.csv", index=False)
+    print(f"Version {version}, umbral {umbral}, recall en validacion {recall_validacion:.2f}")
+    print(resumen.to_string(index=False))
+    print("Reubicados entre quienes llegaron (Portugal, resto):", reubicados(produccion))
+    print("Ahorro de mayo a agosto:", int((resumen["costo_sin_modelo"] - resumen["costo_modelo"]).sum()), "euros")
+
+    figura, eje = plt.subplots(figsize=(6, 3.2))
+    resumen.plot(x="mes", y=["costo_sin_modelo", "costo_modelo"], kind="bar", ax=eje, rot=0, color=["lightgray", "tab:blue"])
+    eje.set_ylabel("euros")
+    figura.savefig("costo.png", dpi=150, bbox_inches="tight")

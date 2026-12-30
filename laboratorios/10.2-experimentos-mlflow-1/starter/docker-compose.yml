@@ -1,0 +1,14 @@
+# Servidor de MLflow para trabajar en tu computador. En el Codespace ya corre uno.
+#   docker compose up -d      ->  http://localhost:5050
+#   docker compose down       ->  se detiene, y el registro queda en el volumen
+services:
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.17.2
+    command: >
+      mlflow server --host 0.0.0.0 --port 5000
+      --backend-store-uri sqlite:////datos/mlflow.db
+      --artifacts-destination /datos/artefactos
+    ports: ["5050:5000"]
+    volumes: ["registro:/datos"]
+volumes:
+  registro:

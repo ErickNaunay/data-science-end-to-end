@@ -1,0 +1,40 @@
+{"reserva_id": 1, "origen": "directa", "hotel": {"id": 6}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 159.11}, {"noche": 2, "tarifa": 140.36}, {"noche": 3, "tarifa": 82.8}]}
+{"reserva_id": 2, "origen": "agencia", "hotel": {"id": 6}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 11106}, {"noche": 2, "tarifa": 14736}]}
+{"reserva_id": 3, "origen": "agencia", "hotel": {"id": 1}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 12517}, {"noche": 2, "tarifa": 6225}, {"noche": 3, "tarifa": 10686}]}
+{"reserva_id": 4, "origen": "agencia", "hotel": {"id": 4}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 15196}, {"noche": 2, "tarifa": 9039}]}
+{"reserva_id": 5, "origen": "directa", "hotel": {"id": 7}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 93.93}]}
+{"reserva_id": 6, "origen": "directa", "hotel": {"id": 2}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 55.94}, {"noche": 2, "tarifa": 101.35}, {"noche": 3, "tarifa": 103.74}]}
+{"reserva_id": 7, "origen": "agencia", "hotel": {"id": 1}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 5978}, {"noche": 2, "tarifa": 10061}, {"noche": 3, "tarifa": 7290}]}
+{"reserva_id": 8, "origen": "directa", "hotel": {"id": 9}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 106.94}]}
+{"reserva_id": 9, "origen": "directa", "hotel": {"id": 2}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 111.01}, {"noche": 2, "tarifa": 110.38}, {"noche": 3, "tarifa": 115.99}]}
+{"reserva_id": 10, "origen": "agencia", "hotel": {"id": 9}, "huesped": {"pais": "US"}, "noches": [{"noche": 1, "tarifa": 14592}, {"noche": 2, "tarifa": 6218}, {"noche": 3, "tarifa": 7907}]}
+{"reserva_id": 11, "origen": "directa", "hotel": {"id": 5}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 120.56}, {"noche": 2, "tarifa": 62.87}, {"noche": 3, "tarifa": 117.66}]}
+{"reserva_id": 12, "origen": "directa", "hotel": {"id": 1}, "huesped": {"pais": "US"}, "noches": [{"noche": 1, "tarifa": 102.8}]}
+{"reserva_id": 13, "origen": "agencia", "hotel": {"id": 4}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 13128}, {"noche": 2, "tarifa": 15960}, {"noche": 3, "tarifa": 9374}]}
+{"reserva_id": 14, "origen": "directa", "hotel": {"id": 3}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 78.28}, {"noche": 2, "tarifa": 51.28}]}
+{"reserva_id": 15, "origen": "directa", "hotel": {"id": 5}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 93.42}, {"noche": 2, "tarifa": 143.34}]}
+{"reserva_id": 16, "origen": "agencia", "hotel": {"id": 4}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 6600}, {"noche": 2, "tarifa": 9994}]}
+{"reserva_id": 17, "origen": "agencia", "hotel": {"id": 6}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 7592}, {"noche": 2, "tarifa": 9836}, {"noche": 3, "tarifa": 9262}]}
+{"reserva_id": 18, "origen": "directa", "hotel": {"id": 7}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 133.88}, {"noche": 2, "tarifa": 84.18}]}
+{"reserva_id": 19, "origen": "directa", "hotel": {"id": 9}, "huesped": {"pais": "US"}, "noches": [{"noche": 1, "tarifa": 136.54}, {"noche": 2, "tarifa": 49.93}]}
+{"reserva_id": 20, "origen": "directa", "hotel": {"id": 3}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 148.16}, {"noche": 2, "tarifa": 70.2}]}
+{"reserva_id": 21, "origen": "directa", "hotel": {"id": 3}, "huesped": {"pais": "US"}, "noches": [{"noche": 1, "tarifa": 55.09}]}
+{"reserva_id": 22, "origen": "agencia", "hotel": {"id": 2}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 8138}, {"noche": 2, "tarifa": 4148}]}
+{"reserva_id": 23, "origen": "agencia", "hotel": {"id": 4}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 11220}, {"noche": 2, "tarifa": 13932}, {"noche": 3, "tarifa": 4112}]}
+{"reserva_id": 24, "origen": "directa", "hotel": {"id": 2}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 120.39}, {"noche": 2, "tarifa": 151.31}]}
+{"reserva_id": 25, "origen": "agencia", "hotel": {"id": 9}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 11631}]}
+{"reserva_id": 26, "origen": "directa", "hotel": {"id": 3}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 146.82}, {"noche": 2, "tarifa": 153.79}]}
+{"reserva_id": 27, "origen": "directa", "hotel": {"id": 6}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 59.3}, {"noche": 2, "tarifa": 159.36}, {"noche": 3, "tarifa": 80.81}]}
+{"reserva_id": 28, "origen": "agencia", "hotel": {"id": 6}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 13996}, {"noche": 2, "tarifa": 9469}]}
+{"reserva_id": 29, "origen": "agencia", "hotel": {"id": 6}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 8159}, {"noche": 2, "tarifa": 4773}, {"noche": 3, "tarifa": 7255}]}
+{"reserva_id": 30, "origen": "directa", "hotel": {"id": 9}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 95.91}]}
+{"reserva_id": 31, "origen": "agencia", "hotel": {"id": 3}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 9898}]}
+{"reserva_id": 32, "origen": "directa", "hotel": {"id": 7}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 77.59}, {"noche": 2, "tarifa": 152.18}]}
+{"reserva_id": 33, "origen": "agencia", "hotel": {"id": 7}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 14456}, {"noche": 2, "tarifa": 4644}]}
+{"reserva_id": 34, "origen": "directa", "hotel": {"id": 9}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 46.78}]}
+{"reserva_id": 35, "origen": "agencia", "hotel": {"id": 7}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 11981}, {"noche": 2, "tarifa": 5287}, {"noche": 3, "tarifa": 15361}]}
+{"reserva_id": 36, "origen": "agencia", "hotel": {"id": 7}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 9658}, {"noche": 2, "tarifa": 10273}]}
+{"reserva_id": 37, "origen": "agencia", "hotel": {"id": 9}, "huesped": {"pais": "EC"}, "noches": [{"noche": 1, "tarifa": 12750}, {"noche": 2, "tarifa": 13081}]}
+{"reserva_id": 38, "origen": "directa", "hotel": {"id": 6}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 141.67}]}
+{"reserva_id": 39, "origen": "directa", "hotel": {"id": 5}, "huesped": {"pais": "CO"}, "noches": [{"noche": 1, "tarifa": 100.43}]}
+{"reserva_id": 40, "origen": "directa", "hotel": {"id": 6}, "huesped": {"pais": "PE"}, "noches": [{"noche": 1, "tarifa": 88.92}, {"noche": 2, "tarifa": 89.84}]}

@@ -5,14 +5,16 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 
-# Datos y modelos locales (nunca se suben, ver PSets para dónde documentar su origen)
-**/data/raw/*
-**/data/processed/*
-# Las carpetas vacias si se suben, para que la estructura del proyecto exista al clonar.
-!**/data/raw/.gitkeep
-!**/data/processed/.gitkeep
+# Modelos guardados (se regeneran al correr)
 *.pkl
 *.joblib
+
+# Credenciales: el .env nunca se sube, el .env.example si
+.env
+
+# Lo que escriben los contenedores de los laboratorios
+laboratorios/**/salida/*
+!laboratorios/**/salida/.gitkeep
 
 # Editor / OS
 .DS_Store
@@ -31,6 +33,13 @@ venv/
 *.duckdb
 *.duckdb.wal
 
+# Archivos grandes que generan los scripts de la 05.2
+laboratorios/05.2-warehouse-y-lake/starter/historico.*
+laboratorios/05.2-warehouse-y-lake/starter/lecturas.*
+
+# Lo que descargan los integradores
+laboratorios/07.2-integrador-datos/starter/*/lago/
+
 # dbt y Spark (artefactos que se regeneran al correr)
 target/
 dbt_packages/
@@ -47,7 +56,15 @@ mlartifacts/
 # Material reemplazado (no se sube)
 _to_delete/
 
-# Registros del servicio y del monitoreo (Semana 13): se regeneran al correr
-predicciones.jsonl
-cobros.csv
-modelo_version.txt
+# Lo que escriben los servicios y los lotes (clases 12.1 a 15.2): se regenera al correr
+laboratorios/**/predicciones.jsonl
+laboratorios/**/peticiones.jsonl
+laboratorios/**/registro.jsonl
+laboratorios/**/cobros.csv
+laboratorios/**/tarifas_estimadas.csv
+laboratorios/**/pagos_puntuados.csv
+laboratorios/**/estado.json
+
+# Datos de tu proyecto
+pset_*/data/
+proyecto_final/data/

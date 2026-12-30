@@ -19,10 +19,11 @@ matplotlib==3.9.2
 scikit-learn==1.5.2
 ipykernel==6.29.5
 jupyterlab==4.2.5
-# Registro de experimentos (Semana 11). Probada con el resto de este archivo en Python 3.11, pip check sin conflictos.
+# Registro de experimentos (clase 10.2 en adelante) y ajuste de hiperparametros (clase 11.1).
 mlflow==2.17.2
-# Servicio de predicción y pruebas (Semana 12). pydantic y anyio son dependencias de
-# FastAPI que se fijan aparte: sin versión, cada Codespace nuevo instalaría la más reciente.
+optuna==4.1.0
+# Servicio de prediccion y pruebas (clases 12.1 y 12.2). pydantic y anyio son dependencias de
+# FastAPI que se fijan aparte: sin version, cada Codespace nuevo instalaria la mas reciente.
 fastapi==0.115.4
 uvicorn==0.32.0
 pydantic==2.9.2

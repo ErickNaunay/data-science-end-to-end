@@ -1,0 +1,16 @@
+name: biblioteca
+version: "1.0.0"
+config-version: 2
+profile: biblioteca
+
+models:
+  biblioteca:
+    bronze:
+      +materialized: view
+    silver:
+      +materialized: table
+    gold:
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

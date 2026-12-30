@@ -1,0 +1,57 @@
+# Ejercicio 1: carga diaria de ventas. Ya corre. Para subirlo:
+#     bash ../subir_a_kestra.sh flow_ventas.yml ingesta_ventas.py fuente.py
+
+id: ventas_diarias
+namespace: curso.ventas
+
+# Cada tarea espera a que la anterior termine bien.
+tasks:
+  # Una clave equivocada no se arregla repitiendo: esta tarea no tiene retry.
+  - id: comprobar_acceso
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ingesta-lab:v1
+    namespaceFiles:
+      enabled: true
+    env:
+      ALMACEN_CLAVE: "{{ secret('ALMACEN_CLAVE') }}"
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+      networkMode: kestra-red
+    commands:
+      - python ingesta_ventas.py acceso
+
+  - id: cargar
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ingesta-lab:v1
+    namespaceFiles:
+      enabled: true
+    env:
+      ALMACEN_CLAVE: "{{ secret('ALMACEN_CLAVE') }}"
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+      networkMode: kestra-red
+    # TODO 1: la fuente falla la mitad de las veces con un 503. Agrega un
+    # retry exponencial: hasta 5 intentos, desde 2 segundos y hasta 30.
+    commands:
+      # TODO 2: sin una fecha, el script usa la de hoy, tambien cuando se
+      # recupera un dia pasado. Pasale la fecha de la ejecucion:
+      # "{{ trigger.date ?? execution.startDate }}"
+      - python ingesta_ventas.py cargar
+
+  - id: validar
+    type: io.kestra.plugin.scripts.shell.Commands
+    containerImage: ingesta-lab:v1
+    namespaceFiles:
+      enabled: true
+    env:
+      ALMACEN_CLAVE: "{{ secret('ALMACEN_CLAVE') }}"
+    taskRunner:
+      type: io.kestra.plugin.scripts.runner.docker.Docker
+      pullPolicy: NEVER
+      networkMode: kestra-red
+    commands:
+      - python ingesta_ventas.py validar
+
+# TODO 4: que corra solo todos los dias a las 6 de la manana.

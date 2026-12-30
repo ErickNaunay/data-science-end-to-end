@@ -1,0 +1,15 @@
+cliente_id,ciudad,vigente
+1,Quito,si
+2,Cuenca,si
+3,Quito,si
+4,Loja,si
+5,Quito,si
+5,Manta,no
+6,Cuenca,si
+7,Loja,si
+8,Quito,si
+9,Manta,si
+10,Quito,si
+11,Loja,si
+11,Quito,no
+12,Manta,si
