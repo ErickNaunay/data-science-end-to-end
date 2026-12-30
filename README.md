@@ -1,8 +1,8 @@
 # Fundamentos de Ciencia de Datos: End to End
 
-Laboratorios y PSets del curso. Vas a llevar un proyecto de ciencia de datos desde el problema de negocio hasta un modelo en producción.
+Laboratorios y PSets del curso.
 
-## Antes de empezar
+## Para comenzar
 
 1. Haz clic en **Fork**, arriba a la derecha, y créalo en tu cuenta de GitHub.
 2. Todo tu trabajo va en tu fork. No hagas push a este repositorio.
@@ -51,19 +51,19 @@ Los PSets están en [`psets/`](./psets/README.md).
 
 ## Laboratorios
 
-Cada carpeta tiene un `README.md`. Los laboratorios con código, de la 03.1 a la 15.2, tienen además una carpeta `starter/` con los archivos.
+Cada carpeta tiene un `README.md` y una carpeta `starter/` con los archivos de los ejercicios.
 
 | Parte | Quién la hace |
 |---|---|
-| Ejercicio 1 | Lo hacemos juntos en clase. Cubre todo el tema |
-| Ejercicio 2 y Ejercicio 3 | Los haces tú, con otros datos. Aplican lo del ejercicio 1 |
-| Preguntas | Para estudiar. La respuesta está plegada |
-| Entrega | Lo que tienes que subir |
+| Ejercicio 1 | Lo hacemos juntos en clase. |
+| Ejercicio 2 y Ejercicio 3 | Los haces tú. |
+| Preguntas | Preguntas tipo examén para que las resuelvan. |
+| Entrega | Lo que tienen que subir |
 
 En los laboratorios con código:
 
 - Los archivos del ejercicio 1 corren sin resolver. Córrelos primero y mira qué sale.
-- En los ejercicios 2 y 3, algunos archivos se detienen y te dicen qué paso falta. Complétalo y vuelve a correrlos.
+- En los ejercicios 2 y 3, algunos archivos se detienen y te dicen qué falta. Complétalo y vuelve a correrlos.
 - Lo que tienes que escribir está marcado con `TODO` o con el número del paso.
 - Los ejercicios 2 y 3 dicen `OK` o `revisa` por cada paso. No borres la comprobación.
 - Antes de subir un notebook, usa **Restart** y después **Run All**.
