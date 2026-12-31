@@ -1,6 +1,6 @@
-# 10.2 Experimentos con MLflow I: línea base y ensamblajes
+# 10.2 Experimentos con MLflow I: baseline, modelos lineales y ensambladores
 
-> Objetivo: comparar una línea base con varios ensamblajes, reconocer el sobreajuste y registrar cada corrida para poder repetirla.
+> Objetivo: comparar una línea base con varios ensambladores, reconocer el sobreajuste y registrar cada corrida para poder repetirla.
 
 **Lectura previa:** ["A Few Useful Things to Know About Machine Learning"](https://cacm.acm.org/research/a-few-useful-things-to-know-about-machine-learning/), Pedro Domingos, Communications of the ACM, 2012. Lee "It's Generalization that Counts", "Overfitting Has Many Faces" y "Learn Many Models, Not Just One".
 
@@ -30,7 +30,7 @@ Hay dos formas de limitar los coeficientes. L2 (Ridge) los mantiene pequeños. L
 
 Una interacción es una columna nueva que se crea multiplicando otras, como `distancia × hora_pico`. Sirve cuando el efecto de una depende de la otra. En el ejercicio 1, una regresión de grado 3 crea todas las multiplicaciones posibles de hasta tres columnas, y pasa de 25 columnas a 3275. Como hay solo 1840 viajes, la regresión puede memorizar cada uno. Por eso la comparas con Ridge y sin Ridge.
 
-### Ensamblajes
+### Ensambladores
 
 Un ensamblaje junta muchos modelos simples, casi siempre árboles, para que se equivoquen menos que uno solo.
 
@@ -99,7 +99,7 @@ En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhos
 
 Abre MLflow en el puerto 5050, selecciona dos corridas y usa **Compare**.
 
-## Ejercicio 2: línea base y ensamblajes
+## Ejercicio 2: baseline, modelos lineales y ensambladores
 
 **Notebook:** [`ejercicio2_linea_base_y_ensamblajes.ipynb`](./starter/ejercicio2_linea_base_y_ensamblajes.ipynb), con 2600 alquileres.
 
