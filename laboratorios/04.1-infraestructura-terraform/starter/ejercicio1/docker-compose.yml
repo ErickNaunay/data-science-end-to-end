@@ -10,10 +10,10 @@ services:
       POSTGRES_DB: ${PG_DATABASE}
     ports:
       - "5432:5432"
-    # TODO 1: sin un volumen, los datos se pierden con docker compose down.
+    # TODO 3: sin un volumen, los datos se pierden con docker compose down.
     # Monta datos_postgres en /var/lib/postgresql/data y declaralo al final
     # del archivo.
-    # TODO 3: agrega un healthcheck que corra pg_isready cada 3 segundos.
+    # TODO 2: agrega un healthcheck que corra pg_isready cada 3 segundos.
 
   pgadmin:
     image: dpage/pgadmin4:9.18
@@ -26,7 +26,7 @@ services:
   ingesta:
     build: .
     environment:
-      # TODO 2: dentro del contenedor, localhost es el propio contenedor.
+      # TODO 1: dentro del contenedor, localhost es el propio contenedor.
       # Usa el nombre del servicio de la base.
       PG_HOST: localhost
       PG_PORT: 5432
@@ -34,7 +34,7 @@ services:
       PG_PASSWORD: ${PG_PASSWORD}
       PG_DATABASE: ${PG_DATABASE}
       PG_TABLE: viajes_taxi
-    # TODO 3: asi solo espera a que el contenedor arranque. Cambialo para que
+    # TODO 2: asi solo espera a que el contenedor arranque. Cambialo para que
     # espere la condicion service_healthy.
     depends_on:
       - pg-database

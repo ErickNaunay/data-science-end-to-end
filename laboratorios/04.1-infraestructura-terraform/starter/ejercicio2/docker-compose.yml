@@ -14,7 +14,7 @@ services:
     ports:
       - "5433:5432"
     # TODO 3: healthcheck con pg_isready.
-    # TODO 4: volumen con nombre para los datos.
+    # TODO 5: volumen con nombre para los datos.
 
   carga:
     build: .
@@ -24,6 +24,6 @@ services:
       DB_PASSWORD: tienda123
       DB_HOST: localhost
       DB_PORT: 5433
-    # TODO 3: espera a que la base acepte conexiones.
+    # TODO 4: espera a que la base acepte conexiones (service_healthy).
     depends_on:
       - base

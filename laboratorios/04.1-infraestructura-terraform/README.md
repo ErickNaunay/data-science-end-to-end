@@ -65,9 +65,9 @@ docker compose up -d --build
 docker compose logs -f ingesta
 ```
 
-1. La ingesta falla porque busca la base en `localhost`. Corrige el host (`TODO 2`).
-2. Ahora depende de quién llegue primero. Agrega el `healthcheck` y la condición `service_healthy` (`TODO 3`).
-3. Baja los servicios con `docker compose down` y levanta solo la base con `docker compose up -d pg-database`, para que la carga no corra otra vez. Los viajes ya no están. Agrega el volumen (`TODO 1`), carga con `docker compose up -d` y repite: ahora siguen ahí.
+1. La ingesta falla porque busca la base en `localhost`. Corrige el host (`TODO 1`), baja los servicios con `docker compose down` y levántalos otra vez. Ahora falla con `Connection refused`: la base arranca vacía, tarda unos segundos en aceptar conexiones y la ingesta llega antes.
+2. Agrega el `healthcheck` y la condición `service_healthy` (`TODO 2`). Baja y levanta otra vez: la ingesta espera a la base y carga los viajes.
+3. Baja los servicios con `docker compose down` y levanta solo la base con `docker compose up -d pg-database`, para que la carga no corra otra vez. Los viajes ya no están. Agrega el volumen (`TODO 3`), carga con `docker compose up -d` y repite: ahora siguen ahí.
 4. Entra a pgAdmin en el puerto 8085 (`admin@example.com` / `admin123`). El host es `pg-database` y el puerto 5432. Cuenta los viajes por mes:
 
 ```sql
@@ -99,8 +99,9 @@ terraform plan
 
 1. Saca la clave de `docker-compose.yml` y pásala a `.env` (`TODO 1`).
 2. Corrige el host y el puerto con los que la carga busca la base (`TODO 2`).
-3. Agrega el `healthcheck` y haz que la carga espere a la base (`TODO 3`).
-4. Agrega un volumen para que los datos sobrevivan a `docker compose down` (`TODO 4`).
+3. Agrega a la base el `healthcheck` con `pg_isready` (`TODO 3`).
+4. Haz que la carga espere a que la base esté `healthy`, con la condición `service_healthy` (`TODO 4`).
+5. Agrega un volumen para que los datos sobrevivan a `docker compose down` (`TODO 5`).
 
 Levanta los servicios con `docker compose up -d --build` y comprueba con `bash comprobar.sh`.
 
@@ -123,8 +124,7 @@ docker update --memory 1024m --memory-swap 1024m clinica-base
 terraform plan -no-color > plan_cambio_manual.txt
 ```
 
-5. Cambia el puerto externo a 5435 en `main.tf`. Lee el plan, aplica y comprueba que los dos pacientes siguen en la tabla.
-6. Corre `terraform plan` una vez más. Debe decir que no hay cambios.
+5. Cambia el puerto externo a 5435 en `main.tf`. Lee el plan, aplica y comprueba que los dos pacientes siguen en la tabla. Corre `terraform plan` una vez más: debe decir que no hay cambios.
 
 Comprueba con `bash comprobar.sh` y termina con `terraform destroy`.
 
@@ -210,4 +210,4 @@ Comprueba con `bash comprobar.sh` y termina con `terraform destroy`.
 
 ## Entrega
 
-Los ejercicios 2 y 3: `docker-compose.yml`, `main.tf`, `plan_cambio_manual.txt` y la salida de cada `comprobar.sh` en el mensaje del pull request. Hoy vence el [PSet 1](../../psets/pset-01/README.md) y se asigna el [PSet 2](../../psets/pset-02/README.md).
+Los ejercicios 2 y 3: `docker-compose.yml`, `main.tf`, `plan_cambio_manual.txt` y la salida de cada `comprobar.sh` en el mensaje del pull request. Hoy vence el [PSet 1](../../psets/pset-01/README.md) y se asigna el [PSet 2](../../psets/pset-02/README.md), que vence en la 07.2.

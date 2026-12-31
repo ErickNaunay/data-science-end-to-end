@@ -2,7 +2,7 @@
 
 > Objetivo: construir un pipeline que prepare los datos igual al entrenar y al responder, sin que la prueba ni el futuro se filtren en el entrenamiento.
 
-**Lectura previa:** ["Leakage and the Reproducibility Crisis in Machine-Learning-Based Science"](https://arxiv.org/abs/2207.07048), Kapoor y Narayanan, Patterns, 2023. Lee las secciones 1, 2.4 y 4.
+**Lectura previa:** ["Leakage and the Reproducibility Crisis in ML-based Science"](https://arxiv.org/abs/2207.07048), Kapoor y Narayanan, arXiv, 2022 (publicado en Patterns en 2023). Lee las secciones 1, 2.4 y 4 de la versión de arXiv.
 
 **Referencia:** [Common pitfalls and recommended practices (scikit-learn)](https://scikit-learn.org/stable/common_pitfalls.html).
 

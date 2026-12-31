@@ -21,7 +21,7 @@ fuente → extraer.py → lago/ → cargar.py → raw → dbt (Bronze, Silver, G
 | dbt | Un join multiplica filas | Grano, `unique` y `relationships` | 06.1 |
 | OBT | Se pierden o repiten observaciones | Comparar filas y claves antes de guardar | 06.2 |
 
-`pipeline.py` corre las etapas en orden para las fechas que le pases. Hace en tu terminal lo que hace un flow de Kestra: reintenta la extracción, se detiene si una etapa falla y recibe la fecha como parámetro. Para que corra sola cada noche, se empaqueta en una imagen (03.2) y se llama desde un flow con la fecha de la ejecución (04.2).
+`pipeline.py` corre las etapas en orden para las fechas que le pases. Hace en tu terminal lo que hace un flow de Kestra: reintenta la extracción cuando falla la red, se detiene si una etapa falla y recibe la fecha como parámetro. Para que corra sola cada noche, se empaqueta en una imagen (03.2) y se llama desde un flow con la fecha de la ejecución (04.2).
 
 ## Ejercicio 1: ventas de una tienda
 

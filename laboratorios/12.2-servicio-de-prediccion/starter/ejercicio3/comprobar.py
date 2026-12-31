@@ -5,7 +5,7 @@ El paso 5 usa el contenedor si ya lo levantaste en el puerto 8000:
     docker build -t servicio-alquiler .
     docker run --rm -d -p 8000:8000 --name alquiler servicio-alquiler
     python comprobar.py
-    docker stop alquiler
+    docker stop alquiler     (si el contenedor sigue corriendo)
 """
 
 import json

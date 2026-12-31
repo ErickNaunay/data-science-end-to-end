@@ -83,6 +83,7 @@ bash correr.sh
 2. Conserva `estado/` en un volumen con nombre, `pedidos-estado` (`TODO 2`). La segunda ejecución debe decir que no hay archivos nuevos.
 3. Recoge `salida/total.txt` en tu carpeta (`TODO 3`).
 4. Copia `pedidos-2026-09-04.csv` a `datos/` y corre otra vez. Procesa un solo archivo y no reconstruyes la imagen.
+5. Abre `salida/total.txt`. El monto es el de los cuatro archivos, aunque la última ejecución leyó uno solo: el estado guarda el monto de cada archivo que ya procesó.
 
 Comprueba con `bash comprobar.sh`.
 

@@ -30,10 +30,10 @@ Dos hoteles de Portugal, uno de ciudad y uno de playa. Cada lunes, el área de i
 | Decisión | Cuándo |
 |---|---|
 | Retirar | El modelo cuesta igual o más que no usarlo |
-| Ajustar | Todavía conviene, pero el recall cayó por debajo de 85% del de validación o el PSI de `lead_time` pasó 0.25 |
+| Ajustar | Todavía conviene, pero el recall cayó por debajo de 85% del de validación |
 | Mantener | En los demás casos |
 
-El PSI de `lead_time` se compara contra el mismo mes del año anterior.
+El PSI de `lead_time` se compara contra el mismo mes del año anterior. Su umbral sale de los datos, como en la 14.1: el percentil 99 del PSI de 300 muestras de ese mes, del mismo tamaño que el mes que se mide. Si lo pasa, `alerta_psi` avisa que llegan otras reservas. No cambia la decisión: si el recall se sostiene, es deriva de datos sin daño y se vigila.
 
 ### Cadena
 
@@ -140,7 +140,7 @@ python comprobar.py
 
 </details>
 
-**3.** El PSI de `lead_time` en julio, contra todo el año anterior, es 0.6. Contra julio del año anterior es 0.04. ¿Qué concluyes?
+**3.** El PSI de `lead_time` en julio, contra todo el año anterior, es 0.6. Contra julio del año anterior es 0.004, bajo su umbral. ¿Qué concluyes?
 
 - A) Que hay deriva y conviene reentrenar esta semana.
 - B) Que el PSI no sirve para variables de tiempo.

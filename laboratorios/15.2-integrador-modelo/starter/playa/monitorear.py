@@ -18,7 +18,7 @@ from puntuar import champion
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-PSI_MAXIMO, CAIDA_RECALL = 0.25, 0.85
+CAIDA_RECALL = 0.85
 cliente = MlflowClient()
 
 
@@ -30,10 +30,17 @@ def psi(referencia, actual):
     return float(((a - r) * np.log(a / r)).sum())
 
 
+def umbral_psi(referencia, n):
+    """Percentil 99 del PSI de 300 muestras de n reservas de la propia referencia, como en la
+    14.1. No la modifiques."""
+    # Con reemplazo, porque el mes puede tener mas reservas que la referencia.
+    return float(np.percentile([psi(referencia, referencia.sample(n, replace=True, random_state=i)) for i in range(300)], 99))
+
+
 def decidir(resumen, recall_validacion):
     # EJERCICIO 3, PASO 3: devuelve una lista con la decision de cada mes. "retirar" si el modelo
-    # cuesta igual o mas que no usarlo. Si no, "ajustar" si psi pasa PSI_MAXIMO o el recall es
-    # menor a CAIDA_RECALL veces el de validacion. Si no, "mantener".
+    # cuesta igual o mas que no usarlo. Si no, "ajustar" si el recall es menor a CAIDA_RECALL
+    # veces el de validacion. Si no, "mantener". El PSI no entra: es una alerta aparte.
     return None
 
 
@@ -69,8 +76,11 @@ if __name__ == "__main__":
             "mes": f"2017-{mes:02d}", "reservas": len(d), "recall": round(d.loc[cancelo, "revender"].mean(), 3),
             "costo_modelo": int(costo(cancelo, d["probabilidad"], umbral).sum()), "costo_sin_modelo": int(cancelo.sum() * 100),
             "psi": round(psi(referencia["lead_time"], d["lead_time"]), 3),
+            "umbral_psi": round(umbral_psi(referencia["lead_time"], len(d)), 3),
         })
     resumen = pd.DataFrame(filas)
+    # La alerta de deriva se informa, pero no decide: si el recall se sostiene, solo se vigila.
+    resumen["alerta_psi"] = resumen["psi"] > resumen["umbral_psi"]
     resumen["decision"] = decidir(resumen, recall_validacion)
     resumen.to_csv("monitoreo.csv", index=False)
     print(f"Version {version}, umbral {umbral}, recall en validacion {recall_validacion:.2f}")

@@ -55,14 +55,15 @@ Los scripts usan DuckDB, un warehouse que corre dentro de Python y no necesita c
 El PSet 2 usa Snowflake. Con [`cargar_snowflake.py`](./starter/cargar_snowflake.py) subes la tabla `ventas` del ejercicio 1:
 
 1. Crea una cuenta de prueba en [signup.snowflake.com](https://signup.snowflake.com/).
-2. Copia `.env.example` como `.env` y complétalo. El identificador de la cuenta tiene la forma `organizacion-cuenta`. La cuenta de prueba acepta usuario y contraseña. En la cuenta de una empresa hace falta un segundo factor, un token o un par de llaves.
-3. Después del ejercicio 1, desde `starter/`, instala el conector, carga `.env` y corre el script. La versión fija no choca con las de `requirements.txt`:
+2. Copia `.env.example` como `.env` y complétalo. El identificador de la cuenta tiene la forma `organizacion-cuenta`.
+3. Después del ejercicio 1, desde `starter/`, carga `.env` y corre el script. El conector ya está en `requirements.txt`:
 
    ```
-   pip install "snowflake-connector-python[pandas]==3.12.4"
    set -a; source .env; set +a
    python3 cargar_snowflake.py
    ```
+
+   Si la cuenta pide doble factor (MFA), pasa el código de tu app al correr: `SNOWFLAKE_PASSCODE=123456 python3 cargar_snowflake.py`. Para lo que corre sin ti, como Kestra o dbt en el PSet 2, usa un [token de acceso programático](https://docs.snowflake.com/en/user-guide/programmatic-access-tokens) en lugar de la contraseña.
 
 4. Busca la tabla en `CURSO.RAW.VENTAS`.
 
@@ -74,17 +75,19 @@ El warehouse de Snowflake es la máquina que ejecuta las consultas y cobra por e
 
 1. Crea una tabla con una fila por noche.
 2. Lleva todas las tarifas a dólares. La agencia envía centavos.
-3. Calcula las noches y el monto por ciudad, sin perder las de hoteles que no están en el catálogo.
-4. Cuenta cuántas noches habría perdido un `JOIN` común.
+3. Compara la tarifa promedio de cada origen. Si la unidad quedó bien, se parecen.
+4. Calcula las noches y el monto por ciudad, sin perder las de hoteles que no están en el catálogo.
+5. Cuenta cuántas noches habría perdido un `JOIN` común.
 
 ## Ejercicio 3: consultas por columnas y almacenamiento
 
 **Archivo:** [`ejercicio3_consultas.py`](./starter/ejercicio3_consultas.py), con un millón de lecturas de plantas eléctricas.
 
-1. Convierte el CSV a Parquet.
-2. Mide el consumo por planta en los dos formatos.
-3. Mide en Parquet una consulta que lee todas las columnas.
-4. Elige dónde guardar cinco conjuntos de datos.
+1. Convierte el CSV a Parquet, sin perder filas.
+2. Compara el tamaño de los dos archivos.
+3. Mide el consumo por planta en los dos formatos.
+4. Mide en Parquet una consulta que lee todas las columnas.
+5. Elige dónde guardar cinco conjuntos de datos.
 
 Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 

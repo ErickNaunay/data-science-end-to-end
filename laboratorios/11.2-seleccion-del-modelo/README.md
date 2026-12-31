@@ -121,20 +121,7 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 </details>
 
-**4.** La prueba corregida entre dos modelos de demanda da p = 0.37. ¿Qué frase puedes escribir en el informe?
-
-- A) Los dos modelos tienen el mismo desempeño con una confianza del 63%.
-- B) Hay un 37% de probabilidad de que el primer modelo sea el mejor.
-- C) Con estos datos no hay evidencia suficiente para preferir a uno por su error.
-- D) El segundo modelo queda descartado porque no alcanzó la significancia.
-
-<details><summary>Respuesta</summary>
-
-**C.** El p-valor supone que no hay diferencia y mide qué tan raro sería ver una como la observada. No es la probabilidad de que un modelo sea mejor ni prueba que sean iguales.
-
-</details>
-
-**5.** El modelo nuevo reduce el costo mensual de devoluciones entre -120 y 480 dólares (intervalo bootstrap del 95%). Mantenerlo cuesta 300 dólares más al mes que el actual. ¿Qué recomiendas?
+**4.** El modelo nuevo reduce el costo mensual de devoluciones entre -120 y 480 dólares (intervalo bootstrap del 95%). Mantenerlo cuesta 300 dólares más al mes que el actual. ¿Qué recomiendas?
 
 - A) Cambiar al nuevo, porque la mayor parte del intervalo es favorable.
 - B) Cambiar al nuevo, porque su mejor caso cubre lo que cuesta mantenerlo.
@@ -147,7 +134,7 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 </details>
 
-**6.** Con 2 millones de transacciones, el intervalo de la diferencia es de 0.01 a 0.03 dólares por transacción a favor del modelo B. Antes del experimento, Finanzas fijó 0.05 como diferencia mínima. ¿Qué decides?
+**5.** Con 2 millones de transacciones, el intervalo de la diferencia es de 0.01 a 0.03 dólares por transacción a favor del modelo B. Antes del experimento, Finanzas fijó 0.05 como diferencia mínima. ¿Qué decides?
 
 - A) No cambiar: la diferencia existe, pero no llega a lo que le importa al negocio.
 - B) No cambiar: un intervalo tan angosto indica que hubo un error en el cálculo.
@@ -160,20 +147,7 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 </details>
 
-**7.** Un equipo revisó el conjunto de prueba después de cada una de 12 rondas de ajuste y se quedó con la mejor. Reporta el intervalo bootstrap de esa ronda. ¿Qué falla?
-
-- A) El bootstrap necesita al menos 30 rondas para que el intervalo sea válido.
-- B) El intervalo debe calcularse con las 12 rondas juntas, no solo con la mejor.
-- C) Nada: el conjunto de prueba nunca se usó para entrenar ninguno de los modelos.
-- D) La prueba participó en la elección, y el resultado va a salir optimista.
-
-<details><summary>Respuesta</summary>
-
-**D.** Elegir según la prueba es otra forma de ajustar el modelo a ella. Las rondas se comparan con validación cruzada sobre el entrenamiento. Para medir al ganador hacen falta datos que nadie haya mirado.
-
-</details>
-
-**8.** La prueba tiene 4000 pedidos de 40 clientes, unos 100 por cliente. Los pedidos de un mismo cliente se parecen mucho. Si sorteas pedidos sueltos en el bootstrap, ¿qué pasa con el intervalo?
+**6.** La prueba tiene 4000 pedidos de 40 clientes, unos 100 por cliente. Los pedidos de un mismo cliente se parecen mucho. Si sorteas pedidos sueltos en el bootstrap, ¿qué pasa con el intervalo?
 
 - A) Sale demasiado ancho; hay que sortear menos pedidos en cada repetición.
 - B) Sale demasiado angosto; hay que sortear clientes completos con sus pedidos.

@@ -8,6 +8,8 @@ El objetivo es cerrar el roadmap de un proyecto de Ciencia de Datos:
 
 Este PSet es el Proyecto Final.
 
+Este PSet no usa Snowflake. Los datos salen de la OBT en Parquet que exportaste en el PSet 2, y las predicciones y el monitoreo se guardan en las tablas `PREDICCIONES` y `MONITOREO` de un DuckDB local, `proyecto_final/data/produccion.duckdb`, como `playa.duckdb` en la clase 15.2.
+
 ## 1. Patrón de despliegue: ¿batch u online?
 
 Decide cómo llegan las predicciones a quien actúa sobre ellas. Justifica tu elección con:
@@ -21,29 +23,28 @@ Decide cómo llegan las predicciones a quien actúa sobre ellas. Justifica tu el
 |---|---|---|
 | Latencia de la decisión | La reunión de inventario es los lunes | Batch |
 
-Construyes la API de la sección 2 sin importar tu elección. Si elegiste batch, el flujo de Kestra de la sección 5 genera las predicciones de cada período y las guarda en Snowflake. Si elegiste la opción online, ese mismo flujo simula el tráfico de producción hacia la API.
+Construyes la API de la sección 2 sin importar tu elección. Si elegiste batch, el flujo de Kestra de la sección 5 genera las predicciones de cada período y las guarda en `PREDICCIONES`. Si elegiste la opción online, ese mismo flujo simula el tráfico de producción hacia la API.
 
 Explica también qué tendría que cambiar en el caso de uso para que el otro patrón fuera el adecuado.
 
 ## 2. Servicio de predicción
 
-Expón el modelo como una API con FastAPI, empaquetado en un contenedor de Docker y agregado a tu `docker-compose.yml` junto a Kestra, Spark y MLflow.
+Expón el modelo como una API con FastAPI, empaquetado en un contenedor de Docker y agregado a tu `docker-compose.yml` junto a Kestra y MLflow.
 
 La API debe tener como mínimo estos endpoints:
 
 | Endpoint | Qué devuelve |
 |---|---|
-| `GET /salud` | Estado del servicio y si el modelo cargó correctamente |
-| `GET /modelo` | Nombre, versión, alias y `run_id` del modelo en uso |
+| `GET /salud` | Estado del servicio, si el modelo cargó y la versión y el alias en uso |
 | `POST /predecir` | Predicción, decisión, versión del modelo e id de la predicción |
 
 Requisitos:
 
-- El modelo se carga desde `models:/<proyecto>-modelo@champion`. Cambiar de versión no debe requerir reconstruir la imagen.
+- El modelo se carga desde `models:/<proyecto>-modelo@champion` al arrancar. Para cambiar de versión basta mover el alias y reiniciar el contenedor, sin reconstruir la imagen, como en la clase 13.1.
 - La entrada se valida mediante un esquema de Pydantic que coincide con la firma registrada en MLflow: tipos, rangos y categorías permitidas. Una entrada inválida devuelve un 422 con un mensaje que indica qué campo falló.
 - Si tu problema es de clasificación, el servicio aplica el umbral de decisión que elegiste en el PSet 3 y devuelve la probabilidad y la decisión.
 - La respuesta incluye la acción del PSet 1, no solo el número. Por ejemplo: `{"probabilidad": 0.81, "decision": "contactar", "version_modelo": 3}`.
-- Cada predicción queda registrada con su id, timestamp, entradas, salida, versión del modelo y latencia en milisegundos, en una tabla `PREDICCIONES` de Snowflake (directo o mediante una carga periódica con Kestra).
+- Cada predicción queda registrada con su id, timestamp, entradas, salida, versión del modelo y latencia en milisegundos, en un archivo `predicciones.jsonl`, como en la clase 12.2. El flujo de lotes lo carga en la tabla `PREDICCIONES`. La API no escribe directo en DuckDB: DuckDB admite un solo proceso que escribe a la vez, y Kestra también escribe ahí.
 
 ¡Una predicción que no puedes rastrear hasta la versión que la produjo no puede auditarse!
 
@@ -52,20 +53,20 @@ Requisitos:
 Escribe pruebas con pytest en el directorio `tests/`.
 
 1. **Contrato:** una entrada válida devuelve 200 con el esquema esperado. Un campo faltante, un tipo incorrecto y una categoría desconocida devuelven un 422.
-2. **Modelo:** el modelo cargado reproduce la métrica registrada en MLflow en una muestra fija guardada en el repositorio, dentro de una tolerancia que justifiques.
+2. **Modelo:** el champion cargado desde el registro reproduce la métrica registrada en MLflow, dentro de una tolerancia que justifiques. Esta prueba necesita tu servidor de MLflow: la corres en local y el documento explica que queda fuera de CI.
 3. **Comportamiento de negocio:** al menos 2 pruebas de comportamiento que tu modelo debe cumplir según tu dominio. Por ejemplo: aumentar los días de atraso de una factura no debe reducir su probabilidad de impago.
 4. **Respaldo (fallback):** si el modelo no carga, el servicio responde con la línea base del PSet 3 (dummy o de negocio) e indica en la respuesta que se usó el respaldo.
 
-Configura GitHub Actions (`ci.yml`) para que las pruebas se ejecuten en cada push y en cada pull request: instalar dependencias, construir la imagen y ejecutar pytest.
+Configura GitHub Actions (`ci.yml`) para que las pruebas se ejecuten en cada push y en cada pull request, como en las clases 12.1 y 13.1: instalar dependencias, entrenar un modelo con una muestra fija guardada en `tests/fixtures/` y ejecutar pytest con las pruebas de contrato, de comportamiento y de respaldo.
 
-En CI no tienes acceso a tu servidor de MLflow. Usa una copia del modelo exportada con `mlflow.sklearn.save_model` en `tests/fixtures/`.
+En CI no tienes acceso a tu servidor de MLflow. Por eso la API también acepta un modelo en archivo, como `RUTA_MODELO` en la clase 12.2, y el workflow lo entrena con la muestra fija antes de las pruebas.
 
 ## 4. Versionado y registro del modelo
 
 Usa el Model Registry del PSet 3 como fuente de verdad del modelo en producción:
 
 - **Regla de promoción:** escribe la regla según la cual un challenger reemplaza al champion. Usa la métrica de negocio y la misma prueba con que elegiste al ganador en el PSet 3. Por ejemplo: el challenger se promueve si el intervalo de 95% de la mejora, calculado con bootstrap pareado sobre los mismos casos, está completo por encima de cero.
-- **Rollback:** demuestra que puedes volver a la versión anterior moviendo el alias, sin reconstruir la imagen, y que `/modelo` refleja el cambio.
+- **Rollback:** demuestra que puedes volver a la versión anterior moviendo el alias y reiniciando el contenedor de la API, sin reconstruir la imagen, y que `/salud` refleja el cambio.
 - **Trazabilidad:** cada fila de `PREDICCIONES` indica qué versión del modelo la generó.
 
 ## 5. Simulación de producción
@@ -74,7 +75,7 @@ Tu modelo no recibe tráfico de producción, así que lo simulas:
 
 1. Toma los datos posteriores a la fecha de corte del entrenamiento. Si no tienes datos posteriores, usa el conjunto de prueba ordenado cronológicamente.
 2. Divídelos en al menos 8 lotes que correspondan a períodos sucesivos (días, semanas o meses, según el horizonte del PSet 1).
-3. Construye un flujo de Kestra `produccion_lotes.yml` que, por cada lote: lea el lote de Snowflake, genere las predicciones (llamando a la API o puntuando en lote), las guarde y, cuando el target del lote ya esté disponible, lo una con sus predicciones para calcular el desempeño.
+3. Construye un flujo de Kestra `produccion_lotes.yml` que, por cada lote: lea el lote de la OBT en Parquet, genere las predicciones (llamando a la API o puntuando en lote), las guarde y, cuando el target del lote ya esté disponible, lo una con sus predicciones para calcular el desempeño.
 
 Respeta el horizonte: el target de un lote llega después del horizonte de predicción, no al mismo tiempo que la predicción.
 
@@ -96,10 +97,13 @@ Si tus datos no están ordenados cronológicamente, explica cómo construiste lo
 
 Compara cada lote contra la distribución de entrenamiento para detectar deriva de datos:
 
-- Calcula el PSI por feature y justifica los umbrales.
+- Calcula el PSI por feature. El umbral de cada feature es el percentil 99 del PSI de lotes sin cambios: muestras de la referencia del mismo tamaño que un lote, como en la clase 14.1.
 - Aplica la prueba de Kolmogorov-Smirnov a las variables numéricas y la prueba de chi-cuadrado a las categóricas. Decide la alerta con el PSI y usa la prueba estadística como respaldo.
 
-Para detectar deriva conceptual, compara la métrica técnica de cada lote con el promedio y la desviación de la CV del PSet 3.
+Para detectar deriva conceptual, cuando llega el target de cada lote, como en la clase 14.1:
+
+- Mide la calibración: el promedio real entre el estimado si predices un valor, o la tasa observada entre la probabilidad media si clasificas. Si se aleja de 1, la calibración se rompió.
+- Compara la métrica técnica del lote con la de validación del PSet 3.
 
 Completa esta tabla con la acción que corresponde a cada caso en tu proyecto:
 
@@ -117,13 +121,13 @@ Define cada alerta con esta plantilla:
 |---|---|---|---|---|---|
 | PSI de monto_factura | > percentil 99 de los lotes sin cambios | 1 lote | Alta | Equipo de datos | Revisar fuente y evaluar reentrenamiento |
 
-Construye un flujo de Kestra en `monitoreo.yml` que se ejecute después de cada lote, calcule las métricas, las guarde en una tabla `MONITOREO` de Snowflake y dispare alertas (en el log de Kestra, por correo o por Slack).
+Construye un flujo de Kestra en `monitoreo.yml` que se ejecute después de cada lote, calcule las métricas, las guarde en la tabla `MONITOREO` y dispare alertas (en el log de Kestra, por correo o por Slack).
 
 El lote con deriva inducida debe disparar la alerta, y los lotes sin alterar no deben dispararla. Si aparecen falsas alarmas, documéntalas y explica cómo ajustarías el umbral.
 
 ### 6.4 Tablero
 
-Construye un tablero (Grafana, Streamlit o Metabase) que muestre, lote por lote, las métricas de sistema, de modelo y de deriva, con las alertas y los reentrenamientos marcados.
+Construye el tablero en el notebook `07_analisis_monitoreo.ipynb`, como en la clase 13.2: lote por lote, las métricas de sistema, de modelo y de deriva, con las alertas y los reentrenamientos marcados. Grafana, Streamlit o Metabase son opcionales.
 
 ## 7. Reentrenamiento y despliegue continuo
 
@@ -131,7 +135,7 @@ Construye un tablero (Grafana, Streamlit o Metabase) que muestre, lote por lote,
 
 Define qué dispara el reentrenamiento y justifícalo con tu monitoreo:
 
-- **Por desempeño:** la métrica técnica o de negocio de un lote queda por debajo de un umbral durante N lotes consecutivos. Por ejemplo: el MAE supera el promedio de la CV más dos desviaciones durante 2 lotes.
+- **Por desempeño:** la métrica técnica o de negocio de un lote queda por debajo de un umbral durante N lotes consecutivos. Por ejemplo: el MAE supera en 20% al de validación durante 2 lotes seguidos.
 - **Por calendario:** cada cierto número de lotes, aunque no haya alertas.
 
 La deriva de datos sin caída de desempeño no dispara el reentrenamiento.
@@ -151,11 +155,11 @@ Construye un flujo de Kestra `reentrenamiento.yml` que:
 7. Aplique la regla de promoción de la sección 4 y deténgase en una tarea en pausa hasta que una persona la apruebe o la rechace.
 8. Si se aprueba, mueva el alias 'champion' al modelo nuevo. Si se rechaza, deje el champion intacto y registre el motivo.
 
-La API toma el nuevo champion sin reconstruir la imagen.
+La API toma el nuevo champion al reiniciar su contenedor, sin reconstruir la imagen.
 
 ### 7.3 Despliegue continuo del código
 
-Agrega un flujo de GitHub Actions en `cd.yml` que, en cada merge a `master` con las pruebas en verde, construya la imagen de la API y la publique en GitHub Container Registry, usando el hash del commit como tag. Tu `docker-compose.yml` usa esa imagen.
+Agrega un flujo de GitHub Actions en `publicar-imagen.yml`, como el de la clase 13.1: al crear una etiqueta `vX.Y.Z`, corre las pruebas, construye la imagen de la API y la publica en GitHub Container Registry con la versión y el commit como etiquetas. Tu `docker-compose.yml` usa esa imagen.
 
 El código se despliega automáticamente, pero el modelo no. Explica en el documento por qué.
 
@@ -167,9 +171,9 @@ Si el challenger no supera al champion, documenta la comparación y el motivo de
 
 ## 8. Ética operativa y criterios de retirada
 
-1. **Desempeño por subgrupo:** calcula la métrica técnica y la tasa de cada decisión para al menos un subgrupo relevante de tu dominio (región, segmento, tipo de cliente, canal, etc.). Explica si la diferencia entre los subgrupos es aceptable tanto para el negocio como para las personas afectadas.
+1. **Desempeño por subgrupo:** calcula la métrica técnica y la tasa de cada decisión para al menos un subgrupo relevante de tu dominio (región, segmento, tipo de cliente, canal, etc.). Fija antes un mínimo de casos por subgrupo, como en la clase 15.1; un subgrupo que no lo alcanza se reporta "sin evidencia". Explica si la diferencia entre los subgrupos es aceptable tanto para el negocio como para las personas afectadas.
 2. **Costo del error:** identifica a la persona o al área que asume cada tipo de error del modelo: un falso positivo y un falso negativo, o una sobreestimación y una subestimación.
-3. **Criterios de retirada:** escribe al menos 3 condiciones observables bajo las cuales el modelo se ajusta o se retira de producción, cada una con su métrica, umbral y respuesta. Por ejemplo: si la métrica de negocio queda por debajo de la línea base de negocio durante 2 lotes seguidos, aun después de reentrenar, el servicio pasa al modo de respaldo.
+3. **Criterios de retirada:** escribe al menos 3 criterios bajo los cuales el modelo se ajusta o se retira de producción, cada uno con las cinco partes de la clase 15.1: la condición (una métrica que ya mides y su límite), cuántos periodos seguidos, qué lo reemplaza, quién decide y quién se entera, y qué tiene que cumplir una versión nueva para volver. Por ejemplo: si la métrica de negocio queda por debajo de la línea base de negocio durante 2 lotes seguidos, aun después de reentrenar, el servicio pasa a la regla de negocio; lo decide el dueño del proceso, se entera el equipo de datos, y vuelve una versión que supere a la línea base en 2 lotes etiquetados.
 4. **Interruptor de respaldo:** implementa un interruptor (variable de entorno o endpoint protegido) que permita a la API utilizar la regla de negocio en lugar del modelo. Demuestra que funciona.
 5. **Supervisión humana:** revisa el juicio humano que definiste en el PSet 1 y decide si sigue siendo adecuado según el comportamiento del modelo. Si cambió, justifica el cambio.
 
@@ -189,8 +193,8 @@ Responde la pregunta del PSet 1: ¿valió la pena actuar según la predicción? 
 Reúne los PSet 1 a 4 en un solo proyecto:
 
 1. **Un repositorio:** todo el código del proyecto reside en la carpeta proyecto_final/, con la estructura descrita en la sección Repositorio. Incluye la ingesta, dbt y Spark del PSet 2, los notebooks y la carpeta src/ del PSet 3, y lo construido en este PSet.
-2. **Un `docker-compose.yml`:** levanta Kestra, Spark, MLflow, la API y el tablero con un solo comando.
-3. **Un README:** reproduce el proyecto desde cero, en este orden: fuente → Raw → Bronze → Silver → Gold → OBT → EDA y modelo → registro → API → simulación → monitoreo → reentrenamiento.
+2. **Un `docker-compose.yml`:** levanta Kestra, MLflow y la API con un solo comando.
+3. **Un README:** reproduce el proyecto desde cero, en este orden: fuente → Raw → Bronze → Silver → Gold → OBT → EDA y modelo → registro → API → simulación → monitoreo → reentrenamiento. Si tu cuenta de Snowflake ya venció, la parte de la fuente a la OBT se demuestra con la evidencia del PSet 2, y el README reproduce el resto desde la OBT en Parquet, `data/obt.parquet` (la del PSet 2).
 4. **Correcciones:** corrige las observaciones que recibiste en los PSet 1, 2 y 3. Registra en `docs/cambios.md` cada observación, qué cambiaste y en qué archivo.
 5. **Decisiones actualizadas:** si cambiaste una decisión de un PSet anterior (target, horizonte, métrica, umbral, fuente de datos, grano de la OBT), actualízala en todo el proyecto y regístrala en `docs/cambios.md`.
 6. **Trazabilidad:** una predicción de la tabla `PREDICCIONES` debe poder rastrearse hasta la versión del modelo, su `run_id`, el snapshot de la OBT con el que se entrenó y las tablas Gold de las que se derivó.
@@ -217,7 +221,7 @@ Ninguna diapositiva muestra una métrica técnica sin su consecuencia de negocio
 **Video de demostración:** tu infraestructura corre en tu máquina local y yo no tengo acceso a ella. Graba un video de máximo 7 minutos que muestre:
 
 - Levantar la infraestructura con docker-compose.
-- Una ejecución de la ingesta hasta la OBT: Kestra, dbt y Spark.
+- Una ejecución de la ingesta hasta la OBT: Kestra, dbt y Spark. Si tu cuenta de Snowflake ya venció, muestra esta parte con la evidencia del PSet 2.
 - Una predicción válida y una entrada inválida rechazada.
 - El rollback de versión.
 - El lote con deriva dispara una alerta.
@@ -293,7 +297,7 @@ proyecto_final/
 ├── .github/
 │   └── workflows/
 │       ├── ci.yml
-│       └── cd.yml
+│       └── publicar-imagen.yml
 ├── kestra/
 │   ├── ingesta.yml
 │   ├── produccion_lotes.yml
@@ -324,7 +328,9 @@ proyecto_final/
 │   ├── fixtures/
 │   ├── test_contrato.py
 │   ├── test_modelo.py
-│   └── test_comportamiento.py
+│   ├── test_comportamiento.py
+│   └── test_respaldo.py
+├── data/                obt.parquet y produccion.duckdb, no se suben
 └── docs/
     ├── arquitectura.png
     ├── modelo_dimensional.png
@@ -343,16 +349,16 @@ proyecto_final/
         └── PSet3_memo_<apellido_1>_<apellido_2>.pdf
 ```
 
-GitHub lee los workflows solo desde `.github/workflows/` en la raíz del repositorio. Si `proyecto_final/` está dentro de otro repositorio, copia ahí `ci.yml` y `cd.yml`.
+GitHub lee los workflows solo desde `.github/workflows/` en la raíz del repositorio. Si `proyecto_final/` está dentro de otro repositorio, copia ahí `ci.yml` y `publicar-imagen.yml`.
 
 Exporta a `docs/` en formato CSV:
 
-- Las tablas `PREDICCIONES` y `MONITOREO`.
+- Las tablas `PREDICCIONES` y `MONITOREO` de `data/produccion.duckdb`.
 - El registro de alertas.
 - Todas las corridas del experimento en `corridas.csv`, incluidas las de reentrenamiento (con `mlflow.search_runs`).
 - Las corridas de reentrenamiento por separado en `reentrenamientos.csv` (filtrando por fase='reentrenamiento').
 
-El `README.md` debe explicar cómo levantar la infraestructura, cómo configurar las variables de entorno y la conexión a Snowflake, cómo ejecutar las pruebas y el orden de ejecución completo de la sección 10.
+El `README.md` debe explicar cómo levantar la infraestructura, cómo configurar las variables de entorno, de dónde sale la OBT y cómo regenerarla, cómo ejecutar las pruebas (y cuál corre solo en local) y el orden de ejecución completo de la sección 10.
 
 Antes de entregar, ejecuta cada notebook primero con Restart y luego con Run All. Se calificará con la salida guardada.
 
@@ -363,11 +369,11 @@ Antes de entregar, ejecuta cada notebook primero con Restart y luego con Run All
 | Entregable | Requisito |
 |---|---|
 | Repositorio | Proyecto completo de los PSets 1 a 4, con README reproducible desde cero |
-| Infraestructura | Un `docker-compose.yml` con Kestra, Spark, MLflow, API y tablero |
+| Infraestructura | Un `docker-compose.yml` con Kestra, MLflow y la API |
 | API | En Docker, carga el modelo por alias, valida entradas y registra predicciones |
-| CI/CD | Pruebas en verde en cada push y pull request, imagen publicada en cada merge a `master` |
+| CI/CD | Pruebas en verde en cada push y pull request, imagen publicada al crear una etiqueta `vX.Y.Z` |
 | Simulación | Mínimo 8 lotes, uno con deriva inducida |
-| Monitoreo | Tablas en Snowflake, alertas funcionando y tablero |
+| Monitoreo | Tablas `PREDICCIONES` y `MONITOREO` en DuckDB, alertas funcionando y tablero en `07_analisis_monitoreo.ipynb` |
 | Reentrenamiento | Flujo en Kestra disparado por métrica, con challenger y aprobación manual |
 | Correcciones | `docs/cambios.md` con las observaciones de los PSets 1 a 3 |
 | Evidencia | `docs/corridas.csv`, `docs/predicciones.csv`, `docs/monitoreo.csv`, `docs/alertas.csv`, `docs/reentrenamientos.csv` |

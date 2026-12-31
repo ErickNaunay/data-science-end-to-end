@@ -26,7 +26,7 @@ CATEGORICAS = [
 
 COSTO_REUBICAR = 200   # se vendio dos veces la habitacion y el huesped llego
 COSTO_VACIA = 100      # cancelo y la habitacion quedo vacia
-UMBRALES = [round(u, 2) for u in np.arange(0.30, 0.96, 0.05)]
+UMBRALES = [round(u, 1) for u in np.arange(0.3, 0.91, 0.1)]
 
 
 def leer(periodo):

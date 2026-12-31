@@ -41,6 +41,8 @@ Una corrida de MLflow guarda parámetros, métricas, etiquetas y artefactos. Par
 
 Dos corridas se comparan solo si usan los mismos datos, la misma división y la misma métrica.
 
+Cada vez que corres un notebook, el registro agrega corridas nuevas con los mismos nombres. Para elegir, se deja la más reciente de cada nombre.
+
 ## Preparación
 
 En el Codespace, el servidor de MLflow ya corre en el puerto 5050. Si no responde:
@@ -70,7 +72,7 @@ En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhos
 3. Entrena la línea base con la mediana (`TODO 3`).
 4. Compara un árbol sin límite con uno limitado (`TODO 4`), y una regresión de grado 3 con y sin Ridge.
 5. Entrena un bosque y un gradient boosting. Revisa qué columnas usan más.
-6. Ordena el registro por validación (`TODO 5`), carga el mejor modelo y comprueba que da el mismo error.
+6. Ordena el registro por validación (`TODO 5`), deja la corrida más reciente de cada nombre, carga el mejor modelo y comprueba que da el mismo error.
 
 Abre MLflow en el puerto 5050, selecciona dos corridas y usa **Compare**.
 
@@ -81,7 +83,7 @@ Abre MLflow en el puerto 5050, selecciona dos corridas y usa **Compare**.
 1. Divide por fecha y calcula la huella.
 2. Escribe la función que entrena y registra.
 3. Registra cuatro modelos.
-4. Elige el mejor desde el registro.
+4. Elige el mejor desde el registro, con la corrida más reciente de cada nombre.
 5. Carga ese modelo y estima un departamento.
 
 ## Ejercicio 3: diagnosticar y reproducir

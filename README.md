@@ -1,8 +1,6 @@
 # Fundamentos de Ciencia de Datos: End to End
 
-Laboratorios y PSets del curso Fundamentos de Ciencia de Datos, USFQ.
-
-Son 32 clases en 16 semanas. Cada una tiene una lectura previa y un laboratorio con tres ejercicios sobre datos del curso. Tu propio proyecto avanza en los cuatro [PSets](./psets/README.md), y lo presentas completo en la 16.1.
+Laboratorios y PSets del curso
 
 ## Para comenzar
 
@@ -65,7 +63,7 @@ La 07.2 y la 15.2 son laboratorios integradores: juntan en una sola cadena lo de
 
 ## Laboratorios
 
-Cada carpeta tiene un `README.md` y una carpeta `starter/` con los archivos de los ejercicios. El README va siempre en este orden:
+Cada carpeta tiene un `README.md`. Desde la 03.1 hay también una carpeta `starter/` con los archivos de los ejercicios. En las dos primeras semanas trabajas sobre el mismo README. El orden es siempre este:
 
 | Parte | Qué tiene |
 |---|---|

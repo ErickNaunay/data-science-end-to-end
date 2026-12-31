@@ -20,5 +20,7 @@ paso 3 '[ -s salida/total.txt ]'
 printf 'pedido_id,monto\n900,10.00\n' > "$extra"
 tercera=$(bash correr.sh 2>&1)
 paso 4 '[[ "$tercera" == *"Archivos nuevos: 1."* ]]'
+esperado=$(awk -F, 'FNR > 1 { s += $2 } END { printf "%.2f", s }' datos/pedidos-*.csv)
+paso 5 '[ "$(cat salida/total.txt)" = "$esperado" ]'
 rm -f "$extra"
 docker volume rm pedidos-estado > /dev/null 2>&1

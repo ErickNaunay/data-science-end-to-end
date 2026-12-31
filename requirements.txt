@@ -13,6 +13,10 @@ psycopg2-binary==2.9.9
 duckdb==1.1.3
 dbt-core==1.9.1
 dbt-duckdb==1.9.2
+# Snowflake (05.2 y PSet 2). Estas versiones no chocan con dbt-core ni con MLflow; la
+# version mas reciente del conector sube protobuf y rompe las dos.
+snowflake-connector-python[pandas]==3.12.4
+dbt-snowflake==1.9.1
 pyspark==3.5.3
 kafka-python==2.0.2
 matplotlib==3.9.2

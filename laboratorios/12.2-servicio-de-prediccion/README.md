@@ -50,7 +50,7 @@ La imagen lleva el código, las librerías con versión fija y el modelo. Dentro
 
    Abre `http://localhost:8000/docs`. En el Codespace, el enlace está en la pestaña **Ports**.
 
-2. Limita la distancia en el contrato (`TODO 1`) y manda un viaje con distancia negativa.
+2. Limita la distancia en el contrato (`TODO 1`) y manda un viaje con distancia negativa. `metodo_pago` ya es una lista cerrada con `Literal`: manda también un viaje pagado con `"cheque"`.
 3. Programa el respaldo (`TODO 2`) y arranca con `RUTA_MODELO=no_existe.joblib` para probarlo.
 4. Predice con las features del entrenamiento (`TODO 3`).
 5. Registra cada predicción (`TODO 4`) y revisa `predicciones.jsonl`.
@@ -94,8 +94,9 @@ python entrenar_alquiler.py
 docker build -t servicio-alquiler .
 docker run --rm -d -p 8000:8000 --name alquiler servicio-alquiler
 python comprobar.py
-docker stop alquiler
 ```
+
+Al terminar, detén el contenedor con `docker stop alquiler`. Si responde `No such container`, ya se había detenido solo: pasa mientras el `Dockerfile` no levante uvicorn.
 
 ## Preguntas
 

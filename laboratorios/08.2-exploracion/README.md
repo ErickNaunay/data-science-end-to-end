@@ -151,4 +151,4 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Entrega
 
-Los ejercicios 2 y 3 con la salida guardada: reinicia el kernel, corre todo y haz commit. Hoy se asigna el [PSet 3](../../psets/pset-03/README.md).
+Los ejercicios 2 y 3 con la salida guardada: reinicia el kernel, corre todo y haz commit. Hoy se asigna el [PSet 3](../../psets/pset-03/README.md), que vence en la 12.1.

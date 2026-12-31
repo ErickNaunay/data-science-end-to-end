@@ -74,7 +74,7 @@ La integración continua prueba cada cambio. La entrega continua, además, const
    La versión 3 tiene menos error que la 2. Revisa el intervalo antes de decidir.
 
 4. Reinicia solo la réplica del puerto 8001 y consulta `/salud` en las dos.
-5. Agrega la versión a la respuesta (`TODO 5`), programa el rollback (`TODO 4`) y córrelo. Reinicia las dos réplicas y revisa `python registro.py versiones`.
+5. Agrega la versión a la respuesta (`TODO 4`), programa el rollback (`TODO 5`) y córrelo. Reinicia las dos réplicas y revisa `python registro.py versiones`.
 6. Lee `publicar-imagen.yml`: construye y publica la imagen de la clase 12.2 cuando creas una etiqueta.
 
 ## Ejercicio 2: registrar y promover con una regla

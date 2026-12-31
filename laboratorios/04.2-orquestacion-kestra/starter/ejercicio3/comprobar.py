@@ -47,4 +47,17 @@ respuesta = requests.get(
     auth=USUARIO,
 )
 ejecuciones = respuesta.json().get("results", []) if respuesta.status_code == 200 else []
-comprobar(5, len(ejecuciones) > len(filas) >= 3 and all(total == distintos for _, total, distintos in filas))
+
+
+def es_replay_de_un_lunes(ejecucion):
+    """Kestra marca la ejecucion que crea un Replay con la etiqueta system.replay."""
+    etiquetas = {e.get("key"): e.get("value") for e in ejecucion.get("labels") or []}
+    fecha = ((ejecucion.get("trigger") or {}).get("variables") or {}).get("date") or ""
+    return (
+        etiquetas.get("system.replay") == "true"
+        and ejecucion["state"]["current"] == "SUCCESS"
+        and fecha[:10] in {f for f, _, _ in lunes}
+    )
+
+
+comprobar(5, any(es_replay_de_un_lunes(e) for e in ejecuciones) and all(total == distintos for _, total, distintos in filas))

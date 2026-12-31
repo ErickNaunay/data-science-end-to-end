@@ -141,6 +141,8 @@ El proyecto debe avanzar por estas etapas:
 
 **DATOS → EXPLORACIÓN / FEATURES → MODELO → DESPLIEGUE → MONITOREO**
 
+Para cada una de las cinco etapas, di qué entregas, como la columna "Qué deja" de las fases de la clase 01.2.
+
 **Nombre del archivo:** `PSet1_memo_<apellido_1>_<apellido_2>.pdf`
 
 - Máximo **5 páginas**.

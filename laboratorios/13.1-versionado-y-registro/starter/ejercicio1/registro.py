@@ -100,7 +100,7 @@ def rollback():
     anterior = version_de("anterior")
     if anterior is None:
         raise SystemExit("No hay version anterior")
-    # TODO 4: mueve el alias "champion" a la version anterior.
+    # TODO 5: mueve el alias "champion" a la version anterior.
     print(f"Champion: version {version_de('champion')}")
 
 

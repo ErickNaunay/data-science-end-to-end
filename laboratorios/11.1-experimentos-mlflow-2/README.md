@@ -45,7 +45,7 @@ En MLflow, la búsqueda es una corrida y cada intento es una corrida anidada.
 
 ### LLM
 
-Un LLM estima sin entrenar nada, con pocos ejemplos en el prompt. Se paga por token en cada predicción, tarda más y su respuesta puede cambiar cuando el proveedor cambia el modelo. Conviene cuando la entrada es texto libre o cuando casi no hay datos.
+Un LLM estima sin entrenar nada, con pocos ejemplos en el prompt. Se paga por token en cada predicción, tarda más y su respuesta puede cambiar cuando el proveedor cambia el modelo. Si cada caso se estima en el momento en que llega, no se pueden juntar varios en un prompt: cada pedido repite las instrucciones y los ejemplos, y se pagan todos esos tokens cada vez. Conviene cuando la entrada es texto libre o cuando casi no hay datos.
 
 ## Preparación
 
@@ -59,7 +59,7 @@ El servidor de MLflow es el mismo de la clase 10.2. Para la parte del LLM necesi
 2. Entrena la red, con y sin parada temprana (`TODO 2`). Cuenta cuántos números aprendió.
 3. Haz una búsqueda aleatoria con corridas anidadas (`TODO 3`).
 4. Repite la búsqueda con Optuna (`TODO 4`) y revisa qué hiperparámetro importa más.
-5. Estima 20 viajes con un LLM y calcula su costo al mes (`TODO 5`).
+5. Estima 20 viajes con un LLM y calcula su costo al mes (`TODO 5`). La app cotiza cada viaje en el momento, así que cada viaje es un pedido con las instrucciones y los 30 ejemplos.
 
 ## Ejercicio 2: red neuronal y LLM
 
@@ -69,7 +69,7 @@ El servidor de MLflow es el mismo de la clase 10.2. Para la parte del LLM necesi
 2. Cuenta los números que aprendió.
 3. Escribe el prompt con 25 ejemplos y 15 departamentos.
 4. Compara el boosting, la red y el LLM en los mismos 15.
-5. Calcula el costo mensual del LLM.
+5. Calcula el costo mensual del LLM. El portal estima cada departamento cuando se publica: un pedido por departamento, con los 25 ejemplos.
 
 ## Ejercicio 3: ajuste de hiperparámetros
 

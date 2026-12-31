@@ -45,7 +45,7 @@ Antes de guardar una OBT comprueba que tiene las mismas filas que los hechos, qu
 
 Spark corre en modo local, sobre los núcleos de tu Codespace. El código es el mismo que en un clúster.
 
-## Ejercicio 1: ventas de 20 tiendas
+## Ejercicio 1: ventas de una cadena
 
 **Archivo:** [`ejercicio1_ventas.py`](./starter/ejercicio1_ventas.py).
 

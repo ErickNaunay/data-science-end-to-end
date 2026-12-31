@@ -23,6 +23,14 @@
 
 Quitar filas idénticas no alcanza. Un productor que reintenta puede generar un identificador nuevo en cada envío. Hay que buscar la clave del hecho: qué columnas identifican un pedido, una lectura o una llamada, sin importar cuántas veces se envió.
 
+### Números que llegan como texto
+
+`pd.to_numeric(columna, errors="coerce")` convierte en faltante lo que no entiende, sin avisar. Un monto con coma decimal, como `"12,50"`, se pierde así. Cambia la coma por punto antes de convertir y compara cuántos faltantes había antes y después:
+
+```python
+pd.to_numeric(datos["monto"].str.replace(",", "."), errors="coerce")
+```
+
 ### Faltantes
 
 | Mecanismo | De qué depende que falte | Qué puedes hacer |

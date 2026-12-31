@@ -1,10 +1,12 @@
 """Carga en Snowflake la tabla ventas que construyo el ejercicio 1.
 
-    pip install "snowflake-connector-python[pandas]==3.12.4"
     set -a; source .env; set +a
     python3 cargar_snowflake.py
 
-Las credenciales llegan de .env, que no se sube al repositorio.
+El conector de Snowflake ya esta en requirements.txt. Las credenciales llegan
+de .env, que no se sube al repositorio. Si la cuenta pide doble factor (MFA):
+
+    SNOWFLAKE_PASSCODE=<codigo de tu app> python3 cargar_snowflake.py
 """
 
 import os
@@ -16,7 +18,7 @@ try:
     import snowflake.connector
     from snowflake.connector.pandas_tools import write_pandas
 except ImportError:
-    sys.exit('Falta el conector. Instalalo con: pip install "snowflake-connector-python[pandas]==3.12.4"')
+    sys.exit("Falta el conector de Snowflake. Viene en requirements.txt: desde la raiz del repositorio, pip install -r requirements.txt")
 
 faltan = [v for v in ("SNOWFLAKE_ACCOUNT", "SNOWFLAKE_USER", "SNOWFLAKE_PASSWORD") if not os.environ.get(v)]
 if faltan:
@@ -29,7 +31,7 @@ opciones = {
     "user": os.environ["SNOWFLAKE_USER"],
     "password": os.environ["SNOWFLAKE_PASSWORD"],
 }
-# Si tu usuario tiene doble factor, escribe el codigo de tu app en la variable
+# Si tu usuario tiene doble factor, pasa el codigo de tu app en la variable
 # SNOWFLAKE_PASSCODE justo antes de correr.
 if os.environ.get("SNOWFLAKE_PASSCODE"):
     opciones |= {"authenticator": "username_password_mfa", "passcode": os.environ["SNOWFLAKE_PASSCODE"]}

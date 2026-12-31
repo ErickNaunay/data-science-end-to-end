@@ -65,8 +65,9 @@ def sin_duplicar():
 
 
 def decisiones():
-    tabla = pd.DataFrame({"costo_modelo": [50, 100, 50, 50], "costo_sin_modelo": [100] * 4, "recall": [0.5, 0.5, 0.4, 0.5], "psi": [0.1, 0.1, 0.1, 0.3]})
-    return list(monitorear.decidir(tabla, 0.5)) == ["mantener", "retirar", "ajustar", "ajustar"]
+    tabla = pd.DataFrame({"costo_modelo": [50, 100, 50, 50, 50], "costo_sin_modelo": [100] * 5, "recall": [0.5, 0.5, 0.4, 0.5, 0.5],
+                          "psi": [0.1, 0.1, 0.1, 0.05, 0.3], "umbral_psi": [0.2, 0.2, 0.2, 0.02, 0.4]})
+    return list(monitorear.decidir(tabla, 0.5)) == ["mantener", "retirar", "ajustar", "mantener", "mantener"]
 
 
 def grupos():

@@ -98,7 +98,7 @@ Comprueba con `python3 comprobar.py`.
 2. Pasa la fecha de la ejecución al script (`TODO 2`).
 3. Programa el flow los lunes a las 7 de la mañana (`TODO 3`).
 4. Recupera los tres últimos lunes con un backfill.
-5. Repite uno de esos lunes con **Replay**. La tabla no debe tener filas de más.
+5. Repite uno de esos lunes con **Replay**, no con un **Execute** nuevo. La tabla no debe tener filas de más.
 
 Comprueba con `python3 comprobar.py`.
 

@@ -48,6 +48,10 @@ def test_distancia_negativa_responde_422(cliente):
     assert cliente.post("/predecir", json={**VIAJE, "distancia_km": -3}).status_code == 422
 
 
+def test_metodo_de_pago_desconocido_responde_422(cliente):
+    assert cliente.post("/predecir", json={**VIAJE, "metodo_pago": "cheque"}).status_code == 422
+
+
 def test_sin_modelo_responde_con_la_formula(cliente, monkeypatch):
     monkeypatch.setattr(servicio, "modelo", None)
     respuesta = cliente.post("/predecir", json=VIAJE).json()

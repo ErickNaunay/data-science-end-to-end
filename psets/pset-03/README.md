@@ -2,7 +2,7 @@
 
 **Se asigna:** clase 08.2. **Se entrega:** clase 12.1. **Clases que usa:** 08.2 a 11.2.
 
-En el PSet 2 construiste el pipeline que carga la OBT de tu proyecto en Snowflake. En este PSet, experimentarás para encontrar el mejor modelo de ML para tu caso de negocio, respaldado por evidencia.
+En el PSet 2 construiste el pipeline que deja la OBT de tu proyecto en Snowflake y la exporta a `pset_2/data/obt.parquet`. En este PSet lees la OBT de ese archivo; si tu cuenta de Snowflake sigue activa, puedes leerla de Snowflake. Experimentarás para encontrar el mejor modelo de ML para tu caso de negocio, respaldado por evidencia.
 
 El objetivo es experimentar como lo haría un equipo de ciencia de datos: explorar los datos, construir features sin fuga de datos, comparar una línea base con varios modelos candidatos, ajustar los hiperparámetros de los mejores y elegir un ganador. Cada ejecución y cada modelo deben quedar registrados y versionados en MLflow.
 
@@ -83,7 +83,7 @@ Crea un experimento con el nombre de tu proyecto. Cada ejecución debe registrar
 | Qué | Ejemplo |
 |---|---|
 | Parámetros | Hiperparámetros y semilla |
-| Datos | Tabla de origen, fecha de corte del snapshot y hash del dataset |
+| Datos | Archivo o tabla de origen, fecha de corte del snapshot y hash del dataset |
 | Métricas | Entrenamiento, promedio y desviación de la CV, segundos de entrenamiento |
 | Tags | Fase (baseline, candidato, tuning, final), familia del modelo y commit de Git |
 | Artefactos | El pipeline entrenado (`mlflow.sklearn.log_model`) con su firma y un ejemplo de entrada |
@@ -109,7 +109,7 @@ Entrena al menos 5 familias de modelos con sus hiperparámetros por defecto. Tod
 | Bagging | RandomForest, etc |
 | Boosting | HistGradientBoosting, XGBoost, LightGBM, etc |
 | Red neuronal | MLPRegressor, MLPClassifier, etc |
-| State of the Art | Modelos fundacionales: TabPFN, TimesFM, TimeGPT, Chronos, GPT, Claude, etc. |
+| State of the Art | Modelos fundacionales: TabPFN, TimesFM, TimeGPT, Chronos, un LLM de propósito general, etc. |
 
 Para cada modelo, reporta la métrica en entrenamiento y en CV, la brecha entre ambas y el tiempo de entrenamiento. Usa esos números para diagnosticar el sobreajuste.
 
@@ -221,7 +221,7 @@ pset_3/
     └── PSet3_memo_<apellido_1>_<apellido_2>.pdf
 ```
 
-El `README.md` debe explicar cómo levantar MLflow, cómo configurar la conexión a Snowflake y el orden de ejecución de los notebooks.
+El `README.md` debe explicar cómo levantar MLflow, de dónde sale la OBT y cómo regenerarla, y el orden de ejecución de los notebooks.
 
 Antes de entregar, ejecuta cada notebook primero con **Restart** y luego con **Run All**. Se calificará con la salida guardada.
 

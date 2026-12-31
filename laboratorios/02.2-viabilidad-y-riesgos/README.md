@@ -171,4 +171,4 @@ La cadena eligió predecir quién va a faltar. Pasaron seis meses y el proyecto 
 
 ## Entrega
 
-Los ejercicios 2 y 3 en un archivo `ejercicios-<tu-nombre>.md`, dentro de esta carpeta en tu fork. Al cierre de esta clase se asigna el [PSet 1](../../psets/pset-01/README.md).
+Los ejercicios 2 y 3 en un archivo `ejercicios-<tu-nombre>.md`, dentro de esta carpeta en tu fork. Hoy se asigna el [PSet 1](../../psets/pset-01/README.md), que vence en la 04.1.

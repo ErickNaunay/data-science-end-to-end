@@ -11,6 +11,7 @@ import json
 import os
 import uuid
 from datetime import datetime, timezone
+from typing import Literal
 
 import joblib
 import pandas as pd
@@ -50,7 +51,8 @@ class Viaje(BaseModel):
     # con Field(default=None, gt=0, le=200).
     distancia_km: float | None = None
     pasajeros: float | None = Field(default=None, ge=0, le=8)
-    metodo_pago: str | None = None
+    # Los dos metodos de pago de los datos. Cualquier otro valor responde 422.
+    metodo_pago: Literal["tarjeta", "efectivo"] | None = None
 
 
 def estimar(viaje):
