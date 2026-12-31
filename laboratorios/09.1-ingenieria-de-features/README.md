@@ -10,7 +10,7 @@
 
 ### Disponibilidad
 
-Antes de crear una feature, pregunta si ese dato existe cuando el modelo responde. La duración de un viaje, la fecha de un reclamo o el estado final de un pedido están en el historial y no existen en ese momento. Un modelo que los usa se ve perfecto en el notebook y falla en producción.
+Una feature es una columna que recibe el modelo. Antes de crear una, pregunta si vas a tener ese dato en el momento de predecir. En el historial están la duración del viaje, la fecha del reclamo o el estado final del pedido, pero cuando el modelo tiene que responder todavía no han pasado. Si los usas, el modelo se ve perfecto en el notebook y falla en producción.
 
 ### Tipos de feature
 
@@ -18,10 +18,10 @@ Antes de crear una feature, pregunta si ese dato existe cuando el modelo respond
 |---|---|---|
 | Parte de una fecha | Fin de semana, hora pico | El modelo no puede leer una fecha |
 | Ciclo | Seno y coseno de la hora | Las 23 y las 0 quedan cerca |
-| Razón | Monto por kilómetro | Compara casos de distinto tamaño |
+| Razón | Monto dividido para los kilómetros | Compara casos de distinto tamaño |
 | Regla de negocio | Tarifa fija del aeropuerto | Le dice al modelo algo que tú ya sabes |
 
-### Codificación
+### Cómo pasar una categoría a números
 
 | Codificación | Modelo lineal o red neuronal | Árboles |
 |---|---|---|
@@ -29,15 +29,27 @@ Antes de crear una feature, pregunta si ese dato existe cuando el modelo respond
 | Ordinal | Solo si el orden existe (bajo, medio, alto) | Sí |
 | Promedio del target | Sí, calculado sin fuga | Sí, calculado sin fuga |
 
-Con cientos de categorías, one-hot crea cientos de columnas casi vacías. El promedio del target usa una sola. Se calcula con los datos de entrenamiento y nunca con la fila que se está codificando. `TargetEncoder` de scikit-learn lo hace dentro de un `Pipeline`.
+One-hot crea una columna de 0 y 1 por cada categoría. Ordinal le pone un número a cada una. El promedio del target cambia cada categoría por el promedio de lo que quieres predecir: por ejemplo, cambia cada barrio por el precio promedio de sus casas.
+
+Si hay cientos de categorías, one-hot crea cientos de columnas casi vacías, y el promedio del target usa una sola. Ese promedio se calcula solo con los datos de entrenamiento, y sin contar la fila que estás cambiando. `TargetEncoder` de scikit-learn lo hace por ti dentro de un `Pipeline`.
+
+Si tus datos tienen fecha, el promedio de cada fila usa solo las filas anteriores, porque ese día no conocías las demás. En los datos de prueba usas el promedio de todo el entrenamiento, y una categoría nueva recibe el promedio general.
+
+Con pocas filas, el promedio de una categoría es poco confiable. Se mezcla con el general:
+
+```
+valor = (n × promedio de la categoría + m × promedio general) / (n + m)
+```
+
+`n` es cuántas filas tiene la categoría. `m` lo eliges tú: mientras más alto, más pesa el promedio general.
 
 ### Interacciones
 
-Un modelo lineal suma el efecto de cada columna por separado. Si el efecto de una depende de otra, como la distancia en hora pico, hay que darle una columna con la multiplicación de las dos. Un árbol puede encontrarla por su cuenta.
+Una interacción es cuando el efecto de una columna depende de otra. Por ejemplo, cada kilómetro cuesta más en hora pico. Un modelo lineal suma el efecto de cada columna por separado y no lo puede ver. Para que lo aprenda, le agregas una columna que es `distancia × hora_pico`. Un árbol lo puede encontrar por su cuenta.
 
 ### Importancia por permutación
 
-Desordenas los valores de una columna y mides cuánto sube el error. Si no sube, el modelo no la necesita. Eso no dice que la columna no importe: puede que otra repita la misma información.
+Sirve para saber qué columnas usa el modelo. Desordenas los valores de una y mides cuánto sube el error. Si no sube, el modelo no la necesita. Eso no significa que el dato no importe: puede ser que otra columna diga lo mismo.
 
 ## Ejercicio 1: features para estimar la tarifa
 
@@ -75,79 +87,79 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 **1.** Un hospital quiere predecir, cuando un paciente llega a emergencias, si se va a quedar internado. El historial tiene cuatro columnas. ¿Cuál no puede usar el modelo?
 
-- A) El número de noches que el paciente pasó en el hospital.
-- B) El número de veces que vino a emergencias el año anterior.
-- C) La hora y el día de la semana en que llegó.
-- D) La edad que la recepción anota cuando el paciente llega.
+- A) La edad que la recepción anota cuando el paciente llega.
+- B) La hora y el día de la semana en que llegó.
+- C) El número de noches que el paciente pasó en el hospital.
+- D) El número de veces que vino a emergencias el año anterior.
 
 <details><summary>Respuesta</summary>
 
-**A.** Las noches se conocen cuando el paciente se va. Además contienen la respuesta: quien no se quedó internado tiene 0. Las otras tres columnas existen en el momento de predecir.
+**C.** Las noches se conocen cuando el paciente se va. Además contienen la respuesta: quien no se quedó internado tiene 0. Las otras tres columnas existen en el momento de predecir.
 
 </details>
 
-**2.** Un modelo de regresión lineal estima el precio de un auto. La columna `color` tiene rojo, verde y azul, y alguien la reemplaza por 0, 1 y 2. ¿Qué queda obligado a suponer el modelo?
+**2.** Una regresión logística estima si un cliente va a pagar su préstamo. Una columna dice en qué banco tiene su cuenta. Hay 30 bancos, y alguien los numera del 1 al 30 en orden alfabético. ¿Qué problema tiene?
 
-- A) Que cada color tiene su propio efecto en el precio, sin relación con los otros dos.
-- B) Que el rojo no tiene precio, porque su código es 0.
-- C) Que los tres colores tienen el mismo efecto en el precio del auto.
-- D) Que pasar de rojo a azul cambia el precio el doble que pasar de rojo a verde.
+- A) El modelo aprende un efecto distinto para cada banco, y 30 efectos son demasiados.
+- B) El modelo solo acepta columnas con valores de 0 y 1, y va a dar un error.
+- C) El modelo va a poner en el mismo grupo a los bancos con un riesgo parecido.
+- D) El modelo suma lo mismo cada vez que el número sube uno, y los bancos no tienen orden.
 
 <details><summary>Respuesta</summary>
 
-**D.** El modelo aprende un solo coeficiente y lo multiplica por 0, 1 o 2. Los colores no tienen orden y el código les da uno. Con una columna por color, cada uno tiene su propio coeficiente.
+**D.** Para el modelo, el banco 30 está 29 pasos más lejos que el banco 1, y cada paso cambia el resultado en la misma cantidad. En una logística, lo que sube o baja siempre igual es el logit, que vas a ver en la clase 10.2. Con one-hot, cada banco tiene su propia columna y su propio efecto.
 
 </details>
 
-**3.** Un modelo estima el precio de una casa. Una de sus columnas es el barrio: hay 900 y muchos tienen solo 2 o 3 casas vendidas. Alguien reemplaza cada barrio por el precio promedio de sus casas. Calcula ese promedio con todos los datos y después separa entrenamiento y validación. ¿Qué pasa con el error?
+**3.** Un modelo estima cuánto demora un pedido. Lo entrenas con los pedidos de enero a octubre y lo pruebas con los de noviembre. Una columna es el restaurante, y cambias cada uno por su demora promedio. ¿Con qué pedidos calculas ese promedio para una fila de junio?
 
-- A) Sale igual en validación y en producción.
-- B) Sale más bajo en validación que en producción.
-- C) Sale más alto en validación que en producción.
-- D) No se puede medir, porque 900 barrios son demasiados.
+- A) Con todos los pedidos de ese restaurante, de enero a noviembre.
+- B) Con los pedidos de ese restaurante de enero a octubre, contando esa misma fila.
+- C) Con los pedidos de ese restaurante anteriores a esa fila.
+- D) Con los pedidos de ese restaurante de junio, contando esa misma fila.
 
 <details><summary>Respuesta</summary>
 
-**B.** Si un barrio tiene dos casas, la mitad del promedio es el precio de la casa que el modelo tiene que estimar. En producción llega una casa nueva, su precio no está en el promedio y el error sube. Se corrige calculando el promedio solo con los datos de entrenamiento.
+**C.** El día del pedido solo conocías lo que ya había pasado. Si el promedio incluye la misma fila o pedidos posteriores, el modelo recibe parte de la respuesta y el error sale más bajo que el real. Para noviembre usas el promedio de enero a octubre. Un restaurante nuevo recibe el promedio de todos.
 
 </details>
 
-**4.** Un modelo lineal estima las ventas de helados y usa el mes como un número del 1 al 12. Diciembre y enero tienen ventas parecidas, pero el modelo los trata como los más alejados. ¿Qué transformación corrige el problema?
+**4.** Un modelo lineal estima las ventas de helados y recibe el mes como un número del 1 al 12. Para el modelo, diciembre (12) y enero (1) son los meses más alejados, pero en la vida real son vecinos. ¿Cómo lo corriges?
 
-- A) Reemplazar el mes solo por su seno, que sube y baja a lo largo del año como las ventas.
-- B) Aplicar logaritmo al mes, que acerca los valores altos entre sí y reduce la distancia.
-- C) Reemplazar el mes por su seno y su coseno, que lo ubican en un círculo.
-- D) Escalar el mes entre 0 y 1, para que la distancia entre diciembre y enero sea menor que 11.
+- A) Dividiendo el mes para 12, para que todos los valores estén entre 0 y 1.
+- B) Cambiando el mes por una sola columna, su seno.
+- C) Usando el logaritmo del mes, que acerca los números grandes.
+- D) Cambiando el mes por dos columnas, su seno y su coseno.
 
 <details><summary>Respuesta</summary>
 
-**C.** Al escalar, diciembre queda en 1 y enero en 0: siguen en los extremos. Con el seno solo, enero y mayo reciben el mismo valor, 0.5, aunque no se parecen. Hacen falta los dos.
+**D.** El seno y el coseno juntos ponen los meses en un círculo, como en un reloj, y ahí enero sigue a diciembre. Con el seno solo, enero y mayo tienen el mismo valor, 0.5. Si divides para 12, diciembre es 1 y enero es 0.08: siguen lejos.
 
 </details>
 
-**5.** Un modelo estima el tiempo de entrega de una moto. El equipo sabe que la lluvia casi no retrasa los viajes cortos y retrasa mucho los largos. El modelo es lineal y ya tiene las columnas `distancia` y `llueve` (0 o 1). ¿Qué agregas?
+**5.** Un modelo estima si un cliente va a devolver lo que compró. Crees que devuelven menos los que consiguieron un buen descuento. Un cliente pagó 8 dólares por algo que cuesta 10. Otro pagó 80 por algo que cuesta 100. Los dos tuvieron el mismo descuento. ¿Qué columna les da el mismo valor?
 
-- A) Una columna con el logaritmo de `distancia`, para que los viajes largos pesen menos.
-- B) Una columna con `distancia` multiplicada por `llueve`, para que un efecto dependa del otro.
-- C) Una columna con `distancia` sumada a `llueve`, para que el modelo reciba las dos en un solo dato.
-- D) Nada: con las dos columnas, el modelo ya aprende que la lluvia afecta más a los viajes largos.
+- A) El precio que pagó dividido para el precio normal.
+- B) El precio normal menos el precio que pagó.
+- C) El precio que pagó menos el precio promedio de la tienda.
+- D) El precio que pagó, en logaritmo.
 
 <details><summary>Respuesta</summary>
 
-**B.** Un modelo lineal suma el efecto de cada columna por separado: la lluvia agregaría los mismos minutos a todos los viajes. La multiplicación, llamada interacción, permite que el efecto de una columna dependa de la otra.
+**A.** 8 / 10 y 80 / 100 dan 0.8. Con la resta salen 2 y 20 dólares, y parece que el segundo tuvo un descuento diez veces mejor. Una razón sirve para comparar casos de distinto tamaño. Antes de dividir, revisa que el precio normal no sea 0.
 
 </details>
 
-**6.** Un gradient boosting estima el tiempo de entrega. Quitas la columna `clima` y el error de validación casi no cambia. La importancia por permutación de `clima` también es cercana a 0. El modelo tiene además `lluvia_mm`. ¿Qué concluyes?
+**6.** Un modelo estima el tiempo de entrega. Tiene las columnas `clima` (sol o lluvia) y `lluvia_mm` (cuántos milímetros llovió). Desordenas los valores de `clima` y el error casi no sube. ¿Qué significa?
 
-- A) Que el clima no influye en el tiempo de entrega, y no vale la pena medirlo.
-- B) Que hay un error en el cálculo, porque el clima siempre influye en una entrega.
-- C) Que `clima` repite lo que dicen otras columnas, y este modelo no lo necesita.
-- D) Que `clima` contiene la respuesta, y por eso el modelo la ignora.
+- A) Que `clima` tiene la respuesta y por eso el modelo la ignora.
+- B) Que este modelo no necesita `clima`, porque `lluvia_mm` ya le dice casi lo mismo.
+- C) Que hay un error en el cálculo, porque el clima siempre afecta una entrega.
+- D) Que el clima no afecta el tiempo de entrega y no vale la pena medirlo.
 
 <details><summary>Respuesta</summary>
 
-**C.** La importancia mide cuánto usa este modelo una columna, no si el clima importa en la calle. Los milímetros de lluvia ya dan casi la misma información. Si quitas las dos, el error puede subir.
+**B.** Desordenar una columna y ver cuánto sube el error se llama importancia por permutación. Mide cuánto usa este modelo la columna, no si el clima importa en la calle. Si quitas las dos columnas a la vez, el error puede subir mucho.
 
 </details>
 

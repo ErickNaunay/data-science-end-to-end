@@ -13,7 +13,7 @@
 
 ### Qué guarda el registro
 
-Un archivo `modelo_final_v2.joblib` no dice con qué datos se entrenó ni quién lo aprobó. El registro guarda cada versión con su corrida, sus métricas, la huella de los datos y el commit. Las versiones no se borran ni se reemplazan.
+Si tienes un archivo `modelo_final_v2.joblib`, no sabes con qué datos se entrenó ni quién lo aprobó. El registro de modelos guarda cada versión con sus métricas, la huella de los datos y el commit del código. Una versión nueva no borra las anteriores.
 
 ### Alias
 
@@ -21,13 +21,13 @@ Un alias es un nombre que apunta a una versión. El código carga `tarifa-servic
 
 | Alias | Versión a la que apunta |
 |---|---|
-| `champion` | La que está en producción |
-| `challenger` | La que quiere reemplazarla |
+| `champion` | La que se usa hoy en producción |
+| `challenger` | La candidata a reemplazarla |
 | `anterior` | La que estaba antes, para volver |
 
 ### Regla de promoción
 
-El challenger reemplaza al champion solo si se equivoca menos con los mismos datos, y el intervalo de esa mejora no incluye el cero. Es la misma regla de la clase 11.2. La decisión queda escrita en la versión, también cuando es un rechazo.
+El challenger reemplaza al champion solo si se equivoca menos con los mismos datos y el intervalo de esa mejora no incluye el cero. Es la misma regla de la clase 11.2. La decisión se guarda en la versión, también cuando no se aprueba.
 
 ### Rollback
 
@@ -37,11 +37,11 @@ Volver a la versión anterior son tres pasos:
 2. Reiniciar todas las réplicas.
 3. Comprobar que todas sirven la misma versión.
 
-Una réplica es una copia del servicio. Cada una lee el alias al arrancar. Si mueves el alias y reinicias solo una, dos usuarios con el mismo viaje reciben tarifas distintas.
+Una réplica es una copia del servicio, y cada una lee el alias solo cuando arranca. Si mueves el alias y reinicias una sola, dos personas que piden el mismo viaje reciben tarifas distintas.
 
 ### Entrega continua
 
-La integración continua prueba cada cambio. La entrega continua, además, construye la imagen y la publica con su versión. El rollback de la imagen es levantar la etiqueta anterior.
+La integración continua corre las pruebas en cada cambio. La entrega continua hace un paso más: construye la imagen y la publica con su versión. Si la nueva falla, vuelves a usar la imagen anterior.
 
 ## Ejercicio 1: registro del modelo de tarifas
 
@@ -110,81 +110,81 @@ python comprobar.py
 
 ## Preguntas
 
-**1.** El challenger tiene un MAE de 4.10 y el champion, de 4.16. Los dos se midieron con los mismos viajes. El intervalo del 95% de la mejora va de −0.05 a 0.17. Cambiar de modelo obliga a repetir las pruebas de tres equipos. ¿Qué haces?
+**1.** El modelo en producción (champion) se equivoca 4.16 dólares. El candidato (challenger) se equivoca 4.10, con los mismos viajes. La mejora real puede estar entre −0.05 y 0.17. Cambiar de modelo obliga a repetir las pruebas de tres equipos. ¿Lo cambias?
 
-- A) Dejo el champion y borro el challenger, para que nadie lo promueva por error.
-- B) Dejo el champion y registro por qué no cambié: la mejora puede ser cero y el cambio tiene un costo.
-- C) Promuevo el challenger en una réplica de cada tres, para que los dos modelos atiendan viajes.
-- D) Promuevo el challenger: su error es menor y el intervalo está casi todo por encima de 0.
+- A) No, porque la mejora puede ser cero y cambiar cuesta.
+- B) No, y borro el candidato para que nadie lo use por error.
+- C) Sí, porque el rango está casi todo por encima de cero.
+- D) Sí, porque se equivoca menos.
 
 <details><summary>Respuesta</summary>
 
-**B.** El intervalo incluye el 0, así que no hay evidencia de que el challenger sea mejor. Se guarda con su resultado: sirve para no repetir la misma prueba y para comparar la próxima versión.
+**A.** El rango incluye el 0, así que no hay evidencia de que el candidato sea mejor. Se deja guardado con su resultado, para no repetir la misma prueba en unos meses.
 
 </details>
 
-**2.** El modelo nuevo da precios absurdos. Mueves el alias `champion` a la versión anterior en MLflow. Una hora después, la mitad de los clientes sigue viendo precios absurdos. ¿Qué pasó?
+**2.** El modelo nuevo da precios absurdos. Mueves el alias `champion` a la versión anterior en MLflow. Una hora después, la mitad de los clientes sigue viendo precios absurdos. ¿Por qué?
 
-- A) Algunas réplicas no se reiniciaron, y siguen con el modelo que cargaron al arrancar.
-- B) La versión anterior tiene el mismo error que la nueva. Hay que volver a una más antigua.
+- A) La versión anterior tiene el mismo error que la nueva. Hay que volver a una más antigua.
+- B) El alias tarda en llegar a todas las réplicas. En unas horas todas van a usar la versión anterior.
 - C) MLflow mantiene el alias en las dos versiones hasta que se borra la nueva del registro.
-- D) El alias tarda en llegar a todas las réplicas. En unas horas todas van a usar la versión anterior.
+- D) Algunas réplicas no se reiniciaron, y siguen con el modelo que cargaron al arrancar.
 
 <details><summary>Respuesta</summary>
 
-**A.** El alias cambió en el registro, no en la memoria del servicio. El rollback termina cuando todas las réplicas responden con la misma versión. Por eso conviene que la respuesta incluya la versión que la calculó.
+**D.** El alias cambió en el registro, no en la memoria del servicio. El rollback termina cuando todas las réplicas responden con la misma versión. Por eso conviene que la respuesta incluya la versión que la calculó.
 
 </details>
 
-**3.** Un auditor pregunta con qué datos se entrenó el modelo que rechazó un crédito en marzo. Cada decisión se guardó con la versión del modelo. ¿Por dónde llegas a la respuesta?
+**3.** Un auditor pregunta con qué datos se entrenó el modelo que rechazó un crédito en marzo. Con cada decisión guardaste la versión del modelo que la tomó. ¿Cómo lo averiguas?
 
-- A) Del commit que estaba en la rama principal en marzo a los datos que lee ese código hoy.
-- B) Del alias `champion` a la versión activa, y ahí a los datos con que se entrenó.
-- C) De la fecha del rechazo a los créditos de marzo, que son los datos más parecidos.
-- D) De la versión a la corrida que la creó, y ahí a la huella de los datos.
+- A) Busco el modelo que está hoy en producción, y veo sus datos.
+- B) Busco esa versión en MLflow, y ahí veo con qué datos se entrenó.
+- C) Busco el código que había en marzo, y veo qué tabla lee hoy.
+- D) Busco los créditos de marzo, que son los datos más parecidos.
 
 <details><summary>Respuesta</summary>
 
-**D.** El alias muestra el modelo de hoy, que puede ser otro. El código en marzo pudo leer una tabla que después cambió. La cadena solo funciona si cada paso se guardó: decisión, versión, corrida, datos y código.
+**B.** Cada versión en MLflow guarda la huella de los datos y el commit del código. El modelo de hoy puede ser otro. Y la tabla que lee el código pudo haber cambiado desde marzo.
 
 </details>
 
-**4.** El servicio carga siempre `precios` versión 7, escrita en el código. Cada vez que hay un modelo mejor, alguien edita el número, espera la revisión y despliega. El último rollback tardó 40 minutos. ¿Qué cambio reduce ese tiempo?
+**4.** El código del servicio dice "carga la versión 7 del modelo `precios`". Para cambiar de versión hay que editar el código, esperar que alguien lo revise y desplegar. La última vez que hubo que volver a la versión anterior, tardaron 40 minutos. ¿Cómo haces que sea más rápido?
 
-- A) Cargar siempre la versión más alta, para que cada modelo nuevo entre solo, sin editar el número.
-- B) Quitar la revisión del código cuando el cambio sea solo el número de la versión.
-- C) Cargar `precios@champion`, para cambiar de versión moviendo el alias y reiniciando.
-- D) Guardar las dos versiones en la imagen, y elegir una con un `if` en el código del servicio.
+- A) El código se despliega sin revisión cuando solo cambia el número.
+- B) El código tiene las dos versiones y escoge una con un `if`.
+- C) El código carga `precios@champion` en lugar de un número.
+- D) El código carga siempre la versión con el número más alto.
 
 <details><summary>Respuesta</summary>
 
-**C.** El alias separa la decisión de qué modelo se usa del código que lo sirve. Cargar la versión más alta publica un modelo que nadie aprobó. El `if` también obliga a editar el código y desplegar.
+**C.** `champion` es un alias, un nombre que apunta a una versión. Para volver a la anterior, mueves el alias en MLflow y reinicias el servicio. Cargar siempre la más alta pone en producción modelos que nadie aprobó. El `if` también obliga a editar y desplegar.
 
 </details>
 
-**5.** El challenger se midió con los pagos de junio y el champion, con los de mayo. El costo del challenger es 10% menor. El equipo quiere promoverlo hoy. ¿Qué respondes?
+**5.** Antes de publicar un modelo, lo cargas desde MLflow y lo mides con los mismos datos de prueba. El registro dice que se equivoca 4.10 dólares, y a ti te sale 4.60. ¿Qué haces?
 
-- A) Que falta medir el challenger también en mayo, y promediar sus dos resultados.
-- B) Que falta medir los dos con los mismos pagos, porque los meses pueden ser distintos.
-- C) Que lo promueva y mida otra vez en julio, porque siempre se puede volver al champion.
-- D) Que lo promueva, porque 10% es una mejora grande y junio es el mes más reciente.
+- A) Lo publico y corrijo el registro en MLflow, porque 4.60 es el resultado más reciente.
+- B) Lo entreno con otras semillas hasta que me salga 4.10.
+- C) Busco qué es distinto: los datos, el código, las librerías o la forma de medir.
+- D) Lo publico, porque una diferencia de 0.50 puede ser casualidad.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con meses distintos, la diferencia mezcla el modelo con el mes. El promedio del challenger en dos meses sigue sin compararse con el champion en junio. Hay que correr los dos sobre los mismos casos, que el challenger no haya visto al entrenar.
+**C.** El mismo modelo con los mismos datos tiene que dar lo mismo. Si no da, algo cambió, y ese cambio también va a estar en producción. No es casualidad, porque nada se sorteó otra vez. Entrenar hasta que salga 4.10 cambia el modelo y esconde el problema.
 
 </details>
 
-**6.** Un equipo publica cada imagen de su servicio con la etiqueta `latest`. La de hoy falla y quieren volver a la de ayer. ¿Qué problema encuentran y qué cambian para la próxima?
+**6.** Un equipo publica cada imagen de su servicio con la etiqueta `latest`. La de hoy falla y quieren volver a la de ayer, pero no pueden. ¿Por qué?
 
-- A) `latest` apunta a la imagen de ayer. La próxima vez esperan un día antes de publicar otra.
-- B) `latest` no se puede descargar dos veces. La próxima vez borran la imagen local antes de volver.
-- C) No saben qué imagen era la de ayer. La próxima vez usan una etiqueta por versión, con el commit.
-- D) La imagen de ayer se borró. La próxima vez guardan una copia de cada imagen en otra máquina.
+- A) Porque `latest` tarda un día en cambiar a la imagen nueva.
+- B) Porque Docker borra la imagen anterior cada vez que se publica otra.
+- C) Porque `latest` se puede descargar una sola vez en cada máquina.
+- D) Porque `latest` ahora es la de hoy, y la de ayer se quedó sin nombre.
 
 <details><summary>Respuesta</summary>
 
-**C.** Cada publicación mueve `latest` a la imagen nueva. La de ayer puede seguir en el registro, pero sin un nombre que la distinga. Con `servicio:1.4.2-a3f9c1`, volver es levantar la etiqueta anterior.
+**D.** La imagen de ayer puede seguir guardada, pero no hay cómo saber cuál es. Con una etiqueta distinta para cada una, como `servicio:1.4.2-a3f9c1`, volver es levantar la etiqueta anterior.
 
 </details>
 

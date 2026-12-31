@@ -23,7 +23,7 @@
 
 ### Metodologías
 
-Las siete fases salen de dos metodologías conocidas:
+Las siete fases del curso se basan en dos metodologías conocidas:
 
 | Metodología | Fases | Qué agrega |
 |---|---|---|
@@ -32,7 +32,7 @@ Las siete fases salen de dos metodologías conocidas:
 
 ### Volver a una fase
 
-El ciclo es iterativo. Cuando algo falla, vuelves a la fase que indica la evidencia, que muchas veces no es la fase donde lo notaste.
+Un proyecto no recorre las fases una sola vez. Cuando algo falla, vuelves a la fase donde empezó el problema, que muchas veces no es la fase donde lo notaste.
 
 | Qué observas | A dónde vuelves |
 |---|---|
@@ -43,7 +43,7 @@ El ciclo es iterativo. Cuando algo falla, vuelves a la fase que indica la eviden
 
 ### Evidencia
 
-Ubicar una falla en una fase exige un hecho del caso: una fecha, una cifra, una decisión documentada. Sin ese hecho es una hipótesis, y se escribe como hipótesis.
+Para decir en qué fase empezó una falla necesitas un hecho del caso: una fecha, una cifra o una decisión que esté documentada. Si no lo tienes, es una hipótesis y se escribe así.
 
 ## Ejercicio 1: Zillow Offers
 
@@ -97,81 +97,81 @@ Un modelo predice qué pacientes van a faltar a su cita. Hace cuatro meses que e
 
 ## Preguntas
 
-**1.** Un modelo que estima cuánto compra cada cliente empezó a fallar en marzo. Los clientes que llegan tienen la misma edad, ciudad e historial de siempre, pero ahora los que tienen un mismo perfil compran la mitad. El servicio responde bien. ¿A qué fase del proyecto conviene volver?
+**1.** Un modelo estima cuánto va a comprar cada cliente. En marzo empezó a fallar. Llegan clientes con la misma edad, ciudad e historial de siempre, pero ahora compran la mitad que antes. El servicio funciona bien. ¿A qué fase del proyecto vuelves?
 
-- A) A la de modelo, para entrenar con datos posteriores a marzo: el mismo tipo de cliente ahora da otro resultado.
-- B) A la de datos, para revisar la ingesta: si las entradas no cambiaron, es probable que estén llegando datos viejos.
-- C) A la de despliegue, para revisar el servicio: puede estar entregando predicciones calculadas antes de marzo.
-- D) A la de formulación, para cambiar la métrica de éxito: el negocio ya no puede esperar las ventas de antes.
+- A) A despliegue: el servicio debe estar entregando predicciones de antes de marzo.
+- B) A formulación: el negocio tiene que aceptar que ahora se vende menos.
+- C) A modelo: hay que entrenar otra vez, con datos posteriores a marzo.
+- D) A datos: si los clientes son los mismos, seguro están llegando datos viejos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Las entradas son las de siempre y el resultado cambió, así que el modelo aprendió una relación que ya no existe. Las otras fases son posibles en otro caso, pero aquí no hay ningún hecho que las señale.
+**C.** Los clientes son los de siempre y compran distinto. El modelo aprendió cómo compraban antes, y eso ya no se cumple. En las otras tres fases no hay ningún hecho que indique un problema.
 
 </details>
 
-**2.** El equipo comercial dice que el modelo de recomendación "ya no acierta". No hay errores en el servicio y el tiempo de respuesta es normal. Todavía no tienes más información. ¿Cuál es el primer paso?
+**2.** El equipo comercial dice que el modelo de recomendación "ya no acierta". No hay errores en el servicio y el tiempo de respuesta es normal. Todavía no tienes más información. ¿Qué haces primero?
 
-- A) Bajar el umbral para mostrar más recomendaciones, y así compensar las que ya no aciertan.
-- B) Medir el error semana por semana y revisar si cambiaron las entradas, el resultado o algo del proceso.
-- C) Volver a la versión anterior del modelo, porque la queja indica que la última versión es peor.
-- D) Reentrenar esta noche con todos los datos disponibles, porque un modelo reciente siempre acierta más.
+- A) Vuelvo a la versión anterior, porque la queja dice que esta es peor.
+- B) Entreno otra vez esta noche con todos los datos, porque un modelo nuevo acierta más.
+- C) Muestro más recomendaciones, para compensar las que ya no aciertan.
+- D) Mido el error semana por semana y veo desde cuándo cambió.
 
 <details><summary>Respuesta</summary>
 
-**B.** Una queja avisa que algo pasa y no dice qué. Reentrenar sin saber la causa puede enseñar datos dañados. Volver a la versión anterior solo ayuda si el problema empezó con el último cambio, y eso todavía no se sabe.
+**D.** Una queja avisa que algo pasa y no dice qué. Reentrenar sin saber la causa puede enseñar datos dañados. Volver a la versión anterior solo ayuda si el problema empezó con el último cambio, y eso todavía no se sabe.
 
 </details>
 
-**3.** Alguien analiza el caso de Zillow y escribe: "La falla estuvo en los datos, porque seguramente estaban incompletos". ¿Qué le falta a esa afirmación?
+**3.** Alguien analiza el caso de Zillow y escribe: "La falla estuvo en los datos, porque seguramente estaban incompletos". ¿Qué le falta para que sea un argumento?
 
-- A) El nombre del algoritmo, porque sin él no se puede saber qué datos necesitaba.
-- B) Una segunda fase, porque una falla de ese tamaño nunca empieza en un solo lugar.
-- C) La opinión de alguien de la empresa que confirme que los datos tenían problemas.
-- D) Un hecho del caso que la respalde, como una fecha o una cifra.
+- A) Otra fase, porque una falla tan grande nunca empieza en un solo lugar.
+- B) Un hecho del caso que lo demuestre, como una fecha o una cifra.
+- C) El nombre del algoritmo, para saber qué datos necesitaba.
+- D) La opinión de alguien de la empresa que confirme que faltaban datos.
 
 <details><summary>Respuesta</summary>
 
-**D.** "Seguramente" muestra que es una suposición. Puede ser cierta, pero el caso no la documenta. Un hecho sería la cantidad de casas compradas en el trimestre o la pérdida que se registró.
+**B.** "Seguramente" muestra que es una suposición. Puede ser cierta, pero el caso no lo dice. Un hecho sería cuántas casas compró Zillow en el trimestre o cuánto dinero perdió.
 
 </details>
 
-**4.** Un banco descubre, al monitorear su modelo de crédito, que rechaza más a las personas de Loja. Revisa el historial de entrenamiento y encuentra solo 40 clientes de esa ciudad entre 90 000. ¿Dónde se originó el problema y dónde se detectó?
+**4.** Un banco descubre, al monitorear su modelo de crédito, que rechaza más a las personas de Loja. Revisa el historial de entrenamiento y encuentra solo 40 clientes de esa ciudad entre 90 000. ¿En qué fase empezó el problema?
 
-- A) Se originó en los datos, por la muestra tan pequeña de Loja, y se detectó en el monitoreo.
-- B) Se originó en el despliegue, porque se usó en una ciudad nueva, y se detectó en el modelo.
-- C) Se originó en el modelo, porque aprendió a rechazar a esas personas, y se detectó en los datos.
-- D) Se originó en el monitoreo, porque nadie revisó por ciudad antes, y se detectó en los datos.
+- A) En el despliegue, porque se usó en una ciudad nueva.
+- B) En el monitoreo, porque nadie revisó antes por ciudad.
+- C) En el modelo, porque aprendió a rechazar a esas personas.
+- D) En los datos, porque casi no había clientes de Loja.
 
 <details><summary>Respuesta</summary>
 
-**A.** La causa es la muestra. El modelo rechaza porque casi no vio casos de esa ciudad, y el monitoreo es donde se notó. Agregar una alerta por ciudad ayuda a verlo antes, pero no corrige la causa.
+**D.** La causa es la muestra. El modelo rechaza porque casi no vio casos de esa ciudad, y el monitoreo es donde se notó. Agregar una alerta por ciudad ayuda a verlo antes, pero no corrige la causa.
 
 </details>
 
-**5.** Un modelo tiene un AUC de 0.88 en el notebook. Desde el primer día en producción, su AUC es de 0.61. Los clientes son del mismo tipo que en el entrenamiento. ¿Qué revisas primero?
+**5.** En el notebook, un modelo tiene un AUC de 0.88. El AUC mide qué tan bien separa los casos: 1 es perfecto y 0.5 es adivinar. Desde el primer día en producción, su AUC es de 0.61, con clientes parecidos a los del entrenamiento. ¿Qué revisas primero?
 
-- A) Que el servicio tenga suficientes réplicas, porque una respuesta lenta baja la calidad de la predicción.
-- B) Que los hábitos de los clientes hayan cambiado, porque un modelo pierde precisión con el paso de los meses.
-- C) Que las columnas se calculen igual en el notebook y en el servicio, y que ninguna contenga la respuesta.
-- D) Que el umbral sea el mismo en los dos lados, porque un umbral distinto cambia el AUC.
+- A) Si las columnas se calculan igual en el notebook y en producción.
+- B) Si el umbral es el mismo, porque otro umbral cambia el AUC.
+- C) Si el servicio es muy lento, porque eso baja la calidad de la predicción.
+- D) Si los clientes cambiaron, porque un modelo se desgasta con los meses.
 
 <details><summary>Respuesta</summary>
 
-**C.** Un modelo que se desgasta empeora con el tiempo. Una caída desde el primer día señala que el servicio calcula algo distinto, o que el 0.88 estaba inflado por una fuga de información. El umbral no cambia el AUC, porque el AUC recorre todos los umbrales.
+**A.** Un modelo que se desgasta empeora de a poco. Si falla desde el primer día, lo más probable es que reciba algo distinto a lo que recibió al entrenar. También puede pasar que el 0.88 fuera falso, porque una columna tenía la respuesta. El umbral no cambia el AUC.
 
 </details>
 
-**6.** En la fase de datos, un equipo descubre que el 70% de los registros no tiene la fecha en que falló cada máquina. Esa fecha es lo que el modelo tiene que predecir. El informe final está previsto para dentro de cuatro meses. ¿Qué conviene hacer con el hallazgo?
+**6.** Una universidad entrena un modelo que predice qué estudiantes van a abandonar la carrera. En el historial, "abandonó" es todo el que no se matriculó un semestre. La mitad de ellos estaba de intercambio y después volvió. Ahora el modelo marca sobre todo a estudiantes de idiomas. ¿Qué corriges primero?
 
-- A) Seguir con el 30% que tiene fecha, porque los detalles técnicos no le sirven a quien financia el proyecto.
-- B) Anotarlo como una limitación y presentarlo en el informe final, junto con el resultado del modelo.
-- C) Completar las fechas que faltan con la mediana, y comunicarlo solo si el modelo no alcanza la meta.
-- D) Comunicarlo ahora a quien financia el proyecto, con lo que implica y las opciones, para decidir si se sigue.
+- A) La definición de abandono, para no contar a quienes estaban de intercambio.
+- B) Las columnas: quito la carrera, para que no marque a los estudiantes de idiomas.
+- C) El modelo: uso uno más complejo, para que encuentre a los que sí abandonan.
+- D) Los datos: agrego más años, para que haya más ejemplos de cada carrera.
 
 <details><summary>Respuesta</summary>
 
-**D.** Comunicar es parte de todas las fases. Hoy se puede decidir si se reduce el alcance, se recuperan las fechas o se detiene el proyecto. En cuatro meses ya se gastó el dinero. Inventar las fechas sería peor: el modelo aprendería fallas que no ocurrieron.
+**A.** El modelo aprendió bien lo que le enseñaste: a encontrar estudiantes que se van de intercambio. Si la respuesta está mal definida, otro modelo o más datos repiten el error. Por eso se vuelve a la fase de formular. Quitar la carrera esconde el síntoma, y los de intercambio siguen contando como abandono.
 
 </details>
 

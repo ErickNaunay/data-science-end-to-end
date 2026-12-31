@@ -18,27 +18,27 @@
 | Consulta típica | Una fila: el saldo de un cliente | Muchas filas y pocas columnas | Exploración, entrenamiento |
 | Esquema | Al escribir | Al escribir | Al leer |
 
-Lo común es usar los dos últimos juntos. El lake conserva los datos como llegaron y el warehouse guarda lo que se consulta todos los días.
+Muchas empresas usan un lake y también un warehouse. En el lake guardan los datos como llegaron, y en el warehouse, las tablas que se consultan todos los días.
 
 ### Lakehouse
 
-Tener los dos obliga a copiar datos, y las copias se atrasan. Un lakehouse agrega transacciones, esquema e historial de versiones a los archivos del lake, con formatos abiertos como Delta Lake o Apache Iceberg. El mismo archivo sirve para un reporte y para entrenar un modelo. Snowflake, BigQuery y Databricks leen Iceberg.
+Si tienes los dos, copias datos de uno al otro, y las copias se atrasan. Un lakehouse guarda los datos una sola vez, en los archivos del lake, y les agrega lo que tiene un warehouse: un esquema, transacciones y un historial de versiones. Usa formatos abiertos como Delta Lake o Apache Iceberg. Así, el mismo archivo sirve para un reporte y para entrenar un modelo.
 
 ### Datos crudos
 
-Si hoy extraes tres columnas de cada archivo y borras el original, mañana no puedes construir la cuarta. Guarda el crudo. Transformarlo otra vez es barato y recuperarlo no se puede.
+Si hoy sacas tres columnas de cada archivo y borras el original, mañana no puedes sacar la cuarta. Guarda siempre el archivo original: transformarlo otra vez es barato, pero si lo borras ya no lo recuperas.
 
 ### Almacenamiento por columnas
 
-Una base de filas guarda juntas todas las columnas de un registro. Un formato por columnas, como Parquet, guarda juntos todos los valores de cada columna. Para sumar una columna entre 80, lee solo esa. Para traer un registro completo, conviene la base de filas.
+Una base como PostgreSQL guarda los datos por filas: todos los campos de un cliente están juntos. Parquet los guarda por columnas: todos los montos están juntos. Si una tabla tiene 80 columnas y quieres sumar una, Parquet lee solo esa. Si quieres ver todos los datos de un cliente, conviene la base por filas.
 
 ### ELT
 
-Primero cargas (`Raw`) y después transformas dentro del warehouse. Si una regla estaba mal, la corriges y vuelves a transformar sin pedir los datos otra vez.
+ELT significa extraer, cargar y transformar, en ese orden. Primero cargas los datos como llegaron, en `Raw`, y después los transformas dentro del warehouse. Si una regla estaba mal, la corriges y transformas otra vez, sin volver a pedir los datos.
 
 ### Particiones en el lake
 
-Los archivos se guardan en carpetas según una columna, por ejemplo `ventas/fecha=2026-03-01/`. Si la consulta pide un día, el motor abre solo esa carpeta. Conviene una columna con pocos valores que casi siempre esté en el filtro. Con una columna de millones de valores, como el cliente, quedan millones de archivos diminutos y abrirlos cuesta más que leerlos.
+Particionar es guardar los archivos en carpetas según una columna, por ejemplo una por día: `ventas/fecha=2026-03-01/`. Si preguntas por un día, solo se abre esa carpeta. Elige una columna por la que casi siempre filtras y que no tenga demasiados valores. Si particionas por cliente y tienes millones, quedan millones de archivos muy pequeños, y abrirlos tarda más que leerlos.
 
 ## Preparación
 
@@ -97,81 +97,81 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un equipo recibe 3 TB de grabaciones de llamadas al mes. Hoy solo necesita la duración y el motivo de cada llamada, pero quiere entrenar modelos con el audio el próximo año. No sabe cuáles. ¿Qué diseño conviene?
+**1.** Un equipo recibe 3 TB de grabaciones de llamadas al mes. Hoy solo usa la duración y el motivo de cada llamada. El próximo año quiere entrenar modelos con el audio, pero todavía no sabe cuáles. ¿Dónde guarda cada cosa?
 
-- A) El audio y las dos columnas en el data lake, porque el warehouse no guarda duraciones ni textos.
-- B) La duración y el motivo en el warehouse, y borrar el audio para no pagar por 3 TB al mes.
-- C) El audio en el data lake, como llega, y la duración y el motivo en una tabla del warehouse.
-- D) El audio y las dos columnas en el warehouse, para consultar todo desde un solo sistema.
+- A) El audio en el data lake, y la duración y el motivo en una tabla del warehouse.
+- B) Todo en el data lake, porque el warehouse no guarda duraciones ni textos.
+- C) El audio, la duración y el motivo en el warehouse, para tener todo en un solo lugar.
+- D) La duración y el motivo en el warehouse. El audio se borra para no pagar por 3 TB al mes.
 
 <details><summary>Respuesta</summary>
 
-**C.** El lake acepta cualquier formato y cuesta poco por TB. El warehouse responde rápido las preguntas que se repiten. Borrar el audio ahorra hoy y elimina los modelos del próximo año: esos datos no se recuperan.
+**A.** El data lake acepta cualquier tipo de archivo y es barato. El warehouse responde rápido las preguntas que se repiten. Si borras el audio ahorras hoy, pero el próximo año no hay con qué entrenar.
 
 </details>
 
-**2.** Una tabla de ventas tiene 120 columnas y 400 millones de filas. Un reporte suma el monto por mes. En una base que guarda por filas tarda 6 minutos y en un warehouse tarda 4 segundos. ¿Qué explica la mayor parte de la diferencia?
+**2.** Una tabla de ventas tiene 120 columnas y 400 millones de filas. Un reporte suma el monto por mes. En una base que guarda los datos por filas tarda 6 minutos. En un warehouse, que los guarda por columnas, tarda 4 segundos. ¿Por qué hay tanta diferencia?
 
-- A) El warehouse guarda cada columna junta y lee solo las dos que el reporte necesita.
-- B) El warehouse tiene un índice por cada columna y encuentra más rápido las filas de cada mes.
-- C) El warehouse carga la tabla completa en memoria la primera vez y después responde desde ahí.
-- D) El warehouse guarda menos filas, porque elimina las ventas que se repiten al cargarlas.
+- A) Porque el warehouse tiene un índice en cada columna y encuentra más rápido cada mes.
+- B) Porque el warehouse borra las ventas repetidas y tiene menos filas que sumar.
+- C) Porque el warehouse lee solo las dos columnas que necesita, y la otra base lee las 120.
+- D) Porque el warehouse guarda toda la tabla en memoria y responde desde ahí.
 
 <details><summary>Respuesta</summary>
 
-**A.** La base por filas lee las 120 columnas de cada venta para usar dos. Si el reporte pidiera las 120, casi toda la ventaja desaparecería.
+**C.** La base por filas tiene que pasar por las 120 columnas de cada venta para usar dos. Si el reporte pidiera todas las columnas, casi no habría diferencia.
 
 </details>
 
 **3.** Un reporte suma las ventas del mes: 1 000 000 de dólares. Alguien agrega un `JOIN` con la tabla de clientes para mostrar la ciudad, y el total baja a 970 000. Nadie cambió las ventas. ¿Qué pasó?
 
-- A) Hay clientes repetidos en la tabla de clientes, y el `JOIN` elimina sus ventas duplicadas.
-- B) Hay ventas del último día sin confirmar, y el `JOIN` las excluye hasta que se confirmen.
-- C) Hay ventas de clientes que no están en la tabla de clientes, y el `JOIN` las descarta.
-- D) Hay clientes con la ciudad vacía, y el `JOIN` descarta sus ventas al no poder mostrarla.
+- A) Hay ventas de clientes que no están en la tabla de clientes, y el `JOIN` las descarta.
+- B) Hay clientes repetidos en la tabla de clientes, y el `JOIN` elimina sus ventas duplicadas.
+- C) Hay clientes con la ciudad vacía, y el `JOIN` descarta sus ventas al no poder mostrarla.
+- D) Hay ventas del último día sin confirmar, y el `JOIN` las excluye hasta que se confirmen.
 
 <details><summary>Respuesta</summary>
 
-**C.** `JOIN` conserva solo las filas que encuentran pareja y no avisa. Los clientes repetidos harían subir el total. Una ciudad vacía no elimina la fila. Con `LEFT JOIN` aparecen las ventas sin cliente.
+**A.** `JOIN` conserva solo las filas que encuentran pareja y no avisa. Los clientes repetidos harían subir el total. Una ciudad vacía no elimina la fila. Con `LEFT JOIN` aparecen las ventas sin cliente.
 
 </details>
 
 **4.** Un data lake guarda las ventas en Parquet, en carpetas por fecha: `ventas/fecha=2026-03-01/`. Todas las consultas filtran por fecha. Alguien propone dividir además por `cliente_id`, que tiene 2 millones de valores. ¿Qué va a pasar?
 
-- A) Los archivos van a ocupar menos espacio, porque las ventas de un cliente se parecen entre sí.
-- B) Las consultas por fecha van a ser más rápidas, porque cada archivo contiene menos filas que antes.
-- C) Las consultas por fecha van a tardar lo mismo, porque el motor ignora la segunda división.
-- D) Se crean millones de archivos muy pequeños, y listarlos y abrirlos va a tardar más que leer las ventas.
+- A) Las consultas por fecha van a tardar lo mismo, porque el motor ignora la segunda división.
+- B) Se crean millones de archivos muy pequeños, y listarlos y abrirlos va a tardar más que leer las ventas.
+- C) Los archivos van a ocupar menos espacio, porque las ventas de un cliente se parecen entre sí.
+- D) Las consultas por fecha van a ser más rápidas, porque cada archivo contiene menos filas que antes.
 
 <details><summary>Respuesta</summary>
 
-**D.** Dividir ayuda cuando la columna tiene pocos valores y se usa en los filtros. Con 2 millones de clientes, cada día queda partido en miles de archivos. Para buscar por cliente alcanza con ordenar las filas dentro de cada fecha.
+**B.** Dividir ayuda cuando la columna tiene pocos valores y se usa en los filtros. Con 2 millones de clientes, cada día queda partido en miles de archivos. Para buscar por cliente alcanza con ordenar las filas dentro de cada fecha.
 
 </details>
 
-**5.** Un pipeline limpia las ventas antes de cargarlas y no guarda lo que envió la fuente. Un mes después, el equipo descubre que la regla de limpieza borraba las devoluciones. La fuente solo conserva 7 días. ¿Qué cambio evita que vuelva a pasar?
+**5.** Un proceso limpia las ventas antes de guardarlas y no conserva los datos originales. Un mes después, el equipo descubre que la limpieza borraba las devoluciones. La fuente solo guarda los últimos 7 días, así que ese mes ya no se puede recuperar. ¿Cómo evitas que vuelva a pasar?
 
-- A) Guardar el resultado limpio en Parquet, que conserva los tipos y la fecha de cada carga.
-- B) Cargar primero los datos como llegan y limpiarlos después, en una tabla aparte.
-- C) Probar la regla de limpieza con un día de datos antes de correrla con el mes completo.
-- D) Pedir a la fuente que conserve los datos durante 30 días en lugar de 7.
+- A) Pidiendo a la fuente que guarde 30 días en lugar de 7.
+- B) Probando la limpieza con un día de datos antes de correrla con todo el mes.
+- C) Guardando los datos limpios en Parquet, que conserva los tipos y las fechas.
+- D) Guardando primero los datos como llegan, y limpiándolos después en otra tabla.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con los datos crudos se corrige la regla y se vuelve a transformar. Probar un día ayuda, pero no protege de un error que nadie nota. Los 30 días dependen de otro equipo y solo mueven el límite.
+**D.** Si tienes los datos originales, corriges la regla y vuelves a limpiar. Probar con un día ayuda, pero no te salva de un error que nadie nota. Los 30 días dependen de otro equipo, y el problema se repite en el día 31.
 
 </details>
 
-**6.** Una app bancaria muestra el saldo de una cuenta y lo actualiza con cada compra. Hoy consulta un warehouse y tarda 2 segundos. La empresa también quiere un reporte de compras por ciudad al final del día. ¿Qué diseño conviene?
+**6.** Una app de un banco muestra el saldo de cada cliente y lo cambia con cada compra. Hoy lee el saldo de un warehouse y tarda 2 segundos. El banco también quiere un reporte diario de compras por ciudad. ¿Dónde guarda cada cosa?
 
-- A) El saldo y las compras en el warehouse, con más capacidad durante las horas de mayor uso.
-- B) El saldo y las compras en PostgreSQL, porque el reporte lee los mismos datos que la app.
-- C) El saldo en el data lake y las compras en el warehouse, porque el lake responde rápido con pocos datos.
-- D) El saldo en una base como PostgreSQL, y una copia de las compras en el warehouse para el reporte.
+- A) Todo en el warehouse, con más máquinas en las horas de mayor uso.
+- B) El saldo en una base como PostgreSQL, y una copia de las compras en el warehouse.
+- C) El saldo en el data lake, porque responde rápido cuando la consulta pide pocos datos.
+- D) Todo en PostgreSQL, porque el reporte usa los mismos datos que la app.
 
 <details><summary>Respuesta</summary>
 
-**D.** Leer y cambiar un registro es trabajo de una base transaccional. Sumar millones de compras es trabajo de un warehouse. Si el reporte corre en la base de la app, compite con las personas que están pagando.
+**B.** PostgreSQL está hecho para leer y cambiar una fila a la vez. El warehouse está hecho para sumar millones. Si el reporte corre en la misma base que la app, los clientes sienten la demora al pagar.
 
 </details>
 

@@ -25,7 +25,7 @@ Un modelo dentro de un notebook es un experimento. Para que sea un sistema neces
 | Machine learning | Hay historial con la respuesta y el patrón es difícil de escribir a mano | Datos etiquetados, entrenamiento y monitoreo |
 | LLM | La entrada es texto libre y hay pocos ejemplos etiquetados | Se paga por llamada, responde más lento y puede inventar |
 
-Empieza por la regla. Si alcanza, terminaste. Si no, queda como punto de comparación: el modelo tiene que ganarle a algo que ya existe.
+Empieza por la regla. Si resuelve el problema, no necesitas un modelo. Si no lo resuelve, te sirve para comparar: el modelo tiene que ser mejor que ella.
 
 ### Tipos de análisis
 
@@ -33,8 +33,20 @@ Empieza por la regla. Si alcanza, terminaste. Si no, queda como punto de compara
 |---|---|---|
 | Descriptivo | ¿Qué pasó? | Cuánto vendió cada local el mes pasado |
 | Diagnóstico | ¿Por qué pasó? | Qué locales explican la caída |
-| Predictivo | ¿Qué va a pasar? | Cuánto se va a vender la próxima semana |
-| Prescriptivo | ¿Qué conviene hacer? | Cuánto comprar, según esa venta y los costos |
+| Predictivo | ¿Qué va a pasar? | Cuánto va a vender cada local la próxima semana |
+| Prescriptivo | ¿Qué conviene hacer? | Cuánto comprar para no quedarse sin producto ni botar lo que sobra |
+
+### Quién hace cada parte
+
+| Rol | De qué se encarga |
+|---|---|
+| Data engineer | De que los datos lleguen completos y a tiempo |
+| Analytics engineer | De convertirlos en tablas con pruebas y documentación, que todos usan igual |
+| Data analyst | De responder preguntas del negocio con esas tablas |
+| Data scientist | De formular el problema, entrenar modelos y medir si sirven |
+| ML engineer | De publicar el modelo y vigilar que siga funcionando |
+
+En una empresa pequeña, una persona cubre varios roles.
 
 ## Ejercicio 1: cancelaciones de una app de suscripción
 
@@ -70,81 +82,81 @@ Para cada problema, elige una opción y defiéndela con el dato del caso que la 
 
 ## Preguntas
 
-**1.** Un banco entrenó un modelo de fraude con las transferencias de enero y lo evaluó con las de febrero: detecta 8 de cada 10 fraudes. Cada lunes, un analista corre el notebook y envía la lista de cuentas sospechosas al equipo de pagos, que aprueba transferencias todos los días. ¿Qué descripción del proyecto es más precisa?
+**1.** Un banco entrenó un modelo de fraude con las transferencias de enero y lo probó con las de febrero. Detecta 8 de cada 10 fraudes. Cada lunes, un analista corre el notebook y le manda la lista de cuentas sospechosas al equipo de pagos, que aprueba transferencias todos los días. ¿El modelo ya está en producción?
 
-- A) Es un sistema en producción, porque el modelo se evaluó con datos posteriores a los que usó para entrenar.
-- B) Es un sistema en producción, porque el equipo de pagos recibe la lista cada semana y decide con ella.
-- C) Es un experimento con buen resultado: falta automatizar la entrega y vigilar si el modelo sigue acertando.
-- D) Es un experimento fallido, porque deja pasar 2 de cada 10 fraudes y un banco no puede aceptar ese error.
+- A) Sí, porque se probó con datos posteriores a los que usó para entrenar.
+- B) No, porque un modelo que deja pasar 2 de cada 10 fraudes no se puede usar en un banco.
+- C) Sí, porque el equipo de pagos recibe la lista cada semana y decide con ella.
+- D) No. Es un experimento con buen resultado: depende de una persona y la lista llega tarde.
 
 <details><summary>Respuesta</summary>
 
-**C.** La evaluación está bien hecha y muestra que el modelo podría servir. El problema es la entrega: una lista de los lunes no ayuda con una transferencia del jueves. Además, depende de que una persona corra el notebook y nadie mide si el modelo sigue acertando.
+**D.** La prueba está bien hecha y muestra que el modelo puede servir. El problema es la entrega: la lista del lunes no ayuda con una transferencia del jueves. Si el analista se enferma, no hay lista. Y nadie revisa si el modelo sigue acertando.
 
 </details>
 
-**2.** Una tienda en línea quiere enviar un cupón a los clientes que podrían dejar de comprar. Hoy no hace nada con ellos. Un analista propone entrenar un modelo. Su jefa propone empezar con una regla: enviar el cupón a quien lleva 60 días sin comprar. ¿Cuál es el mejor argumento a favor de empezar por la regla?
+**2.** Una tienda en línea quiere enviar un cupón a los clientes que podrían dejar de comprar. Hoy no hace nada con ellos. Un analista propone entrenar un modelo. Su jefa propone empezar con una regla: enviar el cupón a quien lleva 60 días sin comprar. ¿Por qué conviene empezar por la regla?
 
-- A) Cuesta poco, puede resolver una parte del problema y deja un resultado contra el cual comparar el modelo.
-- B) Una vez validada con el historial, no necesita monitoreo, mientras que un modelo pierde precisión con el tiempo.
-- C) Genera las etiquetas para entrenar el modelo, porque quien recibe el cupón queda marcado como cliente perdido.
-- D) Encuentra a los mismos clientes que el modelo, porque el tiempo sin comprar explica casi todos los abandonos.
+- A) Porque va a encontrar a los mismos clientes que el modelo.
+- B) Porque cuesta poco y deja un resultado con el que después puedes comparar el modelo.
+- C) Porque una regla no hay que revisarla después, y un modelo sí.
+- D) Porque los clientes que reciben el cupón sirven como ejemplos de clientes perdidos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Si la regla recupera a la mitad de los clientes, el modelo tiene que justificar su costo con la otra mitad. Una regla también se vigila, porque los hábitos de compra cambian. Y recibir un cupón no significa haber abandonado la tienda: esa etiqueta sería falsa.
+**B.** Si la regla ya recupera a la mitad de los clientes, el modelo tiene que valer la pena por la otra mitad. Una regla también se vigila, porque los hábitos de compra cambian. Y recibir un cupón no significa haber abandonado la tienda: ese ejemplo le enseñaría algo falso al modelo.
 
 </details>
 
-**3.** Una aseguradora recibe 50 cartas de reclamo al día, escritas en texto libre. Quiere enviar cada una al área que corresponde: autos, salud, hogar o vida. Tiene 30 cartas con el área correcta anotada por una persona. ¿Qué conviene probar primero?
+**3.** Una aseguradora recibe 50 cartas de reclamo al día, escritas en texto libre. Quiere enviar cada una al área que corresponde: autos, salud, hogar o vida. Tiene 30 cartas con el área correcta anotada por una persona. ¿Qué probarías primero?
 
-- A) Un LLM con las cuatro áreas descritas en el prompt, y aceptar sus respuestas si el modelo dice estar seguro.
-- B) Un LLM con las cuatro áreas descritas en el prompt, y medir su acierto con las 30 cartas anotadas.
-- C) Una red neuronal entrenada con las 30 cartas anotadas, porque es la opción que mejor aprende del texto.
-- D) Una regla que envíe cada carta según la palabra que más se repite, porque no tiene costo por llamada.
+- A) Un LLM con las cuatro áreas descritas en el prompt. Le creo si dice que está seguro.
+- B) Una regla que envíe cada carta según la palabra que más se repite, porque no tiene costo por llamada.
+- C) Un LLM con las cuatro áreas descritas en el prompt. Con las 30 cartas mido cuántas veces acierta.
+- D) Una red neuronal entrenada con las 30 cartas anotadas, porque es la opción que mejor aprende del texto.
 
 <details><summary>Respuesta</summary>
 
-**B.** Hay texto libre y casi ningún ejemplo para entrenar, así que un LLM es un buen inicio, y con 50 cartas al día el costo es bajo. Las 30 cartas no alcanzan para entrenar, pero sí para medir. Que el modelo diga estar seguro no demuestra que acierte.
+**C.** Hay texto libre y casi ningún ejemplo para entrenar, así que un LLM es un buen inicio, y con 50 cartas al día el costo es bajo. Las 30 cartas no alcanzan para entrenar, pero sí para medir. Que el modelo diga estar seguro no demuestra que acierte.
 
 </details>
 
-**4.** Una empresa de transporte usa desde hace seis meses un modelo que sugiere el precio de cada envío. El servicio responde en 50 milisegundos y nunca ha fallado. Los vendedores reciben el precio en su pantalla y lo usan, pero dicen que los clientes ya no lo aceptan. ¿Qué pieza le falta a este sistema?
+**4.** Una empresa de transporte usa desde hace seis meses un modelo que sugiere el precio de cada envío. El servicio responde rápido y nunca ha fallado. Los vendedores ven el precio en su pantalla y lo usan, pero dicen que los clientes ya no lo aceptan. ¿Qué le falta a este sistema?
 
-- A) Monitoreo: nadie compara los precios sugeridos con los que el mercado está aceptando.
-- B) Infraestructura de datos: el servicio responde tan rápido porque no está consultando datos nuevos.
-- C) Requisito de negocio: no se definió quién usa el precio ni qué hace la empresa con él.
-- D) Despliegue: el precio llega a la pantalla, pero no hay una forma de que el vendedor lo reciba a tiempo.
+- A) Despliegue: el precio aparece en la pantalla, pero no llega a tiempo para usarlo.
+- B) Datos: el servicio responde tan rápido porque no está consultando datos nuevos.
+- C) Requisito de negocio: la empresa no definió quién usa el precio ni para qué.
+- D) Monitoreo: nadie compara los precios sugeridos con los que los clientes están aceptando.
 
 <details><summary>Respuesta</summary>
 
-**A.** El servicio funciona y los vendedores usan el precio, así que hay despliegue y hay un uso definido. Lo que no existe es una medición del error con datos recientes. Que responda rápido no dice nada sobre la calidad del precio.
+**D.** El servicio funciona y los vendedores usan el precio. Lo que falta es alguien que mida cada semana si el precio sigue siendo bueno. Por eso la empresa se enteró por las quejas.
 
 </details>
 
-**5.** Una cadena de farmacias recibe cuatro pedidos de su gerencia. ¿Cuál se resuelve con un modelo predictivo?
+**5.** Una cadena de farmacias recibe cuatro pedidos de su gerencia. ¿Para cuál hace falta un modelo que prediga?
 
-- A) Explicar por qué un local vende 20% menos desde que cambió su horario de atención.
-- B) Estimar cuántas unidades de cada producto se van a vender la próxima semana en cada local.
-- C) Decidir cuántas unidades comprar, según la demanda estimada y el costo de que se venzan.
-- D) Mostrar qué productos se vencieron el mes pasado y cuánto dinero se perdió en cada local.
+- A) Mostrar qué productos se vencieron el mes pasado y cuánto dinero se perdió en cada local.
+- B) Explicar por qué un local vende 20% menos desde que cambió su horario de atención.
+- C) Estimar cuántas unidades de cada producto se van a vender la próxima semana en cada local.
+- D) Decidir cuántas unidades comprar, según la demanda estimada y el costo de que se venzan.
 
 <details><summary>Respuesta</summary>
 
-**B.** Predecir es responder qué va a pasar. Los productos vencidos describen el pasado y la caída del local pide un diagnóstico. Decidir cuánto comprar es prescriptivo: usa la predicción como entrada y le agrega costos.
+**C.** Predecir es responder qué va a pasar. Los productos vencidos describen el pasado y la caída del local hay que diagnosticarla. Decidir cuánto comprar viene después: usa la predicción y le suma los costos.
 
 </details>
 
-**6.** Dos equipos trabajan en detectar spam. El primero sube el F1 de 0.81 a 0.84 en un conjunto de datos público. El segundo mantiene un F1 de 0.79, con correos que cambian cada semana, y su modelo responde en 100 milisegundos. La gerencia pregunta por qué el segundo equipo "tiene un modelo peor". ¿Qué respondes?
+**6.** En una cadena de tiendas, Ventas y Finanzas calculan el margen de forma distinta. La empresa quiere una sola tabla con el margen, con pruebas y documentación, para que los dos equipos la usen. ¿Quién la construye?
 
-- A) Es peor, y conviene reemplazarlo por el del primero, porque un F1 más alto significa menos errores en producción.
-- B) Es peor por ahora: le falta entrenar más, y cuando lo haga va a alcanzar el 0.84 del primer equipo.
-- C) Es mejor, porque un modelo que ya está en producción siempre vale más que uno que se mide con datos públicos.
-- D) No son comparables: cada equipo midió con datos distintos y el segundo tiene límite de tiempo.
+- A) El data analyst, que responde las preguntas de cada equipo con un reporte.
+- B) El data engineer, que trae los datos desde las cajas de cada tienda.
+- C) El analytics engineer, que convierte los datos en tablas que otros equipos usan.
+- D) El ML engineer, que publica los modelos y vigila cómo responden.
 
 <details><summary>Respuesta</summary>
 
-**D.** Los dos F1 se midieron con datos distintos, así que no se pueden comparar. El segundo equipo tiene además otras metas: responder rápido y mantenerse cuando los correos cambian. Para saber cuál es mejor habría que medir los dos modelos con los mismos correos recientes.
+**C.** El problema es que no hay una definición común del margen. Escribirla una sola vez, en una tabla con pruebas, es el trabajo del analytics engineer. El data engineer hace que los datos lleguen y el data analyst usa la tabla. En una empresa pequeña, una sola persona puede hacer los tres trabajos.
 
 </details>
 

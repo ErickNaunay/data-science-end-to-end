@@ -8,22 +8,22 @@
 
 ## Contexto
 
-Un `requirements.txt` fija las librerías de Python. No dice qué versión de Python usar ni qué librerías del sistema operativo hacen falta. Por eso un proyecto corre en una máquina y falla en otra.
+Un `requirements.txt` dice qué librerías de Python instalar. No dice qué versión de Python usar ni qué necesita el sistema operativo. Por eso un proyecto puede correr en tu máquina y fallar en la de otra persona.
 
 | Concepto | Qué es |
 |---|---|
 | Imagen | El paquete: sistema base, librerías, código y comando. No cambia |
-| Contenedor | Una ejecución de esa imagen. Lo que escribe adentro se pierde al borrarlo |
+| Contenedor | Una ejecución de esa imagen. Lo que cambies adentro no cambia la imagen, y se pierde al borrarlo |
 | Dockerfile | Las instrucciones para construir la imagen |
 | Volumen | Una carpeta que vive fuera del contenedor |
 
 ### Caché
 
-Docker construye por capas y reutiliza las que no cambiaron. Cuando una instrucción cambia, se repite esa y todas las que siguen. Por eso va primero lo que casi nunca cambia: base, librerías del sistema, dependencias de Python y, al final, el código.
+Cada instrucción del Dockerfile crea una capa. Al construir otra vez, Docker reutiliza las capas que no cambiaron. Si una cambia, la repite junto con todas las que siguen. Por eso va primero lo que casi nunca cambia: la imagen base, las librerías del sistema y las de Python. El código va al final.
 
 ### Librerías del sistema
 
-`pip` instala paquetes de Python. Algunos llaman a programas o librerías del sistema que `pip` no trae, como `libgomp1` para LightGBM. Se instalan en la imagen con `apt-get`. Copiar el `requirements.txt` otra vez no lo arregla.
+`pip` instala paquetes de Python. Algunos llaman a programas o librerías del sistema que `pip` no trae, como `libgomp1` para LightGBM. Se instalan en la imagen con `apt-get`.
 
 ### Volúmenes
 
@@ -36,11 +36,11 @@ Docker construye por capas y reutiliza las que no cambiaron. Cuando una instrucc
 
 ### Contenedor y máquina virtual
 
-Una máquina virtual lleva su propio sistema operativo completo. Un contenedor usa el kernel de la máquina donde corre y lleva solo lo que el programa necesita. Por eso arranca en segundos y ocupa menos memoria, y también por eso está menos aislado.
+Una máquina virtual tiene su propio sistema operativo completo. Un contenedor usa el kernel de la máquina donde corre, que es la parte central del sistema operativo, y trae solo lo que el programa necesita. Por eso arranca en segundos y usa menos memoria. A cambio, está menos aislado.
 
 ### Puertos
 
-Un servicio que escucha en el puerto 8000 lo hace dentro del contenedor. Para entrar desde tu navegador hay que publicarlo:
+Si un servicio usa el puerto 8000, ese puerto existe solo dentro del contenedor. Para entrar desde tu navegador tienes que publicarlo:
 
 ```
 docker run -p 8000:8000 imagen
@@ -106,47 +106,47 @@ Comprueba con `bash comprobar.sh`.
 **1.** Un Dockerfile tiene este orden: `FROM`, `WORKDIR`, `COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY modelos/ modelos/`, `COPY app.py .` y `CMD`. Alguien reemplaza un archivo dentro de `modelos/` y construye la imagen otra vez. ¿Qué se vuelve a ejecutar?
 
 - A) Solo `COPY modelos/`, porque `app.py` no cambió y su capa se puede reutilizar.
-- B) `COPY modelos/` y todo lo que sigue. La instalación de librerías sale de la caché.
-- C) Todo desde `COPY requirements.txt`, porque cambió el contenido de la carpeta del proyecto.
+- B) Todo desde `COPY requirements.txt`, porque cambió el contenido de la carpeta del proyecto.
+- C) `COPY modelos/` y todo lo que sigue. La instalación de librerías sale de la caché.
 - D) Nada, porque el texto del Dockerfile es igual al de la última vez que se construyó.
 
 <details><summary>Respuesta</summary>
 
-**B.** Docker revisa el contenido de lo que copia, no solo el texto de la instrucción. Cuando una capa cambia, las siguientes se construyen otra vez aunque sus archivos sean iguales. Por eso lo que cambia seguido va al final.
+**C.** Docker revisa el contenido de lo que copia, no solo el texto de la instrucción. Cuando una capa cambia, las siguientes se construyen otra vez aunque sus archivos sean iguales. Por eso lo que cambia seguido va al final.
 
 </details>
 
-**2.** Un programa que procesa imágenes corre bien en tu laptop. En producción falla al importar la librería, con el mensaje `libGL.so.1: cannot open shared object file`. Las versiones de `requirements.txt` son las mismas. ¿Qué corrige la causa?
+**2.** Un programa que procesa imágenes corre bien en tu laptop. En producción falla al importar la librería, con el mensaje `libGL.so.1: cannot open shared object file`. Las versiones de `requirements.txt` son las mismas. ¿Cómo lo arreglas?
 
-- A) Entrar al contenedor de producción con `docker exec` e instalar ahí el paquete que falta.
-- B) Fijar en `requirements.txt` la versión exacta de la librería y volver a instalarla.
-- C) Instalar en la imagen, con `apt-get`, el paquete del sistema operativo que trae `libGL.so.1`.
-- D) Crear en producción un entorno virtual con la misma versión de Python que tu laptop.
+- A) Instalo en la imagen, con `apt-get`, el paquete del sistema operativo que trae `libGL.so.1`.
+- B) Entro al contenedor de producción con `docker exec` e instalar ahí el paquete que falta.
+- C) Fijo en `requirements.txt` la versión exacta de la librería y volver a instalarla.
+- D) Creo en producción un entorno virtual con la misma versión de Python que tu laptop.
 
 <details><summary>Respuesta</summary>
 
-**C.** `libGL.so.1` es del sistema operativo y pip no lo instala. Entrar al contenedor e instalarlo a mano funciona hasta que alguien lo reemplace: el arreglo se pierde porque no quedó en la imagen.
+**A.** `libGL.so.1` es del sistema operativo y pip no lo instala. Entrar al contenedor e instalarlo a mano funciona hasta que alguien lo reemplace: el arreglo se pierde porque no quedó en la imagen.
 
 </details>
 
-**3.** Un equipo tiene que correr 30 servicios pequeños en un servidor de 32 GB. Con una máquina virtual por servicio, la memoria alcanza para 12. Con contenedores, caben los 30. ¿Qué explica la diferencia?
+**3.** Un equipo tiene que correr 30 servicios pequeños en un servidor de 32 GB. Con una máquina virtual por servicio, la memoria alcanza para 12. Con contenedores, caben los 30. ¿Por qué?
 
-- A) Los contenedores comparten el kernel del servidor. Cada máquina virtual carga su propio sistema operativo.
-- B) Los contenedores comprimen la memoria de cada servicio. Las máquinas virtuales la usan sin comprimir.
-- C) Los contenedores comparten las librerías de Python entre ellos. Cada máquina virtual instala las suyas.
+- A) Los contenedores comparten las librerías de Python entre ellos. Cada máquina virtual instala las suyas.
+- B) Los contenedores comparten el kernel del servidor. Cada máquina virtual carga su propio sistema operativo.
+- C) Los contenedores comprimen la memoria de cada servicio. Las máquinas virtuales la usan sin comprimir.
 - D) Los contenedores guardan sus datos en disco. Las máquinas virtuales cargan todo el disco en la memoria.
 
 <details><summary>Respuesta</summary>
 
-**A.** Doce sistemas operativos completos ocupan mucha memoria antes de correr un solo servicio. El precio de compartir el kernel es un aislamiento menor, y por eso las nubes separan a sus clientes con máquinas virtuales.
+**B.** Doce sistemas operativos completos ocupan mucha memoria antes de correr un solo servicio. A cambio, los contenedores están menos aislados. Por eso las nubes separan a sus clientes con máquinas virtuales.
 
 </details>
 
 **4.** Levantas un servicio con `docker run modelo:v1`. Los registros dicen que escucha en el puerto 8000 y `docker ps` muestra el contenedor activo. En tu navegador, `localhost:8000` no responde. ¿Qué falta?
 
-- A) Subir la imagen a un registro, porque el navegador solo puede abrir servicios publicados.
-- B) Agregar `EXPOSE 8000` al Dockerfile, que abre ese puerto en tu máquina al arrancar.
-- C) Montar un volumen en el puerto 8000, para que el contenedor comparta su conexión con tu máquina.
+- A) Agregar `EXPOSE 8000` al Dockerfile, que abre ese puerto en tu máquina al arrancar.
+- B) Montar un volumen en el puerto 8000, para que el contenedor comparta su conexión con tu máquina.
+- C) Subir la imagen a un registro, porque el navegador solo puede abrir servicios publicados.
 - D) Publicar el puerto con `-p 8000:8000`, para que tu máquina pueda llegar al del contenedor.
 
 <details><summary>Respuesta</summary>
@@ -155,29 +155,29 @@ Comprueba con `bash comprobar.sh`.
 
 </details>
 
-**5.** Un contenedor corre cada noche con `docker run --rm`. Lee pedidos nuevos y guarda en `/app/estado` hasta cuál llegó, para no repetirlos. No usa volúmenes. ¿Qué pasa la segunda noche?
+**5.** Un contenedor corre cada noche con `docker run --rm`. Procesa los pedidos nuevos y guarda en `/app/estado` el número del último, para no repetirlos. No usa volúmenes. ¿Qué pasa la segunda noche?
 
 - A) Continúa desde el último pedido, porque la imagen guarda lo que escribió el contenedor anterior.
-- B) Procesa todos los pedidos otra vez, porque cada contenedor empieza con esa carpeta vacía.
-- C) Procesa solo los pedidos nuevos, porque `--rm` borra el contenedor y conserva sus archivos.
+- B) Procesa solo los pedidos nuevos, porque `--rm` borra el contenedor y conserva sus archivos.
+- C) Procesa todos los pedidos otra vez, porque cada contenedor empieza con esa carpeta vacía.
 - D) Falla al arrancar, porque la carpeta del estado quedó bloqueada por el contenedor de la primera noche.
 
 <details><summary>Respuesta</summary>
 
-**B.** La imagen no cambia con lo que hace un contenedor, y `--rm` lo borra con todo lo que escribió. Si el proceso además inserta filas en una base, los pedidos quedan duplicados. Hace falta un volumen con nombre en `/app/estado`.
+**C.** La imagen no cambia con lo que hace un contenedor, y `--rm` lo borra con todo lo que escribió. Si el proceso además inserta filas en una base, los pedidos quedan duplicados. Hace falta un volumen con nombre en `/app/estado`.
 
 </details>
 
-**6.** La imagen de un proyecto pesa 6 GB porque incluye los datos con `COPY datos/ datos/`. Los datos se actualizan todos los días. Alguien dice que el único problema es que tarda en descargarse. ¿Qué otro problema trae?
+**6.** Un servicio corre en cinco contenedores creados con la misma imagen. Uno calcula mal el impuesto. Entras a ese contenedor con `docker exec`, corriges el archivo y funciona. Al día siguiente el contenedor se reemplaza por uno nuevo, y el error vuelve. ¿Por qué?
 
-- A) La caché deja de funcionar para las librerías, aunque se instalen antes de copiar los datos.
-- B) El contenedor no puede leer los datos, porque los archivos de una imagen están comprimidos.
-- C) El contenedor modifica los datos de la imagen al correr, y la siguiente ejecución los encuentra cambiados.
-- D) Hay que construir y publicar una imagen cada día, y quien la descargue se lleva también los datos.
+- A) Porque Docker tarda un día en copiar el cambio a la imagen y a los demás contenedores.
+- B) Porque los otros cuatro contenedores tenían el archivo anterior y se lo pasaron al nuevo.
+- C) Porque con `docker exec` puedes ver los archivos de un contenedor, pero no cambiarlos.
+- D) Porque el cambio quedó solo en ese contenedor, y el nuevo salió de la imagen, que sigue igual.
 
 <details><summary>Respuesta</summary>
 
-**D.** El código y los datos cambian a ritmos distintos. Con un volumen, la misma imagen procesa los datos de cada día. Además, si los datos tienen información de personas, publicar la imagen es publicarla a ella también.
+**D.** La imagen no cambia cuando editas un contenedor. Si lo reemplazas, pierdes lo que corregiste, y los otros cuatro nunca tuvieron el arreglo. Se corrige el código, se construye otra imagen y se levantan los cinco contenedores con ella.
 
 </details>
 

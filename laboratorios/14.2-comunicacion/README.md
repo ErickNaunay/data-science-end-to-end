@@ -23,9 +23,9 @@
 
 ### De la métrica a dólares
 
-"El recall bajó de 0.74 a 0.28" no pide ninguna decisión. "El fraude cuesta 2359 dólares por semana y antes costaba 867" sí. Se calcula con el costo de los dos errores, y se compara con lo normal o con la regla que existe hoy.
+Si dices "el recall bajó de 0.74 a 0.28", quien decide no sabe qué hacer con eso. Si dices "el fraude nos cuesta 2359 dólares por semana y antes costaba 867", sí. Para llegar a esa cifra, suma lo que cuestan los dos errores y compárala con una semana normal o con la regla de hoy.
 
-El segundo error casi siempre se olvida: el cliente bueno al que se le bloquea el pago, o el paciente que recibe una visita que no necesitaba.
+Uno de los dos errores casi siempre se olvida: el cliente bueno al que le bloqueas el pago, o el paciente que recibe una visita que no necesitaba.
 
 ### Diapositiva para decidir
 
@@ -37,7 +37,7 @@ El segundo error casi siempre se olvida: el cliente bueno al que se le bloquea e
 
 ### Informe técnico
 
-Problema, datos, método, resultados y limitaciones. Alguien que no te conoce tiene que poder repetirlo. Las limitaciones van escritas, con su efecto. Si solo tienes una semana de prueba, lo dices.
+Tiene cinco partes: problema, datos, método, resultados y limitaciones. Alguien que no te conoce tiene que poder repetir lo que hiciste. Escribe también las limitaciones y cómo afectan al resultado. Si solo tienes una semana de prueba, dilo.
 
 ### Qué gráfico usar
 
@@ -84,81 +84,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Vas a presentar un modelo de demanda a la gerente de una cadena de farmacias. Tiene que decidir si lo usa para hacer los pedidos. ¿Con qué título empieza la diapositiva?
+**1.** Vas a presentar un modelo de demanda a la gerente de una cadena de farmacias. Tiene que decidir si lo usa para hacer los pedidos. ¿Qué título le pones a la diapositiva?
 
-- A) "Comparación de tres modelos de demanda para mejorar los pedidos de las farmacias".
-- B) "El modelo de demanda ayuda a tomar mejores decisiones sobre los pedidos".
-- C) "Pedir con el modelo evita botar 31 000 dólares al año en medicinas vencidas".
-- D) "El error del modelo bajó de 22% a 14% en la validación de los últimos seis meses".
+- A) "El modelo de demanda ayuda a tomar mejores decisiones sobre los pedidos".
+- B) "Comparación de tres modelos de demanda para mejorar los pedidos de las farmacias".
+- C) "El error del modelo bajó de 22% a 14% en la validación de los últimos seis meses".
+- D) "Pedir con el modelo evita botar 31 000 dólares al año en medicinas vencidas".
 
 <details><summary>Respuesta</summary>
 
-**C.** Dice la conclusión en la unidad con que ella decide. El 14% es correcto y la obliga a preguntar cuánto es eso en dinero. El último título no dice cuánto ni qué hacer.
+**D.** Dice la conclusión en la unidad con que ella decide. El 14% es correcto y la obliga a preguntar cuánto es eso en dinero. El último título no dice cuánto ni qué hacer.
 
 </details>
 
-**2.** Tu diapositiva dice que un modelo de fraude ahorra 50 000 dólares al año. La cuenta suma los fraudes que ahora se detectan. El modelo también envía a revisión 9000 pagos buenos al año, y cada revisión cuesta 4 dólares. ¿Qué corriges?
+**2.** Tu diapositiva dice que un modelo de fraude ahorra 50 000 dólares al año. Esa cifra cuenta solo los fraudes que ahora se detectan. El modelo también envía a revisión 9000 pagos buenos al año, y cada revisión cuesta 4 dólares. ¿Qué corriges?
 
-- A) La cifra: el ahorro neto es de 14 000 dólares, y ese es el número que va en el título.
-- B) Nada en el título: agrego en las notas que hay un costo de revisión, por si alguien pregunta.
-- C) La cifra: el ahorro neto es de 86 000 dólares, porque revisar pagos también evita fraudes.
-- D) El modelo: subo el umbral hasta que no revise ningún pago bueno y mantengo los 50 000.
+- A) La cifra: el ahorro neto es de 86 000 dólares, porque revisar pagos también evita fraudes.
+- B) El modelo: subo el umbral hasta que no revise ningún pago bueno y mantengo los 50 000.
+- C) La cifra: el ahorro neto es de 14 000 dólares, y ese es el número que va en el título.
+- D) Nada en el título: agrego en las notas que hay un costo de revisión, por si alguien pregunta.
 
 <details><summary>Respuesta</summary>
 
-**A.** 50 000 − 9000 × 4 = 14 000. Quien aprueba necesita la cifra completa. Si descubre el costo después, deja de confiar en el resto. Subir el umbral hasta no revisar pagos buenos también dejaría pasar fraudes.
+**C.** 50 000 − 9000 × 4 = 14 000. Quien aprueba necesita la cifra completa. Si descubre el costo después, deja de confiar en el resto. Subir el umbral hasta no revisar pagos buenos también dejaría pasar fraudes.
 
 </details>
 
 **3.** Mediste el modelo con tres semanas de ventas y ninguna tiene un feriado. La gerencia lo quiere usar en diciembre. ¿Dónde lo dices?
 
-- A) En la reunión, solo si preguntan, porque mencionarlo quita fuerza a la recomendación.
-- B) En la diapositiva, en una línea junto a la recomendación, y con más detalle en el informe.
-- C) En el informe técnico, porque la gerencia necesita la decisión y no los detalles de la prueba.
-- D) En un correo después de la aprobación, junto con el plan para medir diciembre.
+- A) En el informe técnico, porque la gerencia necesita la decisión y no los detalles de la prueba.
+- B) En un correo después de la aprobación, junto con el plan para medir diciembre.
+- C) En la reunión, solo si preguntan, porque mencionarlo quita fuerza a la recomendación.
+- D) En la diapositiva, en una línea junto a la recomendación, y con más detalle en el informe.
 
 <details><summary>Respuesta</summary>
 
-**B.** La gerencia asume ese riesgo y tiene que conocerlo antes de aprobar. Se puede decir junto con la propuesta: empezar en noviembre, o usar diciembre con una persona que revise los pedidos.
+**D.** La gerencia asume ese riesgo y tiene que conocerlo antes de aprobar. Se puede decir junto con la propuesta: empezar en noviembre, o usar diciembre con una persona que revise los pedidos.
 
 </details>
 
 **4.** Presentas los resultados de un modelo durante diez minutos. Al final, el director pregunta: "¿Y qué quieres que haga?". ¿Qué faltó?
 
-- A) Una recomendación con lo que necesitas de él: qué aprobar, cuánto cuesta y para cuándo.
-- B) Una explicación más simple del modelo, para que el director entienda cómo predice.
-- C) Más evidencia: con otra comparación entre modelos, la decisión habría sido evidente.
+- A) Una explicación más simple del modelo, para que el director entienda cómo predice.
+- B) Más evidencia: con otra comparación entre modelos, la decisión habría sido evidente.
+- C) Una recomendación con lo que necesitas de él: qué aprobar, cuánto cuesta y para cuándo.
 - D) Un resumen al final, que repita los resultados más importantes de los diez minutos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Un resultado no dice qué hacer. "Aprobar 4000 dólares para probarlo en dos sucursales desde el 1 de marzo" se puede aceptar, rechazar o negociar. Conviene decirlo al inicio y usar el resto del tiempo para sostenerlo.
+**C.** Un resultado no dice qué hacer. "Aprobar 4000 dólares para probarlo en dos sucursales desde el 1 de marzo" se puede aceptar, rechazar o negociar. Conviene decirlo al inicio y usar el resto del tiempo para sostenerlo.
 
 </details>
 
 **5.** Un gráfico de barras compara el acierto de dos modelos: 96.1% y 97.3%. El eje empieza en 96%, y la segunda barra se ve trece veces más alta. ¿Qué cambias?
 
-- A) Mantengo el eje en 96%, porque con el eje en 0 las dos barras se verían iguales.
-- B) Empiezo el eje en 0, y explico en el título qué significa la diferencia.
-- C) Cambio las barras por dos gráficos de pastel, para que se vea la parte que falla.
-- D) Mantengo el eje en 96%, y agrego una nota que avise que no empieza en 0.
+- A) Empiezo el eje en 0, y explico en el título qué significa la diferencia.
+- B) Mantengo el eje en 96%, y agrego una nota que avise que no empieza en 0.
+- C) Mantengo el eje en 96%, porque con el eje en 0 las dos barras se verían iguales.
+- D) Cambio las barras por dos gráficos de pastel, para que se vea la parte que falla.
 
 <details><summary>Respuesta</summary>
 
-**B.** En una barra, el ojo compara el largo. Si con el eje en 0 se ven iguales, es porque la diferencia es pequeña. Si importa, se explica con palabras o con el error: pasar de 3.9% a 2.7% son 12 errores menos por cada 1000 casos.
+**A.** En una barra, el ojo compara el largo. Si con el eje en 0 se ven iguales, es porque la diferencia es pequeña. Si importa, se explica con palabras o con el error: pasar de 3.9% a 2.7% son 12 errores menos por cada 1000 casos.
 
 </details>
 
-**6.** Quieres mostrar cómo cambió cada semana el error del modelo durante un año, y en qué semana se actualizó. ¿Qué gráfico eliges?
+**6.** Un modelo de cobranza va a reemplazar la regla de hoy. Las pérdidas bajan de 90 000 a 60 000 dólares al año. De los 2000 clientes que sí iban a pagar, la regla llama por error a 300, y el modelo llamaría a 500. ¿Qué le dices a la gerencia?
 
-- A) Un gráfico de barras con el error promedio antes y después de la actualización.
-- B) Una tabla con las 52 semanas, y la fila de la actualización en otro color.
-- C) Un gráfico de dispersión con el error de cada semana y el número de predicciones.
-- D) Una línea con las 52 semanas y una marca vertical en la semana de la actualización.
+- A) Que las pérdidas bajan una tercera parte, y que los detalles de las llamadas están en el informe técnico.
+- B) Que no conviene, porque el modelo llama por error a 200 clientes más.
+- C) Que el modelo se equivoca menos que la regla en los dos tipos de error.
+- D) Que las pérdidas bajan 30 000 dólares, y que las llamadas a clientes que sí iban a pagar suben de 15% a 25%.
 
 <details><summary>Respuesta</summary>
 
-**D.** La línea muestra la forma del cambio: si fue de golpe, de a poco o si ya venía bajando. Dos barras esconden si el error mejoraba desde antes. La tabla tiene los datos y obliga a buscarlos.
+**D.** La gerencia tiene que ver lo que gana y lo que cuesta: 300 / 2000 = 15% y 500 / 2000 = 25%. Con las dos cifras puede decidir si acepta más llamadas a cambio de 30 000 dólares. Si escondes la segunda, la va a descubrir cuando los clientes se quejen.
 
 </details>
 

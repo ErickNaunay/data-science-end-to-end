@@ -11,7 +11,7 @@
 
 ## Contexto
 
-En las clases 10.2 y 11.1 registraste varios modelos y te quedaste con dos finalistas. El que tiene menos error en una división puede perder en otra. Antes de elegir, responde dos preguntas:
+En las clases 10.2 y 11.1 registraste varios modelos y te quedaste con dos finalistas. Uno tiene menos error, pero con otra división de los datos podría ganar el otro. Antes de elegir, responde dos preguntas:
 
 | Pregunta | Datos | Prueba |
 |---|---|---|
@@ -20,25 +20,25 @@ En las clases 10.2 y 11.1 registraste varios modelos y te quedaste con dos final
 
 ### Prueba t pareada corregida
 
-Mides a los dos modelos en los mismos pliegues y calculas una diferencia por pliegue. La prueba t común supone que esas diferencias son independientes. No lo son, porque los pliegues comparten casi todos sus datos de entrenamiento. La corrección de Nadeau y Bengio agranda el error estándar:
+Mides los dos modelos en los mismos pliegues y restas sus errores en cada uno. La prueba t dice si esas diferencias pueden ser casualidad. El problema es que la prueba t común trata cada pliegue como un experimento aparte, y no lo es: los pliegues comparten casi todos sus datos de entrenamiento. La corrección de Nadeau y Bengio lo toma en cuenta y calcula un error estándar más grande:
 
 ```
 error estándar = raíz( (1/n + n_validación / n_entrenamiento) × varianza de las diferencias )
 ```
 
-Con 5 pliegues repetidos 5 veces, `1/n` es 0.04 y la corrección suma 0.25. La prueba común usa solo el 0.04, y por eso declara ganadores de más.
+Con 5 pliegues repetidos 5 veces, `1/n` es 0.04 y la corrección suma 0.25. La prueba común usa solo el 0.04, y por eso dice que hay un ganador cuando no lo hay.
 
-Un p-valor alto no demuestra que los modelos sean iguales: dice que no tienes evidencia para separarlos. Si comparas al favorito contra varios modelos, divide el 0.05 para el número de comparaciones (Bonferroni).
+Si el p-valor es menor que 0.05, hay evidencia de que un modelo es mejor. Si es mayor, no tienes evidencia, y eso no demuestra que sean iguales. Si comparas tu modelo con varios, divide el 0.05 para el número de comparaciones, porque mientras más pruebas haces, más fácil es que una salga bien por suerte. Se llama corrección de Bonferroni.
 
 ### Bootstrap pareado
 
-Sorteas las filas de la prueba con reemplazo miles de veces y recalculas la diferencia. Los percentiles 2.5 y 97.5 forman el intervalo de confianza del 95%. En cada sorteo usas las mismas filas para los dos modelos. Sirve para el MAE, el recall o el costo en dólares.
+Sirve para saber cuánto podría cambiar la diferencia entre los dos modelos con otros datos. Tomas las filas de la prueba y sorteas una muestra del mismo tamaño, donde una fila puede salir más de una vez. Calculas la diferencia con esas filas y repites miles de veces. El rango donde cae el 95% de los resultados es el intervalo de confianza. En cada sorteo usas las mismas filas para los dos modelos. Lo puedes hacer con el MAE, el recall o el costo en dólares.
 
-Si ajustas algo después de ver la prueba, esa prueba ya no sirve para decidir.
+Si cambias algo del modelo después de ver el resultado de la prueba, ya no puedes usar esos mismos datos para decidir.
 
 ### Decisión
 
-Fija la diferencia mínima que le importa al negocio antes de mirar los resultados. Un modelo gana si pasa las dos pruebas y llega a esa diferencia. Si no, es un empate, y se queda el más barato, rápido y fácil de explicar.
+Antes de mirar los resultados, pregunta qué diferencia le importa al negocio. Un modelo gana si pasa las dos pruebas y llega a esa diferencia. Si no, es un empate, y te quedas con el más barato, el más rápido o el más fácil de explicar.
 
 ## Preparación
 
@@ -82,81 +82,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un hospital compara dos modelos que estiman la espera en minutos. Usa validación cruzada de 10 pliegues, repetida 10 veces. La diferencia promedio de MAE es de 0.8 minutos y la desviación de las 100 diferencias es de 2.0. El valor crítico al 5% es 1.98. ¿Qué concluyes con la prueba t corregida?
+**1.** Un hospital compara dos modelos que estiman la espera de un paciente. Los mide 100 veces, con validación cruzada de 10 pliegues repetida 10 veces. En promedio, el segundo se equivoca 0.8 minutos menos, y esa diferencia tiene una desviación de 2.0. Con la prueba t corregida, t tiene que pasar de 1.98 para decir que uno es mejor. ¿Qué concluyes?
 
-- A) t = 0.40: queda demostrado que los dos modelos tienen el mismo error.
-- B) t = 1.15: no hay evidencia suficiente para decir que un modelo es mejor que el otro.
-- C) t = 2.40: hay evidencia de que el segundo es mejor, aunque por poco margen.
-- D) t = 4.00: hay evidencia de que el segundo modelo es mejor que el primero.
+- A) t = 4.00. Hay evidencia de que el segundo es mejor.
+- B) t = 1.15. No hay evidencia de que el segundo sea mejor.
+- C) t = 4.00. Hay evidencia, pero la diferencia es muy pequeña.
+- D) t = 1.15. Queda demostrado que los dos son iguales.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con 10 pliegues, la validación es 1/9 del entrenamiento. El error estándar es la raíz de (1/100 + 1/9) × 2.0², que da 0.70, y t = 0.8 / 0.70 = 1.15. El 4.00 sale de la prueba común, que trata las 100 diferencias como independientes. No encontrar una diferencia tampoco demuestra que sean iguales.
+**B.** Con 10 pliegues, cada validación tiene 1/9 de las filas del entrenamiento. El error estándar es la raíz de (1/100 + 1/9) × 2.0², que da 0.70, y t = 0.8 / 0.70 = 1.15. El 4.00 sale con la prueba t común, que no toma en cuenta que las 100 mediciones comparten datos. Que no haya evidencia no demuestra que sean iguales.
 
 </details>
 
-**2.** Un analista compara su modelo favorito con otros cinco. Hace una prueba al 5% con cada uno. En una obtiene p = 0.03 y escribe: "Mi modelo es significativamente mejor que el B". ¿Qué le observas?
+**2.** Un analista compara su modelo con otros cinco y hace una prueba estadística con cada uno. En cuatro no hay diferencia. En una le sale p = 0.03, y escribe en el informe: "Mi modelo es mejor que el B". ¿Qué le dices?
 
-- A) Que debe promediar los cinco valores p, y afirmarlo solo si el promedio es menor que 0.05.
-- B) Que debe repetir las cinco pruebas con más pliegues, hasta que todas den menos de 0.05.
-- C) Que con cinco pruebas es más fácil ganar una por azar, y hay que exigir p menor que 0.01.
-- D) Que está bien, porque 0.03 es menor que 0.05 y cada comparación es independiente de las otras.
+- A) Que está bien, porque 0.03 es menor que 0.05.
+- B) Que promedie los cinco p-valores y lo escriba solo si da menos de 0.05.
+- C) Que repita las pruebas con más datos hasta que las cinco salgan bien.
+- D) Que con cinco pruebas es fácil que una salga bien por suerte.
 
 <details><summary>Respuesta</summary>
 
-**C.** Con cinco pruebas independientes al 5%, la probabilidad de al menos un falso positivo es 1 − 0.95⁵ = 23%. La corrección de Bonferroni divide 0.05 para 5. Repetir hasta que salga es otra forma de buscar el azar.
+**D.** Si haces cinco pruebas aceptando 5% de error en cada una, la probabilidad de equivocarte en alguna es de 23%. La corrección de Bonferroni divide 0.05 para el número de pruebas: aquí hay que exigir p menor que 0.01. Repetir hasta que salga es otra forma de buscar la suerte.
 
 </details>
 
-**3.** El modelo A se evaluó con `KFold(shuffle=True, random_state=1)` y el modelo B con `random_state=2`. Alguien resta los errores pliegue por pliegue y aplica una prueba pareada. ¿Cuál es el problema?
+**3.** Quieres comparar dos modelos con validación cruzada. Al modelo A lo mides con `KFold(shuffle=True, random_state=1)` y al B con `random_state=2`. Después restas los errores pliegue por pliegue. ¿Qué está mal?
 
-- A) La semilla cambia los hiperparámetros de cada modelo, así que ya no son los que se querían comparar.
-- B) Hay que usar la prueba común y no la corregida cuando las semillas son distintas.
-- C) La validación cruzada con mezcla no permite calcular la desviación de las diferencias.
-- D) Los pliegues de A y de B tienen filas distintas, así que la resta no compara los mismos casos.
+- A) La semilla cambia los hiperparámetros, y ya no son los modelos que querías comparar.
+- B) No se puede restar errores cuando los datos están mezclados.
+- C) El pliegue 1 de A tiene filas distintas al pliegue 1 de B, y la resta no compara lo mismo.
+- D) Nada, porque los dos modelos se midieron con 5 pliegues.
 
 <details><summary>Respuesta</summary>
 
-**D.** Una prueba pareada quita la dificultad de cada caso porque los dos modelos lo ven. Si las filas son distintas, la resta mezcla qué modelo es mejor con qué grupo era más fácil. Se usa el mismo objeto de división para los dos.
+**C.** Si a un modelo le tocan filas fáciles y al otro difíciles, la resta mezcla eso con cuál es mejor. Los dos tienen que usar los mismos pliegues, es decir, la misma semilla.
 
 </details>
 
-**4.** El modelo nuevo ahorra entre −120 y 480 dólares al mes en devoluciones, con un intervalo del 95%. El valor central es 180. Mantenerlo cuesta 300 dólares más al mes que el actual. ¿Qué recomiendas?
+**4.** Un modelo nuevo ahorra 180 dólares al mes en devoluciones. Como es una estimación, el ahorro real puede estar entre −120 y 480. Mantener el modelo nuevo cuesta 300 dólares más al mes que el de hoy. ¿Lo cambias?
 
-- A) Conservar el actual: el ahorro puede ser cero, y el valor central no cubre los 300 dólares.
-- B) Conservar el actual: el intervalo demuestra que el modelo nuevo es peor.
-- C) Cambiar al nuevo: el promedio es de 180 dólares, y un ahorro positivo justifica el cambio.
-- D) Cambiar al nuevo: la mayor parte del intervalo es positiva y puede ahorrar hasta 480.
+- A) No, porque cuesta más de lo que espera ahorrar.
+- B) Sí, porque puede ahorrar hasta 480 dólares.
+- C) Sí, porque en promedio ahorra 180 dólares.
+- D) No, porque el rango demuestra que el nuevo es peor.
 
 <details><summary>Respuesta</summary>
 
-**A.** El costo de 300 es seguro y el ahorro no. Con el valor central, el cambio pierde 120 dólares al mes. El intervalo incluye el 0, así que tampoco demuestra que el nuevo sea peor: solo que no se sabe.
+**A.** Los 300 dólares los pagas seguro, y el ahorro esperado es de 180: pierdes 120 al mes. El rango incluye el 0, así que ni siquiera es seguro que ahorre algo. Pero eso no demuestra que sea peor.
 
 </details>
 
-**5.** Con 2 millones de transacciones, el modelo B ahorra entre 0.01 y 0.03 dólares por transacción, con un intervalo del 95%. Antes de empezar, Finanzas dijo que un cambio de modelo vale la pena desde 0.05. ¿Qué decides?
+**5.** Con 2 millones de transacciones compruebas que el modelo B ahorra entre 0.01 y 0.03 dólares por transacción. Antes de empezar, Finanzas dijo que solo vale la pena cambiar si el ahorro es de 0.05 o más. ¿Cambias al modelo B?
 
-- A) No cambiar: un intervalo tan angosto indica que hubo un error en el cálculo.
-- B) No cambiar: el ahorro existe, pero ni el mejor caso llega a lo que pidió Finanzas.
-- C) Cambiar: con 2 millones de transacciones, hasta un centavo suma 20 000 dólares.
-- D) Cambiar: el intervalo no incluye el 0, así que el modelo B es mejor.
+- A) No, porque un rango tan pequeño indica que hay un error en el cálculo.
+- B) Sí, porque está comprobado que el modelo B es mejor.
+- C) No. El ahorro existe, pero no llega a lo que pidió Finanzas.
+- D) Sí, porque con tantas transacciones hasta un centavo es mucho dinero.
 
 <details><summary>Respuesta</summary>
 
-**B.** Que una diferencia sea estadísticamente significativa quiere decir que existe. Que valga la pena depende del costo de cambiar, y Finanzas ya puso ese límite. Si los 20 000 dólares cambian la conversación, se discute el límite antes del próximo experimento.
+**C.** Con millones de datos se puede comprobar hasta una diferencia muy pequeña. Que sea verdad no quiere decir que valga la pena. Si el equipo cree que el límite de Finanzas está mal, lo discute antes del próximo experimento, no después de ver el resultado.
 
 </details>
 
-**6.** Evalúas un modelo con 4000 pedidos de 40 clientes, unos 100 por cliente. Los pedidos de un mismo cliente se parecen mucho. Calculas un intervalo con bootstrap y sorteas pedidos sueltos. ¿Qué pasa con ese intervalo?
+**6.** Mides un modelo con 4000 pedidos de 40 clientes. Los pedidos de un mismo cliente se parecen mucho. Para saber cuánto puede variar el error usas bootstrap: sorteas 4000 pedidos muchas veces y calculas el error cada vez. ¿Qué está mal?
 
-- A) Sale demasiado angosto. Hay que sortear clientes, con todos sus pedidos.
-- B) Sale correcto. Con 4000 pedidos, el parecido entre ellos deja de importar.
-- C) Sale demasiado ancho. Hay que sortear menos pedidos en cada repetición.
-- D) Sale demasiado angosto. Hay que aumentar de 1000 a 10 000 las repeticiones.
+- A) Hay que sortear menos pedidos, porque 4000 son demasiados.
+- B) Hay que sortear clientes completos, con todos sus pedidos.
+- C) Hay que repetir el sorteo más veces, porque el rango sale muy pequeño.
+- D) Nada, porque 4000 pedidos son suficientes.
 
 <details><summary>Respuesta</summary>
 
-**A.** Cien pedidos parecidos dan casi la misma información que unos pocos. Al sortearlos sueltos, parece que tienes 4000 casos independientes y en realidad tienes 40. Más repeticiones calculan mejor el mismo intervalo equivocado.
+**B.** Cien pedidos parecidos dicen casi lo mismo que unos pocos. Si sorteas pedidos sueltos, el rango sale demasiado pequeño y crees que estás más seguro de lo que estás. Repetir más veces calcula mejor el mismo rango equivocado.
 
 </details>
 

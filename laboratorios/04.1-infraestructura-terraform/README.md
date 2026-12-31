@@ -11,7 +11,7 @@
 
 ## Contexto
 
-Crear una base de datos desde una consola no deja registro de cómo quedó. Con infraestructura como código, la descripción vive en un archivo que se revisa, se versiona y se puede repetir.
+Si creas una base de datos con clics en una consola, nadie sabe después cómo quedó configurada. Con infraestructura como código, la configuración está en un archivo: se puede revisar, guardar en Git y usar otra vez.
 
 | | Docker Compose | Terraform |
 |---|---|---|
@@ -33,11 +33,11 @@ Compose crea una red y cada servicio se encuentra por su nombre. Dentro de un co
 - Un `healthcheck` con `pg_isready` y la condición `service_healthy`.
 - Reintentos en el código que se conecta.
 
-Un `sleep` fijo falla el día que la base tarda más.
+Esperar un tiempo fijo con `sleep` falla el día que la base tarda más.
 
 ### Plan, estado y cambios manuales
 
-Terraform compara tres cosas: tu código, el estado guardado y lo que existe. Si alguien cambió un recurso a mano, `terraform plan` lo muestra y propone volver a lo que dice el código. El plan no cambia nada: eso lo hace `terraform apply`.
+Terraform compara tres cosas: tu código, el estado guardado y lo que existe. Si alguien cambió un recurso a mano, `terraform plan` lo muestra y propone volver a lo que dice el código. Si alguien lo borró, propone crearlo otra vez. El plan no cambia nada: eso lo hace `terraform apply`.
 
 | En el plan | Qué significa |
 |---|---|
@@ -45,17 +45,17 @@ Terraform compara tres cosas: tu código, el estado guardado y lo que existe. Si
 | `~` | Lo cambia sin borrarlo |
 | `-/+` | Lo borra y lo crea otra vez |
 
-Revisa los `-/+` antes de aplicar. Un contenedor se puede recrear. Si los datos no están en un volumen, se van con él.
+Revisa los `-/+` antes de aplicar. Al borrar un contenedor se borran también sus datos, salvo que estén en un volumen.
 
 `terraform.tfstate` guarda las contraseñas en texto plano, por eso está en `.gitignore`.
 
-La diferencia entre lo que dice el código y lo que existe se llama **drift**. Antes de corregirla, averigua quién hizo el cambio y por qué.
+Cuando lo que existe es distinto a lo que dice el código, se llama **drift**. Antes de corregirlo, averigua quién hizo el cambio y por qué.
 
-En un equipo, el estado se guarda en un lugar compartido con bloqueo. Así todos ven la misma infraestructura y dos personas no aplican cambios a la vez.
+En un equipo, el archivo de estado se guarda en un lugar compartido que se bloquea mientras alguien lo usa. Así todos trabajan con el mismo estado y dos personas no aplican cambios al mismo tiempo.
 
 ### Variables
 
-Pruebas y producción suelen ser iguales, con distinto tamaño o nombre. Con variables, el código es uno solo y cada ambiente tiene su archivo de valores. Si copias la carpeta, tarde o temprano un arreglo llega a una copia y no a la otra.
+Los ambientes de pruebas y de producción suelen ser iguales, y solo cambian cosas como el tamaño o el nombre. Esos valores se ponen como variables: el código es uno solo y cada ambiente tiene su archivo de valores. Si en lugar de eso copias la carpeta, un día alguien corrige una copia y olvida la otra.
 
 ## Preparación
 
@@ -140,62 +140,62 @@ Comprueba con `bash comprobar.sh` y termina con `terraform destroy`.
 
 **1.** En un archivo de Docker Compose, el servicio `redis` publica los puertos `6380:6379`. El servicio `api` está en el mismo archivo y falla al conectarse a `localhost:6380`. Desde tu máquina, esa misma dirección funciona. ¿Qué dirección debe usar `api`?
 
-- A) `localhost:6379`, porque dentro de la red de Compose se usa el puerto de la derecha.
-- B) `127.0.0.1:6379`, porque los dos contenedores corren en la misma máquina.
+- A) `redis:6379`, porque entre contenedores se usa el nombre del servicio y su puerto interno.
+- B) `localhost:6379`, porque dentro de la red de Compose se usa el puerto de la derecha.
 - C) `redis:6380`, porque el nombre del servicio cambia y el puerto publicado es el mismo para todos.
-- D) `redis:6379`, porque entre contenedores se usa el nombre del servicio y su puerto interno.
+- D) `127.0.0.1:6379`, porque los dos contenedores corren en la misma máquina.
 
 <details><summary>Respuesta</summary>
 
-**D.** Dentro del contenedor de `api`, `localhost` y `127.0.0.1` son ese mismo contenedor. El puerto 6380 existe solo para entrar desde tu máquina.
+**A.** Dentro del contenedor de `api`, `localhost` y `127.0.0.1` son ese mismo contenedor. El puerto 6380 existe solo para entrar desde tu máquina.
 
 </details>
 
-**2.** Un proceso de carga tiene `depends_on: [base]`. En una de cada cinco ejecuciones falla con `connection refused`. En las otras cuatro funciona. ¿Qué cambio corrige la causa?
+**2.** Un proceso que carga datos tiene `depends_on: [base]`. A veces funciona, y a veces falla con `connection refused` al conectarse a la base. ¿Cómo lo arreglas?
 
-- A) Agregar un `healthcheck` a la base y pedir en `depends_on` la condición `service_healthy`.
-- B) Agregar `restart: always` a la base, para que vuelva a iniciar cuando rechace una conexión.
-- C) Escribir el servicio de la base antes que el de la carga, para que Compose la levante primero.
-- D) Agregar un `sleep 10` antes de la carga, porque la base tarda menos de diez segundos en iniciar.
+- A) Escribo el servicio de la base antes que el de la carga, para que Compose la levante primero.
+- B) Agrego un `healthcheck` a la base y pedir en `depends_on` la condición `service_healthy`.
+- C) Agrego un `sleep 10` antes de la carga, porque la base tarda menos de diez segundos en iniciar.
+- D) Agrego `restart: always` a la base, para que vuelva a iniciar cuando rechace una conexión.
 
 <details><summary>Respuesta</summary>
 
-**A.** Compose ya levanta la base primero. El problema es que un contenedor iniciado todavía no acepta conexiones, y ese tiempo cambia en cada ejecución. Un `sleep` fijo a veces espera de más y otras veces no alcanza.
+**B.** Compose ya levanta la base primero. El problema es que la base tarda unos segundos en aceptar conexiones, y ese tiempo cambia en cada ejecución. Un `sleep` fijo a veces espera de más y otras veces no alcanza.
 
 </details>
 
-**3.** Terraform creó una base con 20 GB. Para salir de una emergencia, alguien la subió a 50 GB desde la consola de la nube y no avisó. Una semana después, corres `terraform plan`. ¿Qué muestra y qué deberías hacer?
+**3.** Terraform creó una base de datos de 20 GB. En una emergencia, alguien la subió a 50 GB desde la consola de la nube y no avisó. Una semana después corres `terraform plan`, y el plan propone volver a 20 GB. ¿Qué haces?
 
-- A) Que la base tiene 50 GB y el código dice 20. Corro `apply` para que la infraestructura vuelva a ser la del código.
-- B) Que la base tiene 50 GB y el código dice 20. Averiguo por qué cambió antes de decidir cuál de los dos corregir.
-- C) Ningún cambio, porque Terraform compara el código con su archivo de estado y ahí la base sigue en 20 GB.
-- D) Ningún cambio, porque `plan` actualizó el código a 50 GB al leer cómo está la base.
+- A) Averiguo por qué la subieron, y después decido si corrijo el código o la base.
+- B) Corro `terraform apply`, porque la base tiene que quedar como dice el código.
+- C) Cambio el código a 50 GB, porque lo que ya está funcionando no se toca.
+- D) Nada, porque `plan` ya devolvió la base a 20 GB al encontrar la diferencia.
 
 <details><summary>Respuesta</summary>
 
-**B.** Esa diferencia se llama drift. `plan` consulta el recurso real, muestra la diferencia y no toca nada. Aplicar sin preguntar puede devolver la base al tamaño que causó la emergencia. Si los 50 GB son correctos, se cambia el código.
+**A.** `plan` solo muestra la diferencia, no cambia nada. Si aplicas sin preguntar, puedes devolver la base al tamaño que causó la emergencia. Si los 50 GB hacían falta, se corrige el código.
 
 </details>
 
-**4.** Cambias una línea del código de Terraform y el plan responde `Plan: 1 to add, 0 to change, 1 to destroy`. El recurso es la base de datos de producción. ¿Cómo lo interpretas?
+**4.** Cambias una línea del código de Terraform y el plan responde `Plan: 1 to add, 0 to change, 1 to destroy`. El recurso es la base de datos de producción. ¿Qué va a pasar si lo aplicas?
 
-- A) El archivo de estado está dañado. Lo borro para que Terraform vuelva a reconocer la base.
-- B) Va a crear una copia y después borrar la original, así que los datos pasan solos de una a la otra.
-- C) Va a borrar la base y crear otra. Busco qué atributo obliga a reemplazarla y dónde están los respaldos.
-- D) Agrega y quita la misma cantidad de recursos, así que la base queda igual que antes y se puede aplicar.
+- A) Nada. Ese mensaje aparece cuando el archivo de estado está dañado.
+- B) Se crea otra base, se copian los datos y después se borra la primera.
+- C) Se borra la base y se crea otra, vacía.
+- D) La base queda igual, porque se agrega y se quita la misma cantidad.
 
 <details><summary>Respuesta</summary>
 
-**C.** Un cambio pequeño, como el nombre, puede obligar a reemplazar el recurso. El plan marca ese atributo con `forces replacement`. La base nueva empieza vacía. Borrar el estado lo empeora: Terraform olvida que la base existe e intenta crear otra.
+**C.** Hay cambios pequeños, como el nombre, que obligan a crear el recurso otra vez. El plan marca cuál es con `forces replacement`. Terraform no copia los datos: si no hay un respaldo, se pierden.
 
 </details>
 
-**5.** Dos personas de un equipo usan Terraform sobre la misma infraestructura. Cada una guarda `terraform.tfstate` en su computadora. Para arreglarlo, alguien propone subir el archivo al repositorio de Git. ¿Qué conviene?
+**5.** Dos personas de un equipo usan Terraform sobre la misma infraestructura. Cada una guarda `terraform.tfstate` en su computadora. Para arreglarlo, alguien propone subir el archivo al repositorio de Git. ¿Qué harías?
 
-- A) Subirlo a Git en un repositorio privado, porque el único riesgo del archivo son las contraseñas.
+- A) Lo subo a Git en un repositorio privado, porque el único riesgo del archivo son las contraseñas.
 - B) Que cada persona conserve el suyo, porque Terraform vuelve a leer los recursos reales en cada plan.
-- C) Subirlo a Git, porque así queda versionado y cada persona trabaja con la última copia después de un `pull`.
-- D) Guardarlo en un almacenamiento compartido con bloqueo, para que dos personas no apliquen a la vez.
+- C) Lo subo a Git, porque así queda versionado y cada persona trabaja con la última copia después de un `pull`.
+- D) Lo guardo en un almacenamiento compartido con bloqueo, para que dos personas no apliquen a la vez.
 
 <details><summary>Respuesta</summary>
 
@@ -203,16 +203,16 @@ Comprueba con `bash comprobar.sh` y termina con `terraform destroy`.
 
 </details>
 
-**6.** Un equipo tiene el mismo proyecto de Terraform copiado en dos carpetas: `pruebas` y `produccion`. Solo cambian el tamaño de la base y el nombre de la red. Ya pasó dos veces que un arreglo llegó a una carpeta y no a la otra. ¿Qué diseño corrige la causa?
+**6.** Tu equipo levanta una base y una ingesta en una máquina con Docker Compose. Ahora tiene que crear la base, la red y los permisos en la nube. Un compañero dice que Terraform hace lo mismo que Compose, con otra forma de escribirlo. ¿Qué le respondes?
 
-- A) Una sola carpeta para los dos ambientes, con el tamaño de producción en ambos para que sean idénticos.
-- B) Las dos carpetas, con una prueba automática que compare los archivos y avise cuando sean distintos.
-- C) Un solo código, con el tamaño y el nombre como variables, y un archivo de valores para cada ambiente.
-- D) Las dos carpetas, con un `output` en cada una que muestre el tamaño y el nombre que se usaron.
+- A) Que con Compose hay que escribir los pasos en orden, y con Terraform no.
+- B) Que Terraform no deja que alguien cambie un recurso a mano desde la consola.
+- C) Que Compose no puede crear redes ni volúmenes, y Terraform sí.
+- D) Que Terraform guarda qué recursos creó y te muestra qué va a cambiar antes de hacerlo.
 
 <details><summary>Respuesta</summary>
 
-**C.** Mientras haya dos copias, alguien va a olvidar una. Con variables, el código es el mismo y cambia solo lo que tiene que cambiar. La prueba que compara avisaría siempre, porque las carpetas son distintas a propósito.
+**D.** Los dos describen cómo tiene que quedar todo, y Compose también crea redes y volúmenes. La diferencia es que Terraform guarda un estado y te enseña un plan, y que además maneja recursos de la nube. Un cambio a mano sigue siendo posible, pero el siguiente plan lo muestra.
 
 </details>
 

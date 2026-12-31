@@ -10,11 +10,31 @@
 
 pandas trabaja en la memoria de una sola máquina. Spark divide los datos en **particiones** y las reparte entre workers. Cada núcleo procesa una partición a la vez, y eso es una **task**.
 
+También podrías comprar una máquina más grande, o leer el archivo por partes con pandas. Funciona, pero sigue siendo una sola máquina, y algún día no alcanza. Con Spark agregas más máquinas y el código no cambia.
+
+### Driver y executors
+
+| Pieza | Qué hace |
+|---|---|
+| Driver | Corre tu programa, arma el plan y reparte las tasks |
+| Cluster manager | Asigna las máquinas |
+| Executor | Un proceso en cada worker que ejecuta las tasks y guarda datos en memoria |
+
+El driver es un solo proceso. `collect()` le envía todas las filas, y con millones se queda sin memoria. Para mirar los datos usa `show(20)`.
+
 ### Transformaciones y acciones
 
-`filter`, `withColumn`, `join` y `groupBy` son transformaciones: solo declaran qué hacer. `count`, `show`, `collect` y `write` son acciones: ejecutan el plan completo, desde la lectura.
+`filter`, `withColumn`, `join` y `groupBy` son transformaciones. Spark las anota en un plan, pero todavía no calcula nada. `count`, `show`, `collect` y `write` son acciones. Cuando llamas a una, Spark corre todo el plan, desde que lee los datos.
 
-Dos acciones sobre el mismo resultado repiten el trabajo. `cache()` lo guarda en memoria después de la primera. No conviene en todo, porque ocupa memoria.
+Si llamas a dos acciones sobre el mismo resultado, Spark lo calcula dos veces. Con `cache()` lo guarda en memoria la primera vez y la segunda ya no lo calcula. Úsalo solo cuando lo necesites, porque ocupa memoria.
+
+### Shuffle
+
+Para sumar las ventas de cada tienda, todas las filas de una tienda tienen que estar en la misma partición. Spark las mueve de un executor a otro, y eso se llama shuffle. Suele ser lo más lento de un job. Si unes una tabla grande con una pequeña, lo puedes evitar: con `broadcast(tabla)`, cada executor recibe una copia de la pequeña y la grande no se mueve. Spark lo hace por su cuenta si sabe que la tabla pesa menos de 10 MB.
+
+### Cuántos archivos se guardan
+
+Spark guarda un archivo por cada partición. Después de un `groupBy` hay 200 particiones, si no cambias ese número, así que un resumen de 900 filas puede quedar en 200 archivos muy pequeños. Con `resumen.coalesce(1)` antes de guardar queda uno solo. Las versiones recientes de Spark juntan solas las particiones pequeñas.
 
 ### Cuántos workers
 
@@ -23,11 +43,11 @@ oleadas  = tiempo disponible / duración de una task
 workers  = particiones / (oleadas × núcleos por worker), redondeado hacia arriba
 ```
 
-Con 200 particiones de 45 segundos, 5 minutos y 4 núcleos por worker: 6 oleadas, 24 tasks por worker, 9 workers.
+Una oleada es cuando todos los núcleos procesan una partición cada uno, al mismo tiempo. Ejemplo: tienes 200 particiones, cada una tarda 45 segundos, y hay 5 minutos. En 5 minutos caben 6 oleadas. Un worker de 4 núcleos procesa 6 × 4 = 24 particiones. Para 200 necesitas 9 workers.
 
-### Particiones desbalanceadas
+### Cuando una partición tiene muchas más filas
 
-Si una partición tarda 6 minutos, el job tarda al menos 6 minutos, con 5 workers o con 500. Una partición no se divide entre núcleos. Hay que repartir los datos de otra forma, por ejemplo con una columna adicional en la clave (salting). En los joins, Spark 3 divide por su cuenta una partición muy grande. En una agregación como la del ejercicio 1, no.
+Si una partición tarda 6 minutos, el job tarda al menos 6 minutos, con 5 workers o con 500, porque una partición la procesa un solo núcleo. Hay que repartir sus filas. Una forma es agregar un número al azar a la clave, para que la tienda más grande quede dividida en varios grupos. Se llama salting. En los joins, Spark 3 divide solo una partición muy grande. En el ejercicio 1 lo tienes que hacer tú.
 
 ### Star schema y OBT
 
@@ -40,20 +60,6 @@ Una **One Big Table** junta los hechos y sus dimensiones en una sola tabla ancha
 | Joins al consultar | Sí | No |
 
 Antes de guardar una OBT comprueba que tiene las mismas filas que los hechos, que la clave no se repite y que la suma de una medida no cambió.
-
-### Driver y executors
-
-| Pieza | Qué hace |
-|---|---|
-| Driver | Corre tu programa, arma el plan y reparte las tasks |
-| Cluster manager | Asigna las máquinas |
-| Executor | Un proceso en cada worker que ejecuta las tasks y guarda datos en memoria |
-
-El driver es un solo proceso. `collect()` le envía todas las filas, y con millones se queda sin memoria. Para mirar los datos usa `show(20)`.
-
-### Shuffle
-
-Para agrupar o unir, las filas con la misma clave tienen que estar en la misma partición. Moverlas entre executors se llama shuffle, y suele ser lo más caro de un job. En un join con una tabla pequeña se puede evitar: con `broadcast(tabla)`, cada executor recibe una copia completa y la tabla grande no se mueve. Spark lo hace solo cuando sabe que la tabla pesa menos de 10 MB.
 
 ## Preparación
 
@@ -103,74 +109,74 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 **1.** Un job de Spark lee 800 millones de clics, los agrupa por país y guarda 40 filas. Funciona bien. Para revisar los datos, alguien agrega `clics.collect()` antes de agrupar, y el job falla por falta de memoria. Los executors tienen memoria libre. ¿Por qué falla?
 
-- A) `collect()` obliga a leer los datos dos veces, y la segunda lectura no encuentra espacio.
-- B) `collect()` copia todas las filas en cada executor, y ninguno puede guardar 800 millones.
-- C) `collect()` ordena las filas antes de mostrarlas, y ordenar necesita más memoria que agrupar.
-- D) `collect()` envía todas las filas al driver, que es un solo proceso y no tiene memoria para ellas.
+- A) `collect()` copia todas las filas en cada executor, y ninguno puede guardar 800 millones.
+- B) `collect()` envía todas las filas al driver, que es un solo proceso y no tiene memoria para ellas.
+- C) `collect()` obliga a leer los datos dos veces, y la segunda lectura no encuentra espacio.
+- D) `collect()` ordena las filas antes de mostrarlas, y ordenar necesita más memoria que agrupar.
 
 <details><summary>Respuesta</summary>
 
-**D.** El driver coordina y los executors procesan. Agrupar deja 40 filas y eso cabe en cualquier lado. `collect()` trae todo a un solo lugar. Para mirar unas filas alcanza con `clics.show(20)`.
+**B.** El driver coordina y los executors procesan. Agrupar deja 40 filas y eso cabe en cualquier lado. `collect()` trae todo a un solo lugar. Para mirar unas filas alcanza con `clics.show(20)`.
 
 </details>
 
-**2.** Un job tiene 96 particiones y cada task tarda 1 minuto. El clúster tiene 3 workers de 8 núcleos y tarda 4 minutos. Se puede agregar workers iguales. ¿Desde qué cantidad deja de bajar el tiempo?
+**2.** Un job tiene 96 particiones y cada una tarda 1 minuto en un núcleo. Hoy corre con 3 workers de 8 núcleos y tarda 4 minutos. Puedes agregar más workers iguales. ¿Con cuántos workers ya no sirve de nada agregar otro?
 
-- A) No deja de bajar, porque cada worker nuevo toma una parte de las tasks que quedan.
-- B) Desde 96 workers, porque hace falta un worker por cada partición.
-- C) Desde 12 workers, porque ya hay un núcleo por partición y el job tarda 1 minuto.
-- D) Desde 6 workers, porque al duplicar el clúster cada núcleo ya procesa una sola partición.
+- A) Con 6, porque con el doble de workers cada núcleo procesa una sola partición.
+- B) Con 96, porque hace falta un worker por cada partición.
+- C) Siempre sirve, porque cada worker nuevo le quita trabajo a los demás.
+- D) Con 12, porque ya hay un núcleo para cada partición.
 
 <details><summary>Respuesta</summary>
 
-**C.** Una partición la procesa un núcleo. Con 24 núcleos hay 4 vueltas de 1 minuto. Con 12 workers hay 96 núcleos y una sola vuelta. Los que agregues después no reciben trabajo. Con 6 workers son 48 núcleos y todavía hacen falta 2 minutos.
+**D.** Cada núcleo procesa una partición a la vez. Con 12 workers hay 96 núcleos y todo termina en 1 minuto. Si agregas otro, no le queda ninguna partición. Con 6 workers hay 48 núcleos y todavía tarda 2 minutos.
 
 </details>
 
-**3.** En la Spark UI, un stage tiene 200 tasks. 199 terminan en 30 segundos y una tarda 25 minutos. El job junta las ventas de cada cliente y les aplica una función de Python que calcula la comisión total. Un solo cliente mayorista tiene el 40% de las filas. ¿Qué cambio ayuda?
+**3.** En la Spark UI, un stage tiene 200 tasks. 199 terminan en 30 segundos y una tarda 25 minutos. El job junta las ventas de cada cliente y les aplica una función de Python que calcula la comisión total. Un solo cliente mayorista tiene el 40% de las filas. ¿Cómo haces que termine antes?
 
-- A) Usar executors con más núcleos, para que esa task corra en varios núcleos al mismo tiempo.
-- B) Repartir las filas de ese cliente en varios grupos, calcular cada uno y sumar los resultados.
-- C) Duplicar el número de workers, para que más máquinas trabajen en la task que tarda 25 minutos.
-- D) Subir de 200 a 400 particiones, para que las filas del mayorista queden divididas en dos.
+- A) Subo de 200 a 400 particiones, para que las filas del mayorista queden divididas en dos.
+- B) Duplico el número de workers, para que más máquinas trabajen en la task que tarda 25 minutos.
+- C) Reparto las filas de ese cliente en varios grupos y al final sumo los resultados.
+- D) Uso executors con más núcleos, para que esa task corra en varios núcleos al mismo tiempo.
 
 <details><summary>Respuesta</summary>
 
-**B.** Todas las filas de una clave van a la misma partición y esa task usa un solo núcleo. Más máquinas, núcleos o particiones no la dividen, porque la clave sigue siendo una. Hay que cambiar la clave, por ejemplo agregando un número del 1 al 20. Con una suma simple el problema casi no aparece, porque Spark suma por adelantado en cada partición. Una función propia necesita todas las filas juntas.
+**C.** Todas las filas de una clave van a la misma partición y esa task usa un solo núcleo. Más máquinas, núcleos o particiones no la dividen, porque la clave sigue siendo una. Hay que cambiar la clave, por ejemplo agregando un número del 1 al 20. Con una suma simple el problema casi no aparece, porque Spark suma por adelantado en cada partición. Una función propia necesita todas las filas juntas.
 
 </details>
 
-**4.** Un job une 500 millones de ventas con una tabla de 300 tiendas. La Spark UI muestra que la mayor parte del tiempo se va en mover las ventas entre máquinas. ¿Qué cambio reduce ese tiempo?
+**4.** Un job une 500 millones de ventas con una tabla de 300 tiendas. En la Spark UI ves que casi todo el tiempo se va en mover las ventas de una máquina a otra. ¿Cómo haces que tarde menos?
 
-- A) Enviar la tabla de tiendas completa a cada executor con `broadcast`, para que las ventas no se muevan.
-- B) Enviar las ventas al driver y hacer la unión ahí, porque la tabla de tiendas es muy pequeña.
-- C) Ordenar las dos tablas por tienda antes de unirlas, para que cada executor encuentre su pareja.
-- D) Guardar las ventas con `cache()` antes de la unión, para que el movimiento se haga desde la memoria.
+- A) Con `broadcast`: cada executor recibe la tabla de tiendas completa.
+- B) Con `orderBy`: las dos tablas se ordenan por tienda antes de unirlas.
+- C) Con `collect()`: las ventas van al driver y la unión se hace ahí.
+- D) Con `cache()`: las ventas se guardan en memoria antes de unirlas.
 
 <details><summary>Respuesta</summary>
 
-**A.** Mover filas entre máquinas es un shuffle, el paso más caro del job. Copiar 300 filas a cada executor cuesta casi nada. Spark lo hace solo cuando sabe que una tabla es pequeña, y aquí hay que pedírselo. Ordenar las dos tablas es justo lo que obliga a mover las ventas.
+**A.** Mover filas entre máquinas se llama shuffle, y suele ser lo más lento de un job. Copiar 300 filas a cada executor es casi gratis. Spark lo hace solo si sabe que la tabla es pequeña, y aquí hay que pedírselo. Ordenar obliga a mover las ventas otra vez.
 
 </details>
 
-**5.** Una tabla de ventas tiene 1 000 000 de filas. Un job la une por la izquierda con productos, tiendas y clientes para armar una sola tabla ancha (OBT). La OBT queda con 1 050 000 filas y el job termina sin errores. ¿Qué pasó?
+**5.** Un job de Spark agrupa las ventas por producto y las guarda con `resumen.write.parquet("resumen")`. El resumen tiene 900 filas, pero la carpeta queda con 200 archivos muy pequeños. ¿Por qué?
 
-- A) Algunas ventas llegaron mientras corría el job, y la OBT las incluyó.
-- B) Algunas ventas no encontraron pareja, y Spark agregó una fila con vacíos por cada una.
-- C) Algunas particiones se procesaron dos veces, porque un executor se reinició.
-- D) Alguna de las tres tablas tiene claves repetidas, y sus ventas aparecen más de una vez.
+- A) Porque el clúster tiene 200 máquinas, y cada una guardó la parte que le tocó.
+- B) Porque Spark guarda un archivo por partición, y al agrupar dejó 200 particiones.
+- C) Porque Parquet corta el archivo cada vez que junta cinco filas.
+- D) Porque Spark guarda 200 copias, por si una máquina se cae.
 
 <details><summary>Respuesta</summary>
 
-**D.** Un `left join` conserva todas las ventas, con pareja o sin ella. Solo suma filas cuando encuentra dos parejas. Los totales de la OBT están inflados. Se revisa contando las claves repetidas en cada tabla antes de unir.
+**B.** Al agrupar, Spark reparte los datos en 200 particiones si no le dices otra cosa, sin importar cuántas máquinas haya. Con `resumen.coalesce(1)` antes de guardar queda un solo archivo. Las versiones recientes de Spark juntan solas las particiones pequeñas, así que puedes ver menos de 200.
 
 </details>
 
-**6.** Un job lee 2 TB, calcula un resumen y lo guarda con `resumen.write.parquet(...)`. Tarda 12 minutos. Alguien agrega `resumen.count()` antes de guardar, para ver cuántas filas salen, y ahora tarda 23. ¿Qué explica los 11 minutos?
+**6.** Un job lee 2 TB, calcula un resumen y lo guarda con `resumen.write.parquet(...)`. Tarda 12 minutos. Alguien agrega `resumen.count()` antes de guardar, para ver cuántas filas salen, y ahora tarda 23. ¿Por qué tarda casi el doble?
 
-- A) `count()` obliga a ordenar el resumen, y ordenar 2 TB tarda casi lo mismo que leerlos.
+- A) `count()` cambia el número de particiones, y con más particiones la escritura es más lenta.
 - B) `count()` es una acción: calcula todo, y Spark lo vuelve a calcular al guardar.
-- C) `count()` cambia el número de particiones, y con más particiones la escritura es más lenta.
+- C) `count()` obliga a ordenar el resumen, y ordenar 2 TB tarda casi lo mismo que leerlos.
 - D) `count()` trae el resumen al driver para contar las filas, y ese envío tarda 11 minutos.
 
 <details><summary>Respuesta</summary>

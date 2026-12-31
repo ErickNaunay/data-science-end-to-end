@@ -18,27 +18,35 @@ El contrato dice qué datos recibe el servicio, de qué tipo y en qué rango. Fa
 | 422 | Los datos no cumplen el contrato | Quien llama |
 | 500 | El servicio falló | El equipo del servicio |
 
-Sin contrato, una distancia de −3 km llega al modelo y el modelo responde un número. Nadie se entera.
+Sin contrato, alguien puede mandar una distancia de −3 km. El modelo responde un número igual, y nadie se entera del error.
 
 ### Mismas features que en el entrenamiento
 
-La app manda la fecha y las zonas. El servicio calcula la hora, el fin de semana y la tarifa fija con la misma función del entrenamiento. Si las calcula de otra forma, el modelo se equivoca sin dar error. Se llama diferencia entre entrenamiento y servicio (training-serving skew).
+La app manda la fecha y las zonas. El servicio calcula la hora, si es fin de semana y si hay tarifa fija, con la misma función que usaste al entrenar. Si las calcula de otra forma, el modelo recibe datos distintos y se equivoca, pero no da ningún error. En inglés se llama training-serving skew.
 
 ### Respaldo
 
-El modelo se carga una vez, al arrancar. Si el archivo falta o está dañado, el servicio no se cae: responde con la fórmula anterior y lo dice en el campo `origen`. `/salud` también lo dice, así la alerta llega antes que el reclamo.
+El servicio carga el modelo una sola vez, cuando arranca. Si el archivo no está o está dañado, no se cae: responde con la fórmula anterior y lo dice en el campo `origen`. También lo dice en `/salud`, para que te enteres antes de que alguien reclame.
 
 ### Registro
 
-Cada predicción se guarda con un identificador, la fecha, la entrada, la respuesta y la versión del modelo. Cuando llega la tarifa real, se unen por el identificador. Sin eso no hay monitoreo.
+Guarda cada predicción con un identificador, la fecha, los datos que llegaron, la respuesta y la versión del modelo. Cuando sepas la tarifa real, la unes con ese identificador. Si no lo guardas, no puedes medir si el modelo acierta.
 
 ### Contenedor
 
-La imagen lleva el código, las librerías con versión fija y el modelo. Dentro del contenedor, uvicorn tiene que escuchar en `0.0.0.0`: con `127.0.0.1` solo se escucha a sí mismo.
+La imagen tiene el código, el modelo y las librerías con su versión. Dentro del contenedor, uvicorn tiene que usar `0.0.0.0`. Con `127.0.0.1` solo acepta peticiones que salen del mismo contenedor, y las tuyas no entran.
+
+### Pruebas del servicio
+
+`TestClient` llama a tu servicio sin levantarlo. Muchas veces se usa con un modelo falso, que responde siempre lo mismo, para revisar rápido que la entrada se valide y que la respuesta tenga la forma correcta. Eso no dice nada del modelo real. Para eso se necesita otra prueba, que cargue el modelo que vas a publicar y revise que sus respuestas tengan sentido.
 
 ### Réplicas
 
-Una réplica es una copia del servicio, y un balanceador reparte las peticiones entre ellas. La latencia es cuánto tarda una petición. El throughput es cuántas se atienden por segundo. Más réplicas suben el throughput y quitan la espera en la fila. No hacen más rápida la predicción.
+Una réplica es una copia del servicio. Si tienes varias, un balanceador reparte las peticiones entre ellas. La latencia es cuánto tarda una petición y el throughput, cuántas se atienden por segundo. Con más réplicas atiendes más peticiones a la vez y nadie hace fila, pero cada predicción tarda lo mismo.
+
+```
+réplicas = peticiones por segundo / peticiones que atiende una réplica, redondeado hacia arriba
+```
 
 ## Ejercicio 1: servicio de tarifas
 
@@ -104,68 +112,68 @@ Al terminar, detén el contenedor con `docker stop alquiler`. Si responde `No su
 
 ## Preguntas
 
-**1.** Un servicio que estima el tiempo de espera de una cita recibe `edad: "treinta"` y responde 500. El equipo que llama al servicio cree que está caído y abre un reclamo. ¿Qué cambio resuelve el problema?
+**1.** Un servicio que estima el tiempo de espera de una cita recibe `edad: "treinta"` y responde 500. El equipo que llama al servicio cree que está caído y abre un reclamo. ¿Cómo lo arreglas?
 
-- A) Declarar en el contrato que la edad es un entero, para que el servicio responda 422.
-- B) Responder 200 con un mensaje de error en el cuerpo, para que nadie piense que el servicio está caído.
-- C) Reemplazar la edad por la mediana cuando llegue texto, para que el servicio siempre responda.
-- D) Convertir a número las edades escritas con palabras, para que el servicio acepte cualquier formato.
+- A) Respondo 200 con un mensaje de error en el cuerpo, para que nadie piense que el servicio está caído.
+- B) Convierto a número las edades escritas con palabras, para que el servicio acepte cualquier formato.
+- C) Declaro en el contrato que la edad es un entero, para que el servicio responda 422.
+- D) Reemplazo la edad por la mediana cuando llegue texto, para que el servicio siempre responda.
 
 <details><summary>Respuesta</summary>
 
-**A.** Un código 5xx dice que falló el servicio y un 4xx dice que la petición está mal. El 422 le muestra a quien llama qué corregir. Usar la mediana sin avisar entrega una estimación para otra persona.
+**C.** Un código 5xx dice que falló el servicio y un 4xx dice que la petición está mal. El 422 le muestra a quien llama qué corregir. Si usas la mediana sin avisar, la persona recibe una estimación que no es la suya.
 
 </details>
 
-**2.** El archivo del modelo llegó dañado en el último despliegue. El servicio estima tarifas y tiene escrita la regla que se usaba antes del modelo. ¿Qué comportamiento conviene programar?
+**2.** El archivo del modelo llegó dañado en el último despliegue. El servicio estima tarifas, y también tiene la fórmula que se usaba antes del modelo. ¿Qué debería hacer el servicio?
 
-- A) Arrancar y responder 0 en cada petición, para que quien llama note que algo está mal.
-- B) No arrancar, para que nadie reciba una tarifa que no viene del modelo.
-- C) Arrancar, responder con la regla e informar en `/salud` que el modelo no está activo.
-- D) Arrancar y responder con la regla, sin avisar, porque la persona recibe una tarifa razonable.
+- A) No arrancar, para que nadie reciba una tarifa que no viene del modelo.
+- B) Arrancar y responder con la fórmula, sin avisar, porque la persona recibe una tarifa razonable.
+- C) Arrancar y responder 0 en cada petición, para que quien llama note que algo está mal.
+- D) Arrancar, responder con la fórmula e informar en `/salud` que el modelo no está activo.
 
 <details><summary>Respuesta</summary>
 
-**C.** La persona obtiene una tarifa y el equipo se entera del problema. Si no se avisa, el servicio puede pasar semanas sin el modelo. Un 0 puede terminar cobrado. No arrancar es razonable cuando no existe un respaldo seguro.
+**D.** La persona obtiene una tarifa y el equipo se entera del problema. Si no se avisa, el servicio puede pasar semanas sin el modelo. Un 0 puede terminar cobrado. No arrancar es razonable cuando no existe un respaldo seguro.
 
 </details>
 
-**3.** Un modelo de tarifas tiene un MAE de 1.2 dólares en la prueba y de 4.5 en producción, desde el primer día. El entrenamiento calculó la hora en horario local. El servicio la calcula en UTC, cinco horas más tarde. ¿Cuál es la causa y cómo se corrige?
+**3.** Un modelo de tarifas se equivoca 1.2 dólares en la prueba y 4.5 en producción, desde el primer día. Al entrenar, la hora estaba en horario local. El servicio la calcula en UTC, cinco horas más tarde. ¿Cómo lo arreglas?
 
-- A) El modelo memorizó la prueba. Se regulariza y se mide otra vez con datos nuevos.
-- B) La hora es información del futuro. Se quita de las columnas del modelo.
-- C) Los viajes cambiaron desde el entrenamiento. Se reentrena el modelo con los datos del primer mes.
-- D) La hora se calcula distinto en los dos lados. Se usa la misma función en ambos.
+- A) Quito la hora, porque es un dato que no se conoce al predecir.
+- B) Uso la misma función para calcular la hora al entrenar y en el servicio.
+- C) Simplifico el modelo, porque se aprendió de memoria los datos de la prueba.
+- D) Entreno otra vez con los viajes del primer mes en producción.
 
 <details><summary>Respuesta</summary>
 
-**D.** El modelo recibe las 6 de la tarde como si fueran las 11 de la noche. No cambió el mundo ni falta regularizar: cambió el dato. Reentrenar lo escondería hasta que alguien vuelva a usar las dos versiones de la función.
+**B.** Cuando son las 6 de la tarde, el servicio le dice al modelo que son las 11 de la noche. El modelo está bien: recibe un dato equivocado. Entrenar otra vez tapa el problema hasta que alguien vuelva a calcular la hora de otra forma.
 
 </details>
 
-**4.** Cada réplica de un servicio responde en 80 milisegundos y atiende 50 peticiones por segundo. En la hora de más uso llegan 380 por segundo y las respuestas empiezan a tardar segundos. ¿Qué se necesita?
+**4.** Cada réplica de un servicio responde en 80 milisegundos y atiende 50 peticiones por segundo. En la hora de más uso llegan 380 por segundo y las respuestas empiezan a tardar segundos. ¿Cómo lo arreglas?
 
-- A) Al menos 8 réplicas detrás de un balanceador. Cada respuesta va a tardar cerca de 10 milisegundos.
-- B) Un modelo más rápido, porque agregar réplicas reparte las peticiones y no cambia lo que esperan.
-- C) Al menos 8 réplicas detrás de un balanceador. Cada respuesta va a tardar cerca de 80 milisegundos.
-- D) Una réplica con más memoria, porque las peticiones se acumulan cuando no caben en la máquina.
+- A) Con una sola réplica que tenga más memoria, para que quepan las peticiones.
+- B) Con 8 réplicas o más. Cada respuesta baja a unos 10 milisegundos.
+- C) Con un modelo más rápido. Agregar réplicas no cambia lo que se espera.
+- D) Con 8 réplicas o más. Cada respuesta vuelve a tardar unos 80 milisegundos.
 
 <details><summary>Respuesta</summary>
 
-**C.** 380 / 50 = 7.6, así que hacen falta 8, y conviene alguna más por si falla una. Las réplicas aumentan cuántas peticiones se atienden a la vez. Quitan la espera en la fila, pero no hacen más rápida la predicción.
+**D.** 380 / 50 = 7.6, así que hacen falta 8, y conviene alguna más por si falla una. Las réplicas aumentan cuántas peticiones se atienden a la vez. Quitan la espera en la fila, pero no hacen más rápida la predicción.
 
 </details>
 
-**5.** Un servicio tarda 900 milisegundos en responder. Al medir cada paso, leer el modelo del disco toma 890 y predecir toma 4. El modelo se lee en cada petición. ¿Qué cambias?
+**5.** Las pruebas de tu servicio usan un modelo falso que siempre responde 10. Comprueban que el servicio rechace los datos inválidos y que la respuesta tenga el formato correcto. Todas pasan. En producción, el modelo real responde 500 dólares para todos los viajes. ¿Por qué las pruebas no lo vieron?
 
-- A) Agrego réplicas, para que la lectura del disco se reparta entre varias máquinas.
-- B) Leo el modelo una sola vez, cuando el servicio arranca, y lo dejo en memoria.
-- C) Paso a predicciones por lotes, para que ninguna persona espere la lectura.
-- D) Entreno un modelo más simple, para que la predicción tarde 1 milisegundo.
+- A) Porque revisan el servicio, y en ellas nunca se usa el modelo real.
+- B) Porque les faltan más ejemplos de datos inválidos.
+- C) Porque se corrieron antes de publicar el servicio y no después.
+- D) Porque 500 tiene un formato distinto al que esperaba la prueba.
 
 <details><summary>Respuesta</summary>
 
-**B.** Medir antes de cambiar muestra dónde está el tiempo. Un modelo más simple ahorra 3 milisegundos de 900. Con más réplicas, cada persona sigue esperando 900.
+**A.** Con un modelo falso compruebas que el servicio recibe, valida y responde bien. No dice nada sobre lo que calcula el modelo real. Para eso hace falta otra prueba, que cargue el modelo que vas a publicar y revise que un viaje corto cueste menos que uno largo. Y en producción, el monitoreo.
 
 </details>
 
@@ -178,7 +186,7 @@ Al terminar, detén el contenedor con `docker stop alquiler`. Si responde `No su
 
 <details><summary>Respuesta</summary>
 
-**A.** El servicio genera un identificador al predecir, lo devuelve y viaja con la reserva hasta que se conoce la tarifa real. Unir por la hora cruza estimaciones con viajes ajenos, y el error que sale no es el del modelo.
+**A.** El servicio genera un identificador al predecir, lo devuelve y viaja con la reserva hasta que se conoce la tarifa real. Si unes por la hora, mezclas estimaciones con viajes de otras personas, y el error que sale no es el del modelo.
 
 </details>
 

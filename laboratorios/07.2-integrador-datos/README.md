@@ -21,7 +21,7 @@ fuente → extraer.py → lago/ → cargar.py → raw → dbt (Bronze, Silver, G
 | dbt | Un join multiplica filas | Grano, `unique` y `relationships` | 06.1 |
 | OBT | Se pierden o repiten observaciones | Comparar filas y claves antes de guardar | 06.2 |
 
-`pipeline.py` corre las etapas en orden para las fechas que le pases. Hace en tu terminal lo que hace un flow de Kestra: reintenta la extracción cuando falla la red, se detiene si una etapa falla y recibe la fecha como parámetro. Para que corra sola cada noche, se empaqueta en una imagen (03.2) y se llama desde un flow con la fecha de la ejecución (04.2).
+`pipeline.py` corre las etapas en orden, para las fechas que le digas. Hace en tu terminal lo mismo que un flow de Kestra: si falla la red, intenta otra vez, y si una etapa falla, se detiene. Para que corra sola cada noche, la pones en una imagen (03.2) y la llamas desde un flow que le pasa la fecha (04.2).
 
 ## Ejercicio 1: ventas de una tienda
 
@@ -61,86 +61,158 @@ En la misma carpeta, a partir de lo que dejaste en el ejercicio 2.
 
 Comprueba con `python3 comprobar.py 3`.
 
+## Caso de práctica
+
+Este caso es para prepararte para el examen. Junta las clases 01.1 a 07.1. Las respuestas no están en el repositorio: resuélvelo primero por tu cuenta y después lo revisamos en clase.
+
+Quipu Envíos es una empresa inventada. Sus cifras también.
+
+### La empresa
+
+Quipu Envíos entrega 40 000 paquetes al día en 14 ciudades de Ecuador y Perú. En el 9% de las entregas no hay nadie en casa, y el repartidor tiene que volver otro día. Cada segunda visita cuesta 3.50 dólares.
+
+La empresa quiere saber qué entregas van a fallar para avisarle al cliente a tiempo. Un mensaje de WhatsApp cuesta 0.05 dólares.
+
+### Los modelos
+
+El equipo probó tres. El KS mide qué tan bien separa cada uno las entregas que fallan de las que no. Va de 0 a 1, y más alto es mejor.
+
+| Modelo | Cuándo responde | Qué datos usa | KS |
+|---|---|---|---|
+| De la mañana | A las 5:00, antes de cargar los camiones | Dirección e historial del cliente | 0.38 |
+| En ruta | Mientras el camión avanza, antes de cada entrega | Lo anterior, el GPS y los mensajes que llegaron hasta ese momento | 0.46 |
+| De cierre | A las 22:00 | Todos los mensajes del día | 0.55 |
+
+### Los datos
+
+- **Pedidos.** Están en una base PostgreSQL que se llama `pedidos-db`.
+- **Eventos.** La app de cada repartidor publica lo que pasa en el tópico `eventos_ruta` de Kafka, que tiene 18 particiones. Lo leen Operaciones y Atención al Cliente.
+- **Mensajes.** Son archivos JSON con textos, audios y fotos. Su forma cambia seguido, crecen 2 TB al mes y todavía no se sabe para qué otros modelos van a servir.
+- **Direcciones.** Una API externa devuelve la ubicación de cada dirección.
+
+Finanzas consulta todas las semanas el costo de las segundas visitas, por ciudad y por mes.
+
+### El proceso de la noche
+
+Un flow de Kestra corre todos los días a la 1:00. Extrae, carga, revisa los datos, corre dbt y al final un job de Spark. El job tiene 240 particiones y cada una tarda 40 segundos en un núcleo. Cada worker tiene 8 núcleos.
+
+El proceso corre en un contenedor. En desarrollo se levanta con Docker Compose, junto con `pedidos-db`. En producción, la infraestructura se crea con Terraform.
+
+### Lo que salió mal en junio
+
+1. El 5% de las entregas no tiene mensajes. Casi siempre son de clientes molestos que bloquearon a la empresa. Ninguna otra columna dice que estaban molestos.
+2. La oficina de Lima empezó a enviar la hora local en lugar de UTC. Son cinco horas de diferencia.
+3. El equipo de la app quiere cambiar la columna `motivo` de número a texto. La usan 11 procesos.
+4. La API de direcciones respondió 503 una noche y 401 otra.
+
 ## Preguntas
 
-**1.** Un pipeline tiene cinco etapas: extraer, cargar, transformar, unir y publicar el tablero. Anoche falló la carga. Las tres etapas siguientes corrieron con los datos de ayer, y el tablero se publicó a la hora de siempre. ¿Qué es lo más grave?
+**1.** ¿Cuál de estos planes dice qué predecir y también cómo saber si sirvió?
 
-- A) Que el tablero muestra datos de ayer como si fueran de hoy, y nadie sabe que debe dudar.
-- B) Que tres etapas gastaron tiempo y dinero procesando datos que ya estaban procesados.
-- C) Que el tablero se publicó, porque habría sido mejor borrar los datos anteriores antes de empezar.
-- D) Que la carga no tenía reintentos, porque con ellos el tablero habría mostrado los datos de hoy.
+- A) Predecir qué entregas van a fallar. Sortear a quién se le escribe entre las de mayor riesgo, y comparar.
+- B) Predecir qué entregas van a fallar. Escribir a todas las de mayor riesgo y contar cuántas fallan a fin de mes.
+- C) Predecir qué clientes contestan los mensajes. Escribirles a ellos y contar cuántos contestan cada semana.
+- D) Predecir cuánto demora cada entrega. Ordenar las rutas y medir cuántos kilómetros se ahorran en un mes.
 
-<details><summary>Respuesta</summary>
+**2.** El mensaje sirve solo si llega antes de que el repartidor toque la puerta. ¿Qué modelo usas para avisar?
 
-**A.** Un tablero caído se nota y uno desactualizado no. Cada etapa debe correr solo si la anterior terminó bien, y el tablero debe mostrar la fecha de sus datos. Los reintentos ayudan solo si el error era pasajero.
+- A) El modelo de cierre, porque tiene el KS más alto.
+- B) El modelo en ruta, porque es el mejor de los que responden a tiempo.
+- C) El de la mañana, porque es el que responde primero.
+- D) Los tres, y aviso cuando los tres estén de acuerdo en que va a fallar.
 
-</details>
+**3.** Un informe dice: "El modelo en ruta nos ahorra 90 000 dólares al mes". Esa cifra es lo que costaron las segundas visitas que el modelo habría marcado a tiempo. ¿Qué corriges?
 
-**2.** El contrato rechazó el lote del martes por una columna con la unidad equivocada. El miércoles, la fuente corrigió el error y la carga funcionó. El viernes, alguien suma las ventas de la semana. ¿Qué va a encontrar?
+- A) Que está incompleta, porque hay que sumarle las segundas visitas que el modelo no marcó.
+- B) Que hay que multiplicarla por 0.46, que es el KS del modelo.
+- C) Nada, porque el modelo sí habría marcado esas entregas.
+- D) Que es lo máximo que se podría ahorrar. Falta medir cuántas entregas se salvan.
 
-- A) Que el martes tiene solo las filas correctas, porque el contrato rechaza las que tienen el error.
-- B) Que falta el martes, hasta que alguien pida ese lote corregido y lo cargue con su fecha.
-- C) Que el martes tiene las ventas del lunes, porque la tabla conserva el último lote válido.
-- D) Que el martes está incluido en el miércoles, porque la fuente envía lo que quedó pendiente.
+**4.** El modelo en ruta tiene 60% de probabilidad de que se logre construir y 80% de que sirva al negocio si funciona. Vale 90 000 dólares. El de la mañana tiene 90% y 60%, y vale 70 000. Los dos cuestan lo mismo. ¿Cuál construyes primero?
 
-<details><summary>Respuesta</summary>
+- A) El de la mañana, porque su probabilidad de éxito es de 54% y la del otro, de 48%.
+- B) El de la mañana, porque es más seguro que se logre construir.
+- C) El modelo en ruta, porque su valor esperado es de 43 200 dólares y el otro llega a 37 800.
+- D) El modelo en ruta, porque vale 90 000 dólares, y las probabilidades no cambian cuál vale más.
 
-**B.** El contrato hizo su trabajo: evitó datos malos y dejó un hueco. Recuperarlo es un paso aparte. Conviene una alerta que lo recuerde y una consulta que cuente los días cargados.
+**5.** El contenedor corre cada noche con `docker run --rm` y deja un reporte en `/app/salida`. En la mañana, el reporte no está. ¿Cómo lo conservas?
 
-</details>
+- A) Con `COPY salida/ salida/` en el Dockerfile, para que el reporte esté en la imagen.
+- B) Con un volumen o una carpeta del servidor montada en `/app/salida`.
+- C) Con un nombre fijo para el contenedor, para que Docker lo encuentre la noche siguiente.
+- D) Con `EXPOSE` en el Dockerfile, para que el archivo salga del contenedor.
 
-**3.** El pipeline guarda los archivos JSON que envía la fuente y las tablas ya transformadas. Para ahorrar 40 dólares al mes, alguien propone borrar los JSON. La fuente conserva una semana. ¿Qué riesgo asume el equipo?
+**6.** En producción, alguien borró a mano un servidor que creó Terraform. El código no cambió. Corres `terraform plan`. ¿Qué pasa?
 
-- A) Que las pruebas de dbt dejen de correr, porque leen los archivos JSON cada noche.
-- B) Que el orquestador no pueda hacer backfills de la última semana, porque necesita los JSON guardados.
-- C) Que el tablero deje de abrir, porque sus gráficos consultan los archivos originales.
-- D) Que si una transformación estaba mal, no podrá corregir los datos de más de una semana.
+- A) El plan lo crea en ese momento, porque el código es el que manda.
+- B) El plan no muestra nada, porque el código no cambió.
+- C) El plan lo quita del código, para que el archivo quede al día.
+- D) El plan propone crearlo otra vez, y todavía no cambia nada.
 
-<details><summary>Respuesta</summary>
+**7.** La API de direcciones respondió 503 una noche y 401 otra. El 503 dice que el servicio no está disponible. El 401, que la clave no sirve. ¿Cómo configuras la tarea?
 
-**D.** Las tablas ya pasaron por las reglas de hoy. Si una borraba filas por error, esas filas solo existen en los JSON. La última semana todavía se puede pedir a la fuente. El equipo tiene que decidir si 40 dólares valen ese riesgo.
+- A) Reintenta con espera creciente si es 503, y falla de inmediato con un aviso si es 401.
+- B) Reintenta cinco veces con espera creciente en los dos casos.
+- C) Reintenta sin límite si es 503, porque el servicio siempre vuelve.
+- D) Usa las direcciones de ayer en los dos casos y termina en `SUCCESS`, para no detener el proceso.
 
-</details>
+**8.** La ejecución del 10 de junio falló después de sus tres reintentos. El horario sigue activo. ¿Qué pasa el 11 de junio a la 1:00?
 
-**4.** Anoche fallaron cuatro etapas de cuatro pipelines distintos. ¿En cuál tiene sentido configurar cinco reintentos con espera creciente?
+- A) Corre primero la del 10 y, si termina bien, la del 11.
+- B) Corre la del 11 y carga también los datos del 10.
+- C) No corre nada, hasta que alguien marque el error como resuelto.
+- D) Corre la del 11, y el 10 queda pendiente hasta que alguien lo ejecute otra vez.
 
-- A) La carga, porque una columna llegó con un valor que no cumple el contrato.
-- B) La transformación, porque la prueba `unique` encontró identificadores repetidos.
-- C) La extracción, porque la API respondió que el servicio no estaba disponible.
-- D) La tabla final, porque tiene más filas que la tabla de ventas de la que sale.
+**9.** El KS de 0.55 del modelo de cierre se midió solo con las entregas que sí tienen mensajes. ¿Qué piensas de ese número?
 
-<details><summary>Respuesta</summary>
+- A) Que es correcto, porque un 5% no alcanza para cambiarlo.
+- B) Que con todas las entregas va a ser más alto, porque habrá más datos.
+- C) Que puede ser más bajo, porque faltan los clientes más difíciles.
+- D) Que se puede comparar con el del modelo de la mañana, que se midió con todas.
 
-**C.** Un servicio caído puede volver en unos minutos. Las otras tres fallas están en los datos o en el código: al repetirlas, el resultado es el mismo.
+**10.** Para que lo de Lima y lo de `motivo` no se repita, los equipos van a escribir un contrato de datos para los eventos. ¿Cuál de estas opciones es un contrato?
 
-</details>
+- A) Un documento que explica las columnas de la app, para que cada equipo lo consulte cuando tenga una duda.
+- B) Un acuerdo con versiones que dice qué columnas llegan, qué significan y en qué unidad, y que se revisa en cada carga.
+- C) Una lista con el tipo de cada columna, que rechaza los eventos que llegan con un tipo distinto.
+- D) Unas pruebas de dbt en cada equipo, que avisan después de la carga si algo no se parece a lo esperado.
 
-**5.** Una tabla de viajes tiene 10 000 filas, cada una con un `viaje_id` distinto. Después de unirla con zonas y tarifas, la tabla final también tiene 10 000 filas, pero solo 9950 `viaje_id` distintos. ¿Qué pasó?
+**11.** `stg_entregas` tiene una fila por entrega. `fct_entregas` le agrega los mensajes, uniendo por cliente, y ahora el costo total sube 12%. ¿Qué haces?
 
-- A) Un join perdió 50 viajes y otro repitió filas en la misma cantidad, así que el total no lo muestra.
-- B) El join perdió 50 viajes y agregó 50 filas vacías para mantener el total.
-- C) La tabla de viajes tenía 50 identificadores repetidos, y el join los hizo visibles.
-- D) El join está bien: el número de filas es igual, y la diferencia se debe a viajes con la zona vacía.
+- A) Dejo una sola fila de mensajes por entrega antes de unir.
+- B) Pongo `SELECT DISTINCT` al final de `fct_entregas`.
+- C) Quito la prueba `unique`, que ya se cumplió en `stg_entregas`.
+- D) Divido el costo total para 1.12.
 
-<details><summary>Respuesta</summary>
+**12.** El historial de entregas ya no cabe en la memoria de una máquina. Alguien propone comprar una más grande y seguir con pandas, leyendo el archivo por partes. ¿Qué argumento es el más fuerte a favor de Spark?
 
-**A.** Contar filas no alcanza, porque una pérdida y una repetición se compensan. Por eso se cuentan también las claves distintas antes y después. La tabla de viajes no puede ser la causa: tenía 10 000 identificadores distintos.
+- A) Que pandas no puede leer un archivo por partes, así que la propuesta no funciona.
+- B) Que carga todo el historial en la memoria de cada máquina, y así nunca lee del disco.
+- C) Que reparte las particiones entre varias máquinas, y si los datos crecen agregas otra.
+- D) Que calcula cada paso apenas lo escribes, y así encuentra los errores antes.
 
-</details>
+**13.** El job tiene que terminar en 4 minutos. ¿Cuántos workers necesitas, como mínimo?
 
-**6.** La fuente empezó a enviar la duración de los viajes en minutos. Antes la enviaba en segundos. El tipo de dato es el mismo y no hay vacíos. El equipo puede poner un control en cualquier etapa. ¿Dónde conviene?
+- A) 3
+- B) 5
+- C) 8
+- D) 30
 
-- A) En el tablero, con una nota que pida avisar si un viaje parece demasiado corto.
-- B) En la tabla final, con una prueba que compare el número de filas con la tabla de viajes.
-- C) En la transformación, con una prueba `not_null` sobre la duración de cada viaje.
-- D) En la carga, con un rango esperado para la duración promedio de los viajes.
+**14.** Un cliente escribe "no estoy en casa" a las 10:01. Por un problema de red, el mensaje llega a las 10:06, después de otros de las 10:04. Quieres saber qué pasaba a las 10:01. ¿Qué haces?
 
-<details><summary>Respuesta</summary>
+- A) Agrupo por la hora en que llegó, que es la que el sistema conoce con seguridad.
+- B) Agrupo por la hora en que se escribió, y decido cuánto espero a los tardíos.
+- C) Descarto los mensajes que llegan después de otros más recientes.
+- D) Cambio su hora a las 10:06, para que los mensajes queden en orden.
 
-**D.** Mientras más tarde se detecta, más tablas hay que corregir. El número de filas no cambió y no hay vacíos, así que esas dos pruebas pasan sin avisar.
+**15.** ¿Qué diseño cubre lo que Quipu Envíos necesita?
 
-</details>
+- A) Kafka para avisar en ruta y un lake para los datos crudos. Cada noche, Kestra corre dbt y Spark y deja listas las tablas.
+- B) Kafka para todo, también para el reporte de Finanzas. Así los datos están siempre al día y no hace falta un orquestador.
+- C) Un proceso cada noche para todo, también para avisar en ruta. Es más simple y más barato de mantener.
+- D) Todo en el warehouse, con los mensajes convertidos en columnas. Los archivos originales se borran para ahorrar espacio.
 
 ## Entrega
 
-La carpeta `bicicletas/` con los siete `TODO` resueltos y la salida de `comprobar.py 2` y `comprobar.py 3` en el mensaje del pull request. Las carpetas `lago/` y `salida/` y el archivo `.duckdb` no se suben. Hoy vence el [PSet 2](../../psets/pset-02/README.md).
+- `caso-practica.md`, con la letra que elegiste en cada una de las 15 preguntas y una línea que diga por qué.
+- La carpeta `bicicletas/` con los siete `TODO` resueltos y la salida de `comprobar.py 2` y `comprobar.py 3` en el mensaje del pull request. Las carpetas `lago/` y `salida/` y el archivo `.duckdb` no se suben. Hoy vence el [PSet 2](../../psets/pset-02/README.md).

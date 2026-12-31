@@ -21,12 +21,12 @@
 | Si falla | Se vuelve a correr antes de usarlo | El usuario lo nota en el acto |
 | Costo | Bajo: la máquina se enciende y se apaga | Un servicio encendido todo el tiempo |
 
-De las cuatro preguntas de la clase (cuánto puede esperar la decisión, si conoces los casos, si las features existen antes y qué pagas), dos suelen decidir: ¿conoces los casos con anticipación?, ¿la predicción pierde valor si tiene horas de vieja? Si los conoces y no pierde valor, usa lotes. Es más simple y más barato.
+Para escoger, casi siempre alcanza con dos preguntas. ¿Sabes de antemano para quién vas a predecir? ¿La predicción sigue sirviendo si la calculaste hace unas horas? Si las dos respuestas son sí, usa lotes, que es más simple y más barato.
 
 ### Proceso por lotes
 
 - **Idempotencia:** si corres dos veces el mismo lote, el resultado es el mismo. No se duplican filas.
-- **Linaje:** cada predicción dice qué modelo la produjo y de qué lote es. Cuando alguien reclama una tarifa, sabes de dónde salió.
+- **Linaje:** cada predicción guarda qué modelo la calculó y en qué lote. Si alguien reclama por una tarifa, sabes de dónde salió.
 - **Resumen:** cuántas filas entraron, cuántas salieron y cuántas pasan el umbral. Si hoy pasa el 40% y ayer pasó el 9%, no se usa el lote hasta saber por qué.
 
 ### Pruebas
@@ -36,12 +36,13 @@ De las cuatro preguntas de la clase (cuánto puede esperar la decisión, si cono
 | Código | La forma de la salida | Una fila por viaje, en el mismo orden |
 | Linaje | De dónde salió cada fila | Todas llevan la versión del modelo |
 | Comportamiento | Que el modelo responda con sentido | Diez kilómetros más cuestan más |
+| Disponibilidad | Que cada columna exista al predecir | Falla si alguien agrega la propina, que se conoce al final |
 
-Una métrica promedio no ve un error de comportamiento. Un modelo con buen MAE puede cobrar menos por un viaje más largo en una zona.
+El error promedio no muestra si el modelo se comporta mal en algunos casos. Un modelo con buen MAE puede cobrar menos por un viaje más largo.
 
 ### Integración continua
 
-En cada `push`, GitHub Actions crea una máquina limpia, instala las librerías y corre las pruebas. Si alguna falla, el commit queda marcado y el cambio no entra a la rama principal. "En mi máquina funciona" deja de ser una respuesta.
+En cada `push`, GitHub Actions crea una máquina limpia, instala las librerías y corre las pruebas. Si alguna falla, el commit queda marcado en rojo y el cambio no debería entrar a la rama principal. Así sabes que el código funciona también fuera de tu máquina.
 
 ### Publicar un modelo nuevo
 
@@ -99,81 +100,81 @@ python comprobar.py
 
 ## Preguntas
 
-**1.** Una aseguradora calcula cada mes la probabilidad de que un cliente cancele su póliza. Un equipo llama a los de mayor riesgo durante la semana siguiente. Alguien propone un servicio en línea para tener la probabilidad siempre actualizada. ¿Qué recomiendas?
+**1.** Una aseguradora calcula una vez al mes la probabilidad de que cada cliente cancele. Durante la semana siguiente, un equipo llama a los de mayor riesgo. Alguien propone un servicio en línea, para tener la probabilidad siempre actualizada. ¿Vale la pena?
 
-- A) Un proceso por lotes una vez al mes: los clientes se conocen de antemano y la llamada ocurre días después.
-- B) Un proceso por lotes cada hora: es más barato que el servicio y la probabilidad es casi actual.
-- C) Un servicio en línea que se consulta en cada llamada: el operador ve la probabilidad de ese momento.
-- D) Un servicio en línea: un cliente puede cancelar cualquier día, y la probabilidad del mes ya no sirve.
+- A) Sí, porque el operador necesita la probabilidad exacta en el momento de llamar.
+- B) No, pero hay que calcularla cada hora, que es más barato que un servicio en línea.
+- C) Sí, porque un cliente puede cancelar cualquier día.
+- D) No. Con calcularla una vez al mes alcanza, porque las llamadas se hacen días después.
 
 <details><summary>Respuesta</summary>
 
-**A.** Nadie espera la respuesta y una probabilidad de hace unos días lleva a la misma llamada. Un servicio encendido todo el mes cuesta más y hay que vigilarlo. Calcular cada hora tampoco cambia a quién se llama.
+**D.** Nadie está esperando la respuesta, y una probabilidad de hace tres días lleva a la misma llamada. Un servicio encendido todo el mes cuesta más y hay que vigilarlo.
 
 </details>
 
-**2.** Una pasarela de pagos decide si acepta un pago antes de que el cliente vea la confirmación. El modelo usa el monto, el comercio y cuántos pagos hizo esa tarjeta en los últimos 90 días. ¿Qué diseño conviene?
+**2.** Un modelo decide si acepta un pago mientras el cliente espera. Usa tres datos: el monto, el comercio y cuántos pagos hizo esa tarjeta en los últimos 90 días. ¿Qué parte se puede calcular la noche anterior?
 
-- A) Calcular todo en línea, incluida la cuenta de los pagos de 90 días, para que ningún dato sea de ayer.
-- B) Calcular el historial de 90 días por lotes cada noche, y la predicción en línea con cada pago.
-- C) Calcular la predicción por lotes cada noche para todas las tarjetas, y consultarla cuando llegue el pago.
-- D) Calcular la predicción por lotes cada minuto, con los pagos que llegaron desde el lote anterior.
+- A) Nada, porque todos los datos tienen que ser de este momento.
+- B) Los pagos de los últimos 90 días de cada tarjeta.
+- C) El monto y el comercio, que casi siempre son los mismos.
+- D) La predicción completa de cada tarjeta.
 
 <details><summary>Respuesta</summary>
 
-**B.** El monto y el comercio no se conocen hasta que alguien paga, así que la predicción tiene que ser en línea. Contar 90 días de pagos en ese momento agrega espera y casi no cambia desde anoche. Si hay que ver los pagos de la última hora, se agrega ese dato aparte.
+**B.** Nadie sabe el monto ni el comercio hasta que el cliente paga, así que la predicción se hace en ese momento. Contar 90 días de pagos tarda, y casi no cambia desde anoche. Esa cuenta se deja lista.
 
 </details>
 
-**3.** El proceso nocturno guarda 1000 predicciones. Anoche falló cuando había escrito 500. Lo corres otra vez, termina bien y la tabla queda con 1500 filas. ¿Qué cambio corrige la causa?
+**3.** Un modelo estima cuánto va a demorar un envío antes de que salga de la bodega. Un compañero agrega la columna `hora_de_entrega`. El error baja a la mitad y todas las pruebas automáticas pasan. ¿Qué prueba falta?
 
-- A) Que la consulta que lee la tabla quite las filas repetidas antes de usar las predicciones.
-- B) Que el proceso continúe desde la fila 501, guardando hasta dónde llegó en cada corrida.
-- C) Que el proceso tenga reintentos automáticos, para que nadie tenga que correrlo a mano.
-- D) Que cada corrida borre las filas de su lote antes de escribir las nuevas.
+- A) Una que falle si el error del modelo sube frente a la versión anterior.
+- B) Una que falle si la demora estimada es negativa.
+- C) Una que falle si el servicio tarda más de un segundo en responder.
+- D) Una que falle si el modelo usa una columna que todavía no existe al predecir.
 
 <details><summary>Respuesta</summary>
 
-**D.** Con reintentos, el proceso duplicaría filas sin que nadie lo vea. Quitar las repetidas al leer obliga a que todos lo recuerden. Continuar desde la fila 501 funciona hasta que el lote cambie de orden o de tamaño.
+**D.** La hora de entrega se conoce al final, así que contiene la respuesta. En la bodega esa columna va a estar vacía. La prueba compara las columnas del modelo con la lista de las que se conocen antes de salir. Las otras tres pasan: el error bajó, la demora es positiva y el servicio responde.
 
 </details>
 
-**4.** Un modelo de precios de casas tiene el mejor MAE del equipo. Alguien prueba la misma casa con un cuarto más y el precio estimado baja 8000 dólares. ¿Qué prueba habría detenido este modelo antes de publicarlo?
+**4.** Un modelo que estima precios de casas tiene el menor error del equipo. Pero alguien prueba la misma casa con un cuarto más, y el precio baja 8000 dólares. ¿Qué prueba habría encontrado este problema antes de publicarlo?
 
-- A) Una que compruebe que el precio estimado sea siempre un número positivo.
-- B) Una que compruebe que el modelo carga y responde con todas las columnas.
-- C) Una que cambie solo el número de cuartos y falle si el precio baja.
-- D) Una que compare el MAE con el de la línea base y falle si es mayor.
+- A) Una que revise que el modelo cargue y responda.
+- B) Una que revise que el precio siempre sea mayor que cero.
+- C) Una que agregue un cuarto a una casa y falle si el precio baja.
+- D) Una que compare el error del modelo con el de la línea base.
 
 <details><summary>Respuesta</summary>
 
-**C.** El MAE es un promedio y puede ser bajo aunque el modelo se comporte mal en algunos casos. La prueba de comportamiento revisa una regla que el negocio da por cierta. Conviene escribir varias: más área, más antigüedad, mejor zona.
+**C.** El error es un promedio, y puede ser bajo aunque el modelo se comporte mal en algunos casos. Esa prueba revisa algo que en el negocio siempre se cumple. Se llama prueba de comportamiento.
 
 </details>
 
-**5.** Un banco quiere cambiar su modelo de fraude. El nuevo ganó con datos históricos, pero nadie lo ha visto con pagos reales. Un error del modelo bloquea la tarjeta de un cliente. ¿Cuál es el primer paso?
+**5.** Un banco quiere cambiar su modelo de fraude. El nuevo fue mejor con datos del pasado, pero nadie lo ha probado con pagos de hoy. Si se equivoca, le bloquea la tarjeta a un cliente. ¿Qué haces primero?
 
-- A) Enviar al nuevo el 5% de los clientes, y volver al actual si alguno reclama.
-- B) Cambiar todo de una vez en la madrugada, y tener listo el modelo actual para volver.
-- C) Enviar al nuevo la mitad de los clientes durante un mes, y comparar cuántas tarjetas bloquea cada uno.
-- D) Correr el nuevo en paralelo con pagos reales, y que siga decidiendo el actual.
+- A) Cambio todo de una vez en la madrugada, con el actual listo para volver.
+- B) Le mando los pagos al nuevo también, pero sigue decidiendo el actual.
+- C) Le paso al nuevo el 5% de los clientes, y vuelvo al actual si alguien reclama.
+- D) Le paso al nuevo la mitad de los clientes durante un mes, y comparo.
 
 <details><summary>Respuesta</summary>
 
-**D.** Eso es un despliegue en shadow: el modelo ve casos reales y ningún cliente sufre sus errores. El segundo paso puede ser un canary con el 5%. Medir si cambia el resultado del negocio necesita una prueba A/B, y conviene hacerla cuando ya se sabe que el modelo funciona.
+**B.** Eso se llama shadow: guardas lo que el nuevo habría decidido, y ningún cliente sufre sus errores. El segundo paso puede ser un canary con el 5%. Medir si cambia el resultado del negocio necesita una prueba A/B, y conviene hacerla cuando ya se sabe que el modelo funciona.
 
 </details>
 
-**6.** Un cliente reclama por una tarifa que recibió hace tres semanas. Desde entonces el modelo cambió dos veces. ¿Qué tenía que guardar el sistema para poder explicarla?
+**6.** Un cliente reclama por una tarifa que recibió hace tres semanas. Desde entonces el modelo cambió dos veces. ¿Qué tenías que haber guardado para poder explicársela?
 
-- A) La fecha en que se publicó cada versión, para deducir cuál estaba activa cuando se calculó.
-- B) Con cada predicción, los datos que recibió el modelo, la versión que respondió y la fecha.
-- C) El MAE de cada versión, para saber qué tan confiable era la que estaba activa ese día.
-- D) Las tres versiones del modelo, para estimar otra vez el viaje con cada una y ver cuál coincide.
+- A) Las tres versiones del modelo, para estimar otra vez el viaje con cada una y ver cuál coincide.
+- B) El MAE de cada versión, para saber qué tan confiable era la que estaba activa ese día.
+- C) Con cada predicción, los datos que recibió el modelo, la versión que respondió y la fecha.
+- D) La fecha en que se publicó cada versión, para deducir cuál estaba activa cuando se calculó.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con esos tres datos se repite el cálculo exacto. La fecha de publicación no alcanza si hubo un canary o si una réplica no se reinició: ese día podían responder dos versiones.
+**C.** Con esos tres datos se repite el cálculo exacto. La fecha de publicación no alcanza si hubo un canary o si una réplica no se reinició: ese día podían responder dos versiones.
 
 </details>
 

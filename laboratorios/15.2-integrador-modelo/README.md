@@ -23,7 +23,7 @@ Dos hoteles de Portugal, uno de ciudad y uno de playa. Cada lunes, el área de i
 |---|---|---|
 | Entrenamiento | Hasta diciembre de 2016 | Ajustar los modelos |
 | Validación | Enero a abril de 2017 | Umbral y selección |
-| Producción | Mayo a agosto de 2017 | Hace de futuro. No se toca hasta el monitoreo |
+| Producción | Mayo a agosto de 2017 | Representa el futuro. No se usa hasta el paso de monitoreo |
 
 ### Decisión de cada mes
 
@@ -67,7 +67,7 @@ python puntuar.py 2017-08-07
 python monitorear.py
 ```
 
-Un costo de 0 euros y un recall de 1 no son una buena noticia.
+Si sale un costo de 0 euros y un recall de 1, algo está mal: ningún modelo acierta siempre.
 
 1. En `comun.py`, quita la columna que se conoce después (`TODO 1`).
 2. En `entrenar.py`, elige el umbral por costo (`TODO 2`) y exige que el intervalo esté sobre cero (`TODO 3`). Vuelve a entrenar.
@@ -112,86 +112,171 @@ python monitorear.py
 python comprobar.py
 ```
 
+## Caso de práctica
+
+Este caso es para prepararte para el examen. Junta todo el curso, sobre todo las clases 08.2 a 15.1. Las respuestas no están en el repositorio: resuélvelo primero por tu cuenta y después lo revisamos en clase.
+
+Rueda Crédito es una empresa inventada. Sus cifras también.
+
+### La empresa
+
+Rueda Crédito financia motos en 60 tiendas de Ecuador y Colombia. El cliente elige la moto, llena una solicitud y espera la respuesta en la tienda. El servicio tiene 300 milisegundos para responder.
+
+Un **impago** es un cliente que dejó de pagar durante los seis primeros meses. El modelo estima la probabilidad de impago. Si es igual o mayor que el umbral, la solicitud se rechaza.
+
+Aprobar a alguien que no paga cuesta 900 dólares. Rechazar a alguien que sí iba a pagar cuesta 150, que es la ganancia que se pierde.
+
+Antes del modelo se usaba una **regla**: rechazar a quien gana menos de 500 dólares o lleva menos de seis meses en su trabajo. Si el modelo se apaga, vuelve la regla.
+
+### Los datos
+
+Hay 400 000 créditos aprobados entre 2022 y 2025, y el 10% terminó en impago. De las solicitudes rechazadas no se sabe qué habría pasado.
+
+| Cuándo se conoce | Columnas |
+|---|---|
+| Al llenar la solicitud | Ingreso, tipo de trabajo, meses en el trabajo, historial de compras en la tienda, edad, ciudad, tienda, marca y precio de la moto, cuota mensual, monto de entrada |
+| Después de aprobar | Días de atraso, llamadas de cobranza, valor al que se revendió la moto |
+
+### Los modelos
+
+Se entrenaron con los créditos de 2022 a 2024 y se probaron con 10 000 créditos de 2025: 1000 impagos y 9000 buenos pagadores. El costo es por solicitud y cuenta los dos errores.
+
+| Modelo | Costo en entrenamiento | Costo en prueba | Tiempo de respuesta |
+|---|---|---|---|
+| Aprobar a todos | 90.0 | 90.0 | |
+| Regla | 82.0 | 81.0 | Menos de 1 ms |
+| Regresión logística | 58.0 | 59.0 | 3 ms |
+| Árbol sin límite | 0.0 | 85.0 | 1 ms |
+| Bosque aleatorio | 12.0 | 55.0 | 40 ms |
+| Gradient boosting | 50.0 | 52.8 | 5 ms |
+| Red neuronal | 48.0 | 54.0 | 4 ms |
+| LLM con 20 ejemplos en el prompt | | 61.0, con 300 solicitudes | 2100 ms |
+
+Esto pasa con el gradient boosting en las 10 000 solicitudes de prueba, según el umbral:
+
+| Umbral | Impagos rechazados | Impagos aprobados | Buenos rechazados | Buenos aprobados |
+|---|---|---|---|---|
+| 0.10 | 850 | 150 | 3600 | 5400 |
+| 0.15 | 730 | 270 | 1900 | 7100 |
+| 0.20 | 600 | 400 | 1200 | 7800 |
+| 0.30 | 380 | 620 | 500 | 8500 |
+| 0.50 | 140 | 860 | 90 | 8910 |
+| Regla | 350 | 650 | 1500 | 7500 |
+
+### En producción
+
+El servicio corre en tres réplicas. Cada una carga, al arrancar, la versión que tiene el alias `champion` en MLflow. Cada respuesta se guarda con un identificador, los datos que llegaron, la versión del modelo y la decisión.
+
+Un impago se confirma cuando pasan seis meses. Por eso un mes está maduro seis meses después de terminar. Para medir los dos errores en producción, la empresa aprueba al azar una pequeña parte de las solicitudes que el modelo rechazaría.
+
 ## Preguntas
 
-**1.** Un modelo predice qué citas médicas se van a cancelar. Su AUC es de 1.00. Entre sus columnas están los días que faltan para la cita, la especialidad y el motivo de cancelación. ¿Qué haces?
+**1.** En 900 solicitudes el ingreso es 0. El ingreso más bajo de los demás es 180. Las tiendas confirman que escriben 0 cuando el cliente no quiere decirlo. ¿Qué haces?
 
-- A) Limito la profundidad de los árboles, porque un AUC de 1.00 muestra que el modelo memorizó.
-- B) Quito los días que faltan para la cita y mido otra vez, porque cambian cada día.
-- C) Quito el motivo de cancelación y mido otra vez, porque solo existe si la cita ya se canceló.
-- D) Lo publico, porque el AUC se midió con citas que el modelo no había visto.
+- A) Lo lleno con la mediana del entrenamiento, y agrego una columna que lo marca.
+- B) Lo cambio por 180, que es el ingreso más bajo que existe.
+- C) Lo dejo en 0, porque el modelo puede aprender por su cuenta que ese valor es raro.
+- D) Quito esas 900 solicitudes, porque son pocas.
 
-<details><summary>Respuesta</summary>
+**2.** Alguien cambia cada tienda por su porcentaje de impago, calculado con todos los créditos de 2022 a 2025. Después separa 2025 para probar, y el costo baja 18%. ¿Cómo repites la prueba sin fuga?
 
-**C.** Un resultado perfecto casi siempre es una fuga. La columna está llena solo en las citas canceladas, así que contiene la respuesta. Si el modelo solo hubiera memorizado, el AUC con citas nuevas sería bajo.
+- A) Uso los créditos de 2022 a 2024 para esas filas, contando la propia fila, y los de 2025 para la prueba.
+- B) Uso los créditos de todos los años, y calculo la escala solo con el entrenamiento.
+- C) Quito las tiendas con pocos créditos, que son las que hacen bajar el costo.
+- D) Cada fila usa los créditos anteriores que ya estaban confirmados, y 2025 usa el porcentaje de 2022 a 2024.
 
-</details>
+**3.** La empresa empieza a recuperar y revender las motos, y aprobar a alguien que no paga pasa a costar 500 dólares. Rechazar a un buen pagador sigue costando 150. ¿Qué umbral conviene ahora?
 
-**2.** Un hotel elige entre dos modelos de cancelación. El boosting tiene un AUC de 0.86 y la logística, de 0.84. La diferencia de costo por reserva, boosting menos logística, tiene un intervalo del 95% de −0.7 a 0.6 euros. ¿Cuál registras como champion?
+- A) 0.10
+- B) 0.15
+- C) 0.20
+- D) 0.30
 
-- A) El boosting: ordena mejor las reservas, y con más datos esa ventaja va a bajar el costo.
-- B) Ninguno, hasta tener datos suficientes para que uno gane en las dos métricas.
-- C) El boosting: el intervalo llega a −0.7, así que puede ahorrar más de lo que puede perder.
-- D) La logística: el costo no se distingue y es más simple de explicar y de mantener.
+**4.** Usas el umbral 0.15. Un positivo es una solicitud que el modelo rechaza. ¿Cuáles son la precisión y el recall?
 
-<details><summary>Respuesta</summary>
+- A) Precisión de 73% y recall de 27.8%.
+- B) Precisión de 78.3% y recall de 73%.
+- C) Precisión de 27.8% y recall de 78.9%.
+- D) Precisión de 27.8% y recall de 73%.
 
-**D.** El hotel decide con el costo, y ahí hay un empate. Dos puntos de AUC que no cambian el costo no justifican un modelo más difícil de mantener. Esperar tampoco es gratis: mientras tanto el hotel sigue sin modelo.
+**5.** Un compañero propone el umbral 0.50 porque tiene la mejor exactitud de la tabla. ¿Qué le muestras?
 
-</details>
+- A) Que acierta 90.5% y tiene razón, porque aprobar a todos acierta 90%.
+- B) Que acierta 90.5%, pero cuesta 787 500 dólares, y el de 0.15 cuesta 528 000.
+- C) Que su exactitud es de 89.1%, menor que la de aprobar a todos.
+- D) Que la exactitud del 0.15 es más alta, si se cuentan solo los clientes que no pagaron.
 
-**3.** El modelo del hotel usa los días de anticipación con que se hace la reserva. En julio, su PSI contra todo el año anterior es de 0.6. Contra julio del año anterior es de 0.004. ¿Qué concluyes?
+**6.** Vas a presentar el cambio de la regla al modelo con umbral 0.15. ¿Qué le dices a la gerencia?
 
-- A) Que el PSI no sirve aquí: da dos valores distintos para la misma columna.
-- B) Que es la temporada: este julio se parece al del año anterior.
-- C) Que hay deriva: un PSI de 0.6 supera cualquier límite, y conviene reentrenar en julio.
-- D) Que hay deriva desde hace un año: por eso los dos julios se parecen y el resto no.
+- A) Que el costo baja de 810 000 a 528 000 dólares por cada 10 000 solicitudes, y que el rechazo de buenos pagadores sube de 16.7% a 21.1%.
+- B) Que el costo baja de 810 000 a 528 000 dólares por cada 10 000 solicitudes, y que el rechazo de buenos pagadores baja de 21.1% a 16.7%.
+- C) Que el recall sube de 35% a 73%, y que la precisión es de 27.8%.
+- D) Que los impagos aprobados bajan de 650 a 270, y dejo lo demás para el informe técnico.
 
-<details><summary>Respuesta</summary>
+**7.** El próximo año la empresa abre en Perú, y no tiene ningún crédito de ese país. ¿Cómo estimas qué tan bien va a funcionar el modelo ahí?
 
-**B.** El PSI siempre compara con una referencia, y aquí cambia la referencia. Contra el año entero, cada verano parece una deriva. La pregunta útil es si este julio es distinto de un julio normal.
+- A) Mezclo los dos países al azar, y mido con el 20% de los créditos.
+- B) Entreno con los años anteriores, y mido con los últimos meses de los dos países.
+- C) Entreno con un país y mido en el otro, para ver cuánto empeora en un lugar que no vio.
+- D) Uso el costo de 52.8 de la tabla, porque se midió con créditos nuevos.
 
-</details>
+**8.** Un gerente quiere usar el LLM, porque explica cada decisión con un texto. ¿Qué le respondes?
 
-**4.** El lote del lunes, a las 6:00, puntuó las reservas de la semana con una versión que tiene un error. A las 10:00 mueves el alias a la versión anterior. ¿Está resuelto?
+- A) Que cuesta 61, menos que la regla, y que podemos publicarlo mientras lo hacemos más rápido.
+- B) Que tarda siete veces más de lo permitido, y que se midió con otras solicitudes.
+- C) Que con más ejemplos en el prompt va a costar menos que el boosting.
+- D) Que su explicación demuestra por qué decidió, y que eso vale más que el tiempo.
 
-- A) No: hay que reentrenar la versión anterior con los datos del lunes antes de usarla.
-- B) Sí: el alias apunta a la versión anterior y el hotel ya recibe las predicciones correctas.
-- C) No: las predicciones de las 6:00 siguen guardadas. Hay que puntuar otra vez la semana.
-- D) Sí, desde el próximo lunes: hasta entonces conviene no tocar las predicciones de la semana.
+**9.** El modelo usa el historial de compras del cliente, que se actualiza una vez al día, y los datos de la solicitud, que se llenan en la tienda. ¿Cómo organizas el cálculo?
 
-<details><summary>Respuesta</summary>
+- A) Calculo cada noche la probabilidad de todos los clientes, y la leo en la tienda.
+- B) Calculo todo cuando llega la solicitud, también el historial.
+- C) Calculo la probabilidad cada minuto para las solicitudes que estén abiertas.
+- D) Calculo el historial cada noche, y la probabilidad cuando llega la solicitud.
 
-**C.** En un proceso por lotes, el alias solo cambia los lotes que vienen. El hotel está decidiendo con la tabla de las 6:00. Al repetir el lote tiene que reemplazar esas filas, no agregar otras.
+**10.** El modelo nuevo rechaza a demasiada gente. Mueves el alias `champion` a la versión anterior. ¿Qué falta para que el cambio llegue a todas las tiendas?
 
-</details>
+- A) Reiniciar las tres réplicas, y comprobar qué versión responde cada una.
+- B) Reiniciar la réplica que tiene más rechazos.
+- C) Borrar la versión nueva de MLflow.
+- D) Nada, porque las réplicas leen el alias cada vez que llega una solicitud.
 
-**5.** En agosto, el modelo le costó al hotel 110 000 euros. Sin modelo habría costado 112 000. El recall cayó al 70% del que tenía en validación. El criterio dice: ajustar si el recall baja del 85% del de validación, y retirar si el modelo cuesta igual o más que no usarlo. ¿Qué decides?
+**11.** Una persona puede pedir varios créditos, y cada solicitud se puede calcular varias veces antes de decidir. ¿Cómo unes un impago con la predicción que lo aprobó?
 
-- A) Esperar a septiembre: un solo mes no alcanza para tomar ninguna de las dos decisiones.
-- B) Ajustar: todavía ahorra 2000 euros, y el recall ya pasó el límite que pide actuar.
-- C) Retirar: el ahorro es de solo 2000 euros, y en septiembre puede ser negativo.
-- D) Mantener: el modelo sigue costando menos que no usarlo, que es lo que importa.
+- A) Con la cédula, y tomo la primera predicción de esa persona.
+- B) Con el identificador de la predicción final, que se guarda junto con el crédito.
+- C) Con la fecha, y tomo la predicción más cercana al día del crédito.
+- D) Con la tienda y el mes, y comparo los totales.
 
-<details><summary>Respuesta</summary>
+**12.** El modelo rechaza cerca del 22% de las solicitudes. En los primeros diez días de junio rechazó el 7%. El servicio responde rápido, y el PSI de cada columna es bajo. ¿Qué revisas primero?
 
-**B.** El criterio se escribió antes para no discutirlo con la presión del momento. No se cumple la condición de retiro y sí la de ajuste. Que falten 2000 euros para llegar al límite es la razón para empezar hoy.
+- A) Los impagos de junio, para saber si el modelo se equivoca más.
+- B) La memoria de las tres réplicas, que puede estar llena.
+- C) La versión del modelo, el umbral y el código que calcula las columnas.
+- D) Nada, porque el PSI es bajo y eso dice que todo está bien.
 
-</details>
+**13.** De las solicitudes a las que el modelo les da entre 10% y 15% de riesgo, antes no pagaba el 12%, y ahora no paga el 21%. El PSI de las columnas es bajo. ¿Qué está pasando?
 
-**6.** El hotel acepta más reservas que habitaciones porque el modelo estima cuántas se van a cancelar. A veces se equivoca y hay que enviar a un huésped a otro hotel. Quieres saber si eso afecta más a los huéspedes de algún país. ¿Qué proporción calculas para cada país?
+- A) Están llegando clientes distintos, y hay que cambiar la escala de las columnas.
+- B) El modelo sigue calibrado, porque el PSI no cambió.
+- C) El modelo ya no separa a los clientes en ningún grupo.
+- D) En ese grupo el riesgo real es mayor que el que dice el modelo.
 
-- A) Huéspedes enviados a otro hotel, divididos para los que llegaron a hospedarse.
-- B) Huéspedes enviados a otro hotel, divididos para todas las reservas de ese país.
-- C) Reservas canceladas, divididas para todas las reservas de ese país.
-- D) Huéspedes enviados a otro hotel, divididos para el total de enviados a otro hotel.
+**14.** En todo el país, el modelo rechaza al 21% de los buenos pagadores. La empresa revisa una ciudad si ahí rechaza a más de 1.5 veces ese porcentaje, y si tiene por lo menos 200 buenos pagadores. En Loja son 1500 y rechaza al 35%. En Galápagos son 22 y rechaza al 45%. En Manta son 2100 y rechaza al 24%. ¿Qué ciudades se revisan?
 
-<details><summary>Respuesta</summary>
+- A) Loja y Galápagos.
+- B) Loja y Manta.
+- C) Solo Loja.
+- D) Las tres.
 
-**A.** El daño es llegar y no tener habitación, así que solo cuentan los que llegaron. Si incluyes las canceladas, un país con muchas cancelaciones parece menos afectado. Dividir para el total de enviados muestra de dónde son, no qué riesgo tenía cada uno.
+**15.** El criterio de retirada dice: "Si el modelo cuesta más de 81 dólares por solicitud en dos meses maduros seguidos, el equipo de datos lo apaga y avisa a Riesgo". ¿Qué le falta?
 
-</details>
+- A) Desde qué costo se apaga, y con cuáles de los meses se tiene que medir.
+- B) Qué se usa mientras está apagado, y cuándo se vuelve a encender.
+- C) Quién lo apaga, y a quién se le avisa.
+- D) Cuántos meses seguidos tiene que pasar.
 
 ## Entrega
 
-La carpeta `playa/` con tu código, `decision.md`, `monitoreo.csv` y `costo.png`. El archivo `playa.duckdb` no se sube. Hoy vence el [PSet 4](../../psets/pset-04/README.md).
+- `caso-practica.md`, con la letra que elegiste en cada una de las 15 preguntas y una línea que diga por qué.
+- La carpeta `playa/` con tu código, `decision.md`, `monitoreo.csv` y `costo.png`. El archivo `playa.duckdb` no se sube. Hoy vence el [PSet 4](../../psets/pset-04/README.md).

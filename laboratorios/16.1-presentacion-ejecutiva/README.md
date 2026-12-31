@@ -6,7 +6,7 @@ Sin lectura previa. Repasa la clase [14.2](../14.2-comunicacion/README.md).
 
 ## Contexto
 
-La audiencia es el patrocinador del proyecto. No sabe qué es un PSI ni un champion. Quiere saber si el dinero que puso sirvió y qué tiene que decidir.
+La audiencia es el patrocinador del proyecto. No sabe qué es un PSI ni un champion. Quiere saber si valió la pena el dinero que puso y qué tiene que decidir.
 
 Presentas tu proyecto final. Si tu curso no tiene PSets, presentas el modelo del hotel de playa de la clase [15.2](../15.2-integrador-modelo/README.md).
 

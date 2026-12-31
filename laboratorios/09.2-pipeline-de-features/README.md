@@ -10,33 +10,33 @@
 
 ### Fuga de información
 
-El modelo recibe algo que no va a tener cuando responda. El resultado en el notebook es muy bueno y en producción se cae.
+Hay una fuga cuando el modelo aprende con información que no va a tener al momento de responder. En el notebook el resultado es muy bueno y en producción falla.
 
 | Fuga | Cómo ocurre | Cómo se evita |
 |---|---|---|
 | Del target | Una columna que se llena después del hecho | Preguntar cuándo se conoce cada columna |
 | Temporal | Se entrena con fechas posteriores a las de la prueba | Dividir por fecha |
-| De la preparación | La mediana o la escala se calculan con todo el dataset | Dividir primero y usar un `Pipeline` |
+| De la preparación | La mediana o la escala se calculan con todos los datos, también los de prueba | Dividir primero y usar un `Pipeline` |
 | De filas repetidas | El mismo caso queda en entrenamiento y en prueba | Quitar repetidos, o dividir por grupo |
 | Del promedio del target | El promedio de la categoría incluye la propia fila | `TargetEncoder` dentro del `Pipeline` |
 
-Un resultado demasiado bueno es una señal. Antes de celebrarlo, busca la fuga.
+Si un resultado es demasiado bueno, busca la fuga antes de celebrar.
 
 ### Pipeline
 
-Un `Pipeline` encadena pasos y se comporta como un solo modelo. `fit` aprende la mediana, la escala y las categorías con el entrenamiento. `predict` aplica lo aprendido, sin aprender otra vez.
+Un `Pipeline` junta la preparación de los datos y el modelo en un solo objeto. Con `fit` aprende la mediana, la escala y las categorías de los datos de entrenamiento. Con `predict` usa lo que aprendió, sin volver a aprender.
 
 - `ColumnTransformer` prepara cada grupo de columnas a su manera.
-- `SimpleImputer(add_indicator=True)` rellena y deja una columna que dice qué faltaba.
-- `OneHotEncoder(handle_unknown="ignore")` responde aunque llegue una categoría nueva.
+- `SimpleImputer(add_indicator=True)` llena los vacíos y agrega una columna que dice cuáles eran.
+- `OneHotEncoder(handle_unknown="ignore")` no da error si llega una categoría que no conoce.
 
-`StandardScaler` usa la media y la desviación, y las dos se mueven con los atípicos. Si hay valores extremos legítimos, `RobustScaler` usa la mediana y el IQR.
+`StandardScaler` usa la media y la desviación, y las dos se mueven con los atípicos. Si tienes valores muy altos que son correctos, usa `RobustScaler`, que trabaja con la mediana y el IQR.
 
 ### Una sola función
 
-Si las features se calculan en el notebook y otra persona las programa de nuevo en el servicio, tarde o temprano difieren. La función vive en un archivo `.py`, es el primer paso del `Pipeline` y se guarda con él.
+Si calculas las features en el notebook y otra persona las programa otra vez en el servicio, un día van a dar valores distintos. Por eso se escribe una sola función, en un archivo `.py`. Es el primer paso del `Pipeline` y se guarda junto con él.
 
-Cuando muchos modelos usan las mismas features, las empresas las guardan en un **feature store**: el historial para entrenar y el valor actual para predecir, calculados con el mismo código.
+Si muchos modelos usan las mismas features, las empresas las guardan en un **feature store**. Ahí está el historial, para entrenar, y el valor de hoy, para predecir. Los dos se calculan con el mismo código.
 
 ### Entrenamiento, validación y prueba
 
@@ -46,7 +46,7 @@ Cuando muchos modelos usan las mismas features, las empresas las guardan en un *
 | Validación | Elegir columnas, configuración y umbral | Muchas |
 | Prueba | Medir lo que ya se decidió | Una |
 
-Todo lo que se aprende de los datos se aprende con entrenamiento. `fit_transform` aprende y transforma. `transform` usa lo que ya aprendió, y es lo que corresponde en validación, en la prueba y en el servicio.
+`fit_transform` aprende de los datos y los transforma. Úsalo solo con entrenamiento. En validación, en la prueba y en el servicio se usa `transform`, que transforma con lo que ya aprendió.
 
 ## Ejercicio 1: pipeline de la tarifa
 
@@ -83,29 +83,29 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un equipo tiene 300 columnas y 500 pacientes. Escala todas las columnas, elige las 10 con mayor correlación con el diagnóstico y después separa entrenamiento y prueba. El modelo tiene un AUC de 0.91 en la prueba. ¿Qué dices de ese resultado?
+**1.** Un equipo tiene datos de 500 pacientes, con 300 columnas. Con todos los pacientes elige las 10 columnas más relacionadas con el diagnóstico. Después separa los datos en entrenamiento y prueba. El AUC en la prueba es de 0.91. ¿Puedes confiar en ese resultado?
 
-- A) Que es válido si se repite la división varias veces y el promedio se mantiene cerca de 0.91.
-- B) Que está inflado: 500 pacientes son pocos. Hay que conseguir más datos antes de escalar.
-- C) Que es válido: el modelo se entrenó solo con los pacientes de entrenamiento.
-- D) Que está inflado: la selección usó los diagnósticos de la prueba. Hay que separar primero.
+- A) Sí, si repite la división varias veces y siempre sale cerca de 0.91.
+- B) Sí, porque el modelo se entrenó solo con los pacientes de entrenamiento.
+- C) No, porque para elegir las columnas usó también los diagnósticos de la prueba.
+- D) No, porque 500 pacientes son muy pocos para cualquier modelo.
 
 <details><summary>Respuesta</summary>
 
-**D.** Entre 300 columnas, algunas se parecen al diagnóstico por casualidad. Al elegirlas con todos los pacientes, esa casualidad incluye a los de la prueba. Repetir la división no lo corrige, porque las columnas ya se eligieron con todos. El escalado también vio la prueba, aunque suele inflar menos.
+**C.** De 300 columnas, algunas se parecen al diagnóstico por casualidad. Al elegirlas con todos los pacientes, esa casualidad incluye a los de la prueba y el resultado sale mejor de lo que es. Repetir la división no lo arregla, porque las columnas ya están elegidas. Primero se separan los datos y después se eligen las columnas.
 
 </details>
 
-**2.** En un modelo de crédito, el 20% de las solicitudes no tiene el ingreso. Quienes no lo escriben dejan de pagar el doble que los demás. Imputas el ingreso con la mediana. ¿Qué más conviene hacer?
+**2.** En un modelo de crédito, el 20% de las solicitudes no dice cuánto gana la persona. Quienes dejan ese dato vacío dejan de pagar el doble que los demás. Llenas los vacíos con la mediana. ¿Qué más haces?
 
-- A) Usar 0 en lugar de la mediana, para que el modelo sepa que esas personas no tienen ingreso.
-- B) Agregar una columna que indique si el ingreso faltaba, porque ese vacío ayuda a predecir.
-- C) Nada más: la mediana es un valor razonable y no cambia el centro de la columna.
-- D) Quitar esas solicitudes del entrenamiento, para que el modelo aprenda solo de ingresos reales.
+- A) Agrego una columna que dice si el ingreso estaba vacío.
+- B) Quito esas solicitudes, para entrenar solo con ingresos reales.
+- C) Cambio la mediana por 0, porque esas personas no tienen ingresos.
+- D) Nada más, porque la mediana es un valor razonable.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con la mediana sola, esas personas parecen tener un ingreso normal y se pierde la señal. Quitarlas deja al modelo sin saber qué hacer cuando llegue otra solicitud sin ingreso. Un 0 dice algo que no es cierto.
+**A.** Con la mediana sola, esas personas parecen tener un ingreso normal, y se pierde la señal de que pagan peor. Quitarlas tampoco sirve: van a seguir llegando solicitudes así. Un 0 dice que no ganan nada, y eso no lo sabes.
 
 </details>
 
@@ -122,42 +122,42 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 </details>
 
-**4.** Un modelo se entrenó con pedidos de 100 ciudades. Llega un pedido de una ciudad nueva y el servicio responde con un error. ¿Qué cambio corrige la causa y te permite seguir atendiendo?
+**4.** Un modelo se entrenó con pedidos de 100 ciudades. `OneHotEncoder(handle_unknown="ignore")` creó una columna de 0 y 1 para cada una. Hoy llega un pedido de una ciudad que no estaba en los datos. ¿Qué recibe el modelo en esas columnas?
 
-- A) Reemplazar toda ciudad nueva por la que más pedidos tiene, y registrar el cambio.
-- B) Configurar el codificador para que ignore ciudades desconocidas y contar cuántas llegan.
-- C) Rechazar los pedidos de ciudades nuevas hasta tener datos para entrenar otra vez.
-- D) Codificar las ciudades del 1 al 100 y asignar el 101 a la ciudad que llegó.
+- A) 101 columnas, con un 1 en la nueva.
+- B) Las mismas 100 columnas, todas en 0.
+- C) Las mismas 100 columnas, con un 1 en la ciudad más frecuente.
+- D) Nada, porque el servicio responde con un error.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con todas las columnas de ciudad en 0, el modelo usa el resto de la información. Si llegan muchas ciudades nuevas, hay que reentrenar. Asignar la ciudad más común inventa un dato. El modelo nunca vio el 101.
+**B.** El modelo siempre recibe las columnas con las que aprendió. Con `ignore`, una ciudad desconocida queda en ceros y el servicio responde. Esa respuesta no usa nada sobre la ciudad, así que conviene contar cuántas llegan y entrenar otra vez cuando sean muchas.
 
 </details>
 
-**5.** Un equipo prueba 40 configuraciones de un modelo. Mide todas con el conjunto de prueba, elige la mejor y reporta ese error a la gerencia. ¿Qué está mal y cómo se corrige?
+**5.** Un equipo prueba 40 configuraciones de un modelo. Mide las 40 con el conjunto de prueba, se queda con la mejor y le reporta ese error a la gerencia. ¿Cuál es el problema?
 
-- A) No está mal, porque el modelo nunca se entrenó con los datos de la prueba. Se puede reportar.
-- B) Está mal que sean 40, porque el azar aumenta. Con 5 configuraciones se puede elegir con la prueba.
-- C) El error sale optimista, porque la prueba sirvió para elegir. Se elige con validación y se mide una vez con la prueba.
-- D) El error sale pesimista, porque probó con pocos datos. Se junta la prueba con el entrenamiento y se mide otra vez.
+- A) El error real va a ser mayor, porque usó la prueba para elegir.
+- B) Ninguno, porque el modelo nunca se entrenó con los datos de la prueba.
+- C) Probó demasiadas. Con 5 configuraciones sí se puede elegir con la prueba.
+- D) El error real va a ser menor, porque midió con pocos datos.
 
 <details><summary>Respuesta</summary>
 
-**C.** De 40 intentos, alguno sale bien en esos datos por suerte. La prueba tiene que ser como un cliente nuevo: datos que no influyeron en ninguna decisión. Con 5 intentos el problema es menor, pero sigue ahí.
+**A.** De 40 intentos, alguno sale bien en esos datos por suerte. Para elegir se usa validación, y la prueba se usa una sola vez, al final. Con 5 configuraciones el problema es más pequeño, pero es el mismo.
 
 </details>
 
-**6.** El servicio de predicción recibe una solicitud a la vez. Un compañero llama a `fit_transform` del escalador con cada solicitud, porque "así siempre está actualizado". ¿Qué recibe el modelo?
+**6.** El servicio de predicción recibe una solicitud a la vez. Un compañero escala cada solicitud con `fit_transform`, porque "así siempre está actualizado". ¿Qué recibe el modelo?
 
-- A) Ceros en todas las columnas numéricas, porque la media de una sola fila es la misma fila.
-- B) Valores más exactos, porque la media y la desviación son de los datos más recientes.
-- C) Un error, porque un escalador que ya aprendió no puede volver a aprender.
-- D) Los mismos valores que en el entrenamiento, porque el escalador recuerda lo que aprendió.
+- A) Los mismos valores que en el entrenamiento, porque el escalador recuerda lo que aprendió.
+- B) Un error, porque un escalador que ya aprendió no puede volver a aprender.
+- C) Valores más exactos, porque la media y la desviación son de los datos más recientes.
+- D) Ceros en todas las columnas numéricas, porque la media de una sola fila es la misma fila.
 
 <details><summary>Respuesta</summary>
 
-**A.** `fit_transform` olvida lo anterior y calcula la media de lo que recibe. Con una fila, el valor menos su media es 0. El servicio debe usar `transform`, con la media y la desviación del entrenamiento.
+**D.** `fit_transform` olvida lo anterior y calcula la media de lo que recibe. Con una fila, el valor menos su media es 0. El servicio debe usar `transform`, con la media y la desviación del entrenamiento.
 
 </details>
 

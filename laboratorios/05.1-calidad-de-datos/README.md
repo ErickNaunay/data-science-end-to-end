@@ -19,49 +19,59 @@
 | Consistencia | ¿Significa lo mismo en todas las fuentes? | Una sucursal envía hora local y otra UTC |
 | Precisión | ¿Coincide con la realidad? | El precio guardado no es el que se cobró |
 
+Las tres primeras se calculan con una consulta:
+
+```
+completitud = valores no vacíos / filas
+unicidad    = claves distintas / filas
+validez     = valores dentro del rango / valores no vacíos
+```
+
 ### Duplicados
 
-Quitar filas idénticas no alcanza. Un productor que reintenta puede generar un identificador nuevo en cada envío. Hay que buscar la clave del hecho: qué columnas identifican un pedido, una lectura o una llamada, sin importar cuántas veces se envió.
+Quitar las filas idénticas no siempre es suficiente. Un sistema puede enviar dos veces el mismo pedido y ponerle un identificador distinto cada vez. Busca qué columnas identifican al pedido, a la lectura o a la llamada, sin importar cuántas veces se envió. Eso es la clave del hecho.
 
 ### Números que llegan como texto
 
-`pd.to_numeric(columna, errors="coerce")` convierte en faltante lo que no entiende, sin avisar. Un monto con coma decimal, como `"12,50"`, se pierde así. Cambia la coma por punto antes de convertir y compara cuántos faltantes había antes y después:
+`pd.to_numeric(columna, errors="coerce")` deja vacío todo lo que no entiende, y no avisa. Así se pierde un monto con coma decimal, como `"12,50"`. Cambia la coma por punto antes de convertir y compara cuántos faltantes había antes y después:
 
 ```python
 pd.to_numeric(datos["monto"].str.replace(",", "."), errors="coerce")
 ```
 
-### Faltantes
+### Datos que faltan
 
-| Mecanismo | De qué depende que falte | Qué puedes hacer |
+| Tipo | ¿Por qué falta? | Qué puedes hacer |
 |---|---|---|
-| MCAR | De nada | Quitar esas filas o imputar |
-| MAR | De otra columna que tienes | Imputar usando esa columna |
-| MNAR | Del valor que falta | Marcarlo, buscar otra fuente y declararlo |
+| MCAR | Por casualidad | Quitar esas filas o llenar los vacíos |
+| MAR | Por algo que está en otra columna. Ejemplo: falta cuando la batería está baja, y tienes el nivel de batería | Llenar los vacíos usando esa columna |
+| MNAR | Por el mismo valor que falta. Ejemplo: quien gana más no dice cuánto gana | Marcar cuáles faltan, buscar otra fuente y decirlo en el informe |
 
-Imputar con la media a quienes no responden los hace parecer clientes promedio. Si además conservas una columna que dice `falta_x`, el modelo puede usar la ausencia como señal.
+Llenar un vacío con otro valor se llama imputar. Si usas la media, esas personas parecen clientes promedio, y quizá no lo son. Por eso conviene agregar una columna que diga qué valores faltaban: el modelo puede aprender de eso.
 
-MNAR no se demuestra con los datos que tienes, porque depende de lo que no ves. Se sospecha por cómo se generan y se comprueba con otra fuente.
+No puedes demostrar que un faltante es MNAR solo con tus datos, porque justo te falta el valor que lo explica. Lo sospechas si sabes cómo se recogieron los datos, y lo compruebas con otra fuente.
+
+Los faltantes también engañan al medir un modelo. Si lo evalúas solo con las filas completas, dejas fuera justo los casos que no pudiste observar. Si esos eran los más difíciles, el modelo parece mejor de lo que es.
 
 ### Fechas
 
-Un cambio de formato o de zona horaria puede pasar sin error: el tipo sigue siendo fecha y no hay nulos. Compara la hora del evento con la hora en que llegó. Un desfase de varias horas en un solo productor indica la zona.
+Si una fuente cambia el formato de la fecha o la zona horaria, no hay error: la columna sigue siendo una fecha y no tiene vacíos. Para detectarlo, compara la hora en que pasó cada evento con la hora en que llegó. Si una sola fuente tiene una diferencia de varias horas, seguramente está usando otra zona horaria.
 
 ### Contrato de datos
 
-Es un acuerdo con versión entre quien produce y quien consume. Dice qué columnas llegan, con qué tipo, unidad, rango y significado, y cada cuánto. Se comprueba en cada carga.
+Es un acuerdo escrito entre quien envía los datos y quien los usa. Dice qué columnas llegan, de qué tipo, en qué unidad, entre qué valores y cada cuánto. Se revisa en cada carga.
 
-Si el productor necesita cambiar un campo, publica una versión nueva junto a la anterior. Los consumidores migran, y después se retira la vieja.
+Si quien envía los datos necesita cambiar una columna, publica la versión nueva sin quitar la anterior. Cuando todos usan la nueva, se quita la vieja.
 
-### Cuando un lote no cumple
+### Si un lote no cumple el contrato
 
-| Respuesta | Cuándo |
+| Qué hacer | Cuándo |
 |---|---|
 | Rechazar el lote | El error afecta a todas las filas o a una clave |
 | Poner en cuarentena las filas malas | Son pocas y el resto sirve |
 | Cargar y avisar | El valor es raro, pero posible |
 
-La cuarentena es una tabla aparte, con la fila original y el motivo. El contrato dice desde qué proporción de filas malas se rechaza el lote completo. Nadie corrige un valor sin preguntar a la fuente qué significa.
+La cuarentena es una tabla aparte donde guardas la fila original y por qué no pasó. El contrato dice cuántas filas malas se aceptan antes de rechazar el lote completo. No corrijas un valor sin preguntarle a la fuente qué significa.
 
 ## Ejercicio 1: lecturas de sensores
 
@@ -97,16 +107,16 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Una app de pagos reenvía la solicitud cuando no recibe respuesta. En cada intento genera un `intento_id` nuevo, y la orden, el cliente y el monto son los mismos. En la tabla hay pagos repetidos. ¿Con qué los identificas?
+**1.** Una app de pagos envía otra vez la solicitud cuando no recibe respuesta. En cada envío crea un `intento_id` nuevo, pero la orden, el cliente y el monto son los mismos. En la tabla hay pagos repetidos. ¿Cómo sabes que dos filas son el mismo pago?
 
-- A) Con el número de orden, el cliente y el monto, porque no cambian entre un intento y otro.
-- B) Con `intento_id`, porque es el único valor que identifica cada fila sin confundirla con otra.
-- C) Con todas las columnas de la fila, para no borrar dos pagos que solo se parecen en algunas.
-- D) Con el cliente y la hora de llegada, porque los reenvíos llegan pocos segundos después.
+- A) Comparando todas las columnas, para no borrar pagos que solo se parecen.
+- B) Comparando la orden, el cliente y el monto, que no cambian entre un envío y otro.
+- C) Comparando el cliente y la hora, porque los envíos repetidos llegan casi juntos.
+- D) Comparando `intento_id`, porque es distinto en cada fila de la tabla.
 
 <details><summary>Respuesta</summary>
 
-**A.** `intento_id` identifica el envío, no el pago. Si comparas todas las columnas, dos intentos nunca van a coincidir, porque ese identificador siempre cambia. El cliente y la hora podrían borrar dos compras reales hechas en el mismo minuto.
+**B.** `intento_id` identifica el envío, no el pago. Si comparas todas las columnas, dos envíos nunca van a ser iguales, porque ese número siempre cambia. Con el cliente y la hora podrías borrar dos compras distintas hechas en el mismo minuto.
 
 </details>
 
@@ -123,55 +133,55 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 </details>
 
-**3.** El 6% de las llamadas de un centro de atención no tiene duración. Al agrupar por modelo de teléfono, encuentras que casi todas vienen de un solo modelo, y esa columna está completa. ¿Qué haces con esos vacíos?
+**3.** En un centro de atención, el 6% de las llamadas no tiene registrada la duración. Al agrupar por modelo de teléfono, encuentras que casi todas vienen de un solo modelo, y esa columna está completa. ¿Qué haces con esos vacíos?
 
-- A) Los imputo con el promedio de todas las llamadas, porque el modelo de teléfono no influye en la duración.
-- B) Los imputo con llamadas de ese mismo modelo y agrego una columna que indica cuáles faltaban.
-- C) Los imputo con cero, porque una llamada sin duración es una llamada que no se atendió.
-- D) Quito esas filas, porque el 6% es una proporción pequeña y el resto no cambia.
+- A) Los lleno con la duración de otras llamadas de ese modelo, y marco cuáles faltaban.
+- B) Quito esas filas, porque el 6% es una proporción pequeña y el resto no cambia.
+- C) Los lleno con el promedio de todas las llamadas, sin mirar el modelo.
+- D) Los lleno con cero, porque una llamada sin duración es una que nadie atendió.
 
 <details><summary>Respuesta</summary>
 
-**B.** La ausencia se explica con una columna que sí tienes: es un faltante MAR. Si quitas las filas, casi desaparecen los usuarios de ese teléfono. Poner cero inventa llamadas que duraron nada.
+**A.** Sabes por qué faltan, porque el modelo de teléfono sí está en los datos. Eso es un faltante MAR. Si quitas las filas, casi desaparecen los usuarios de ese teléfono. Poner cero inventa llamadas que duraron nada.
 
 </details>
 
-**4.** El contrato de una tabla de ventas dice que el precio es mayor que cero. Hoy llegan 10 000 filas y 40 tienen precio negativo. El resto cumple, y el reporte de las 7:00 depende de esa carga. ¿Qué respuesta conviene dejar escrita en el contrato?
+**4.** El contrato de una tabla de ventas dice que el precio tiene que ser mayor que cero. Hoy llegan 10 000 filas y 40 tienen precio negativo. Las demás están bien, y hay un reporte que sale a las 7:00 con esos datos. ¿Qué debería pasar con ese lote?
 
-- A) Cargar las 10 000 filas y corregir después, porque 40 errores no cambian el resultado del reporte.
-- B) Cambiar los 40 precios a positivos y cargar todo, porque el signo es el único error que tienen.
-- C) Cargar las 9960 filas válidas, separar las 40 en cuarentena y avisar a la fuente.
-- D) Rechazar el lote completo, porque un contrato que acepta filas con errores deja de servir.
+- A) Se cargan las 10 000 filas, porque 40 errores no cambian el resultado del reporte.
+- B) Se cambia el signo de los 40 precios y se carga todo, porque es el único error.
+- C) Se cargan las 9960 filas buenas, y las 40 van a una tabla aparte para revisarlas.
+- D) Se rechaza el lote completo, porque el contrato no acepta ninguna fila con error.
 
 <details><summary>Respuesta</summary>
 
-**C.** Son pocas filas y se pueden separar sin detener el reporte. La cuarentena conserva la evidencia. Cambiar el signo es adivinar: podrían ser devoluciones. Si fallara el 30% del lote, lo razonable sería detenerlo, y ese límite también se escribe en el contrato.
+**C.** Son pocas filas y el resto sirve. La tabla aparte se llama cuarentena, y permite revisar qué pasó. Cambiar el signo es adivinar: pueden ser devoluciones. Si el error estuviera en el 30% de las filas, convendría rechazar el lote. Ese límite también se escribe en el contrato.
 
 </details>
 
-**5.** El equipo de pagos quiere cambiar la columna `estado`: hoy guarda números, del 1 al 5, y va a guardar texto. Doce procesos la usan. ¿Qué plan reduce más el riesgo de que alguno calcule mal sin que nadie lo note?
+**5.** La columna `estado` guarda números del 1 al 5, y el equipo de pagos la quiere cambiar a texto. Hay 12 procesos que la usan. ¿Cómo haces el cambio sin que alguno empiece a calcular mal?
 
-- A) Publicar la columna nueva junto a la actual, y retirar la vieja cuando nadie la use.
-- B) Hacer el cambio en la columna actual y corregir los procesos que aparezcan con error ese día.
-- C) Pedir al primer proceso que convierta el texto a número, para que los otros once no tengan que cambiar.
-- D) Avisar a los doce equipos con dos semanas de anticipación y cambiar la columna un lunes por la mañana.
+- A) Creo una columna nueva con el texto, y quito la vieja cuando los 12 ya usen la nueva.
+- B) Le pido al primer proceso que convierta el texto a número para los demás.
+- C) Cambio la columna y corrijo los procesos que den error ese día.
+- D) Aviso a los 12 equipos con dos semanas de anticipación y cambio la columna un lunes.
 
 <details><summary>Respuesta</summary>
 
-**A.** Un proceso puede no fallar y calcular mal, por ejemplo si filtra `estado > 3`. Con las dos columnas al mismo tiempo, cada equipo compara su resultado antes de migrar. El aviso solo no impide que alguien lo olvide.
+**A.** Un proceso puede seguir corriendo y calcular mal, por ejemplo si filtra `estado > 3`. Con las dos columnas a la vez, cada equipo compara sus resultados antes de cambiarse. Avisar ayuda, pero alguien puede olvidarse.
 
 </details>
 
-**6.** El lote de precios de hoy llega con las columnas correctas, sin vacíos y sin filas repetidas. El precio promedio, que lleva meses cerca de 12 dólares, hoy es 0.012. ¿Qué regla del contrato habría detenido la carga?
+**6.** Dos sucursales envían sus ventas con la hora en UTC, que en Ecuador va cinco horas adelante. Un día, una de ellas empieza a enviar la hora local. La columna sigue siendo una fecha válida, sin vacíos ni repetidos. ¿Qué control lo habría detectado?
 
-- A) La unicidad, porque al ser más pequeños los precios se repiten más entre productos.
-- B) El precio mayor que cero, porque un valor de 0.012 está demasiado cerca de cero.
-- C) El tipo de la columna, porque un precio con tres decimales ya no es el mismo tipo de número.
-- D) Un rango esperado para el promedio del lote, porque la unidad cambió y las otras reglas no lo ven.
+- A) Revisar que la columna de la hora no tenga valores vacíos en ninguna sucursal.
+- B) Comparar, por sucursal, la hora de cada venta con la hora en que llegó.
+- C) Revisar que la columna de la hora sea de tipo fecha.
+- D) Buscar ventas con el mismo identificador.
 
 <details><summary>Respuesta</summary>
 
-**D.** El proveedor empezó a enviar los precios en miles de dólares. El tipo es el mismo y 0.012 es mayor que cero. El error se nota en el resumen del lote, así que el contrato necesita la unidad y un rango para el promedio.
+**B.** Si una venta llega siempre unos segundos después de ocurrir y de pronto llega cinco horas después, algo cambió en esa sucursal. Los otros tres controles pasan, porque el dato tiene la forma correcta y un significado equivocado. Se mide por sucursal, porque en el promedio de las dos el cambio se ve más pequeño.
 
 </details>
 

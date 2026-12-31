@@ -10,42 +10,61 @@
 
 ### Línea base
 
-Es el modelo más simple posible: predecir siempre la mediana, o usar la regla que la empresa ya tiene. Fija el error que hay que mejorar. Sin ella, un MAE de 1.24 no dice nada.
+Es la forma más simple de predecir: responder siempre la mediana, o usar la regla que la empresa ya tiene. Sirve para comparar. Si te dicen que un modelo se equivoca 1.24 dólares, no sabes si es bueno. Si la línea base se equivoca 13.77, ya lo sabes.
 
 ### Sobreajuste
 
+Un modelo tiene sobreajuste cuando se aprende de memoria los datos de entrenamiento y falla con datos que no vio. Se nota al comparar los dos errores:
+
 | Entrenamiento | Validación | Diagnóstico | Qué hacer |
 |---|---|---|---|
-| Error alto | Error alto | Modelo muy simple | Más capacidad o mejores features |
-| Error muy bajo | Error alto | Sobreajuste | Regularizar, más datos, menos columnas |
-| Error bajo | Error parecido | Bien | Comparar con otros modelos |
+| Error alto | Error alto | El modelo es muy simple | Probar uno más flexible o mejores features |
+| Error muy bajo | Error alto | Sobreajuste | Limitar el modelo, conseguir más datos o quitar columnas |
+| Error bajo | Error parecido | Está bien | Compararlo con otros modelos |
 
-Regularizar es limitar el modelo a propósito: menos profundidad en un árbol, o un castigo a los coeficientes grandes en una regresión (Ridge). El error de entrenamiento sube y el de validación baja.
+Limitar un modelo para que no memorice se llama regularizar. En un árbol, limitas la profundidad. En una regresión, limitas los coeficientes. Al hacerlo, el error de entrenamiento sube un poco y el de validación baja.
 
-En una regresión hay dos castigos. L2 (Ridge) mantiene pequeños todos los coeficientes. L1 (Lasso) lleva algunos a cero y deja menos columnas.
+Hay dos formas de limitar los coeficientes. L2 (Ridge) los mantiene pequeños. L1 (Lasso) deja algunos en cero, y esas columnas ya no cuentan.
+
+### Demasiadas columnas
+
+Una interacción es una columna nueva que se crea multiplicando otras, como `distancia × hora_pico`. Sirve cuando el efecto de una depende de la otra. En el ejercicio 1, una regresión de grado 3 crea todas las multiplicaciones posibles de hasta tres columnas, y pasa de 25 columnas a 3275. Como hay solo 1840 viajes, la regresión puede memorizar cada uno. Por eso la comparas con Ridge y sin Ridge.
 
 ### Ensamblajes
 
+Un ensamblaje junta muchos modelos simples, casi siempre árboles, para que se equivoquen menos que uno solo.
+
 | Ensamblaje | Cómo se entrena | Qué reduce |
 |---|---|---|
-| Bosque aleatorio (bagging) | Árboles independientes, cada uno con una muestra distinta, y se promedian | Varianza |
-| Gradient boosting | Árboles pequeños en serie, cada uno corrige el error de los anteriores | Sesgo |
+| Bosque aleatorio (bagging) | Cada árbol usa una muestra distinta de los datos, y al final se promedian | Varianza: cuánto cambia el modelo si cambian los datos |
+| Gradient boosting | Árboles pequeños, uno después de otro. Cada uno corrige lo que falló el anterior | Sesgo: lo que un modelo muy simple no alcanza a aprender |
 
-Más árboles no hacen daño en un bosque, porque se promedian. En un boosting sí: después de cierto punto, los árboles nuevos corrigen ruido. Por eso se detiene cuando la validación deja de mejorar.
+En un bosque puedes agregar árboles sin problema, porque se promedian. En un boosting, no: llega un momento en que los árboles nuevos ya no aprenden nada útil y empiezan a memorizar. Por eso se detiene cuando el error de validación deja de bajar.
 
 ### Registro de experimentos
 
-Una corrida de MLflow guarda parámetros, métricas, etiquetas y artefactos. Para que otra persona pueda repetirla hacen falta cinco cosas:
+En MLflow, cada entrenamiento se guarda como una corrida, con sus parámetros, sus métricas y el modelo. Para que otra persona pueda repetirla, tienes que guardar cinco cosas:
 
 1. El código, con su commit.
-2. Los datos, con su huella.
-3. La división, con su fecha de corte o su semilla.
+2. Los datos, con su huella: un código que cambia si cambia algo en el archivo.
+3. Cómo dividiste los datos: la fecha de corte o la semilla.
 4. Los hiperparámetros, con la semilla del modelo.
 5. Las versiones de las librerías.
 
-Dos corridas se comparan solo si usan los mismos datos, la misma división y la misma métrica.
+Puedes comparar dos corridas solo si usan los mismos datos, divididos igual, y la misma métrica.
 
-Cada vez que corres un notebook, el registro agrega corridas nuevas con los mismos nombres. Para elegir, se deja la más reciente de cada nombre.
+Si corres el notebook varias veces, en MLflow quedan varias corridas con el mismo nombre. Al elegir, usa solo la más reciente de cada una.
+
+### Fórmulas de los modelos
+
+| Modelo | Fórmula | Qué significa |
+|---|---|---|
+| Regresión lineal | y = b0 + b1 × x1 + b2 × x2 + … | Cada columna suma su valor por su coeficiente |
+| Regresión logística | ln( p / (1 − p) ) = b0 + b1 × x1 + … | La misma suma da el logit de la probabilidad p |
+| Ridge (L2) | minimiza el error + alpha × Σ b² | Hace pequeños los coeficientes |
+| Lasso (L1) | minimiza el error + alpha × Σ \|b\| | Lleva algunos coeficientes a cero |
+
+En la logística, si una columna sube en 1, el logit cambia siempre en la misma cantidad. La probabilidad no: cambia más cuando está cerca de 50% que cuando está cerca de 0% o de 100%. Por eso no conviene numerar categorías sin orden, como los barrios.
 
 ## Preparación
 
@@ -65,7 +84,7 @@ docker compose up -d
 export MLFLOW_TRACKING_URI=http://localhost:5050
 ```
 
-En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhost:5050"`. La variable vale solo en esa terminal: abre `jupyter lab` desde ahí. Si el notebook no la recibe, MLflow no da error: guarda el registro en una carpeta `mlruns/` al lado del notebook y el servidor no muestra nada. La celda del paso 1 imprime dónde está guardando.
+En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhost:5050"`. La variable solo existe en esa terminal, así que abre `jupyter lab` desde ahí. Si no lo haces, MLflow no da error: guarda todo en una carpeta `mlruns/`, al lado del notebook, y en el servidor no ves nada. La celda del paso 1 te dice dónde está guardando.
 
 ## Ejercicio 1: tarifa de los viajes
 
@@ -74,7 +93,7 @@ En PowerShell, la última línea es `$env:MLFLOW_TRACKING_URI = "http://localhos
 1. Calcula la huella de los datos (`TODO 1`).
 2. Completa los parámetros de cada corrida (`TODO 2`).
 3. Entrena la línea base con la mediana (`TODO 3`).
-4. Compara un árbol sin límite con uno limitado (`TODO 4`), y una regresión de grado 3 con y sin Ridge.
+4. Compara un árbol sin límite con uno limitado (`TODO 4`), y una regresión de grado 3 con Ridge y sin Ridge.
 5. Entrena un bosque y un gradient boosting. Revisa qué columnas usan más.
 6. Ordena el registro por validación (`TODO 5`), deja la corrida más reciente de cada nombre, carga el mejor modelo y comprueba que da el mismo error.
 
@@ -104,81 +123,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un modelo de demanda se equivoca 2% en entrenamiento y 31% en validación. La línea base, que repite la venta de la semana anterior, se equivoca 24%. ¿Qué diagnóstico y qué paso siguiente corresponden?
+**1.** Un modelo estima las ventas de la próxima semana. Con los datos de entrenamiento se equivoca 2%, y con los de validación, 31%. Hoy la empresa simplemente repite la venta de la semana anterior y se equivoca 24%. ¿Qué haces?
 
-- A) Le falta capacidad: hay que agregar columnas hasta que el error de validación baje a 2%.
-- B) Memorizó el entrenamiento: hay que agregar capas o árboles para que aprenda también la validación.
-- C) Está listo: un 2% muestra que aprendió, y el 31% se debe a que la validación es más difícil.
-- D) Memorizó el entrenamiento: hay que limitar su complejidad y, por ahora, usar la línea base.
+- A) Uso el modelo, porque los datos de validación son más difíciles que los de la vida real.
+- B) Sigo como hoy y simplifico el modelo, porque se aprendió los datos de memoria.
+- C) Uso el modelo, porque un error de 2% muestra que aprendió bien.
+- D) Hago el modelo más grande, para que también aprenda los datos de validación.
 
 <details><summary>Respuesta</summary>
 
-**D.** La diferencia entre 2% y 31% es sobreajuste, y agregar capacidad la hace más grande. La línea base es gratis y se equivoca menos: hasta que el modelo la supere, no hay razón para usarlo.
+**B.** Un modelo que se equivoca 2% con lo que ya vio y 31% con lo que no vio está memorizando. Eso es sobreajuste. Si lo haces más grande, memoriza más. Por ahora, repetir la semana anterior se equivoca menos y no cuesta nada.
 
 </details>
 
-**2.** Ana y Pablo entrenan el mismo modelo con los mismos hiperparámetros. Ana registra un MAE de 53 y Pablo, uno de 35. En MLflow, la huella de los datos es distinta. ¿Qué haces antes de elegir?
+**2.** Ana y Pablo entrenan el mismo modelo. A Ana le sale un error de 53 y a Pablo, de 35. En MLflow ves que usaron archivos de datos distintos. ¿Con cuál modelo te quedas?
 
-- A) Medir los dos modelos con las mismas filas de validación, y comparar otra vez.
-- B) Promediar los dos errores, porque la diferencia viene del azar de cada división.
-- C) Pedir a Ana que repita la corrida con otra semilla, para ver si llega a 35.
-- D) Elegir el de Pablo, porque el modelo es el mismo y su error es menor.
+- A) Con ninguno todavía. Primero mido los dos con los mismos datos.
+- B) Con el de Ana, porque su error es más alto y por eso más honesto.
+- C) Con el de Pablo, porque se equivoca menos.
+- D) Con el promedio de los dos, porque la diferencia es casualidad.
 
 <details><summary>Respuesta</summary>
 
-**A.** Pablo pudo quitar los casos difíciles, y así cualquiera baja el error. La huella avisa que los datos cambiaron. No dice cuál de los dos modelos es mejor.
+**A.** Pablo pudo haber quitado los casos difíciles, y así a cualquiera le baja el error. Como los datos son distintos, los dos números no se pueden comparar. MLflow lo muestra con la huella: un código que cambia si cambia el archivo.
 
 </details>
 
-**3.** Un bosque aleatorio de 500 árboles tiene un error de validación de 41. Con 1000 árboles, el error es de 40.9. Un gradient boosting pasa de 500 a 1000 árboles y su error de validación sube de 36 a 39. ¿Qué explica la diferencia?
+**3.** Un bosque aleatorio pasa de 500 a 1000 árboles y su error de validación queda casi igual: de 41 a 40.9. Un gradient boosting también pasa de 500 a 1000 árboles, pero su error sube de 36 a 39. ¿Por qué al boosting le hace daño tener más árboles?
 
-- A) El bosque entrena sus árboles en paralelo. El boosting los entrena en serie y acumula errores de cálculo.
-- B) El bosque promedia árboles independientes. En el boosting, los últimos árboles ya corrigen ruido.
-- C) El bosque ya usa todas las columnas con 500 árboles. El boosting necesita más columnas para seguir mejorando.
-- D) El bosque es más preciso que el boosting, y la ventaja se nota cuando los dos tienen muchos árboles.
+- A) Porque con más árboles necesita más columnas, y se le acaban.
+- B) Porque el bosque siempre es mejor cuando hay muchos árboles.
+- C) Porque los últimos árboles ya no aprenden: memorizan casualidades.
+- D) Porque entrena los árboles uno por uno, y los errores de redondeo se acumulan.
 
 <details><summary>Respuesta</summary>
 
-**B.** Agregar árboles a un promedio no lo empeora: deja de ayudar. En el boosting, cada árbol persigue lo que los anteriores no acertaron, y llega un momento en que solo queda azar. Por eso se detiene cuando la validación deja de mejorar. Con 500 árboles, además, el boosting era el mejor.
+**C.** En el bosque, los árboles no dependen unos de otros y sus respuestas se promedian. Agregar más deja de ayudar, pero no daña. En el boosting, cada árbol intenta corregir a los anteriores. Cuando ya no queda nada que aprender, empieza a memorizar. Por eso se detiene cuando el error de validación deja de bajar.
 
 </details>
 
-**4.** Un modelo lineal con 25 columnas tiene un error parecido y alto en entrenamiento y en validación. Alguien agrega todas las interacciones y queda con 3275 columnas para 1840 filas. ¿Qué esperas y qué harías?
+**4.** Una regresión lineal estima el precio de una casa con 25 columnas, como `area` y `piso`. Alguien multiplica las columnas entre sí para crear otras, como `area × piso`, y termina con 3275 columnas. Solo hay 1840 casas para entrenar. ¿Qué va a pasar?
 
-- A) El mismo error en los dos, porque las interacciones se calculan con las mismas 25 columnas.
-- B) Un error más bajo en los dos, porque el modelo original era demasiado simple. Lo usaría así.
-- C) Un error casi nulo en los dos, porque hay más columnas que filas. Reduciría las filas.
-- D) Un error casi nulo en entrenamiento y enorme en validación. Usaría L1 o L2.
+- A) Se va a equivocar casi nada en los dos, porque tiene más información.
+- B) No se va a poder entrenar, porque hay más columnas que casas.
+- C) Se va a equivocar igual que antes, porque las columnas nuevas salen de las mismas 25.
+- D) Se va a equivocar casi nada en entrenamiento y muchísimo en validación.
 
 <details><summary>Respuesta</summary>
 
-**D.** El primer modelo era muy simple y el segundo puede memorizar cada fila. L2 mantiene pequeños los coeficientes y L1 deja muchos en cero. Así el modelo gana flexibilidad sin memorizar.
+**D.** Con más columnas que casas, la regresión puede memorizar el precio de cada una. Con una casa nueva falla por mucho. Si quieres usar esas columnas, hay que limitar los coeficientes: L2 (Ridge) los mantiene pequeños y L1 (Lasso) deja muchos en cero.
 
 </details>
 
-**5.** Un modelo registrado hace seis meses hay que entrenarlo otra vez para una auditoría. En MLflow están los hiperparámetros, el MAE y el archivo del modelo. ¿Qué falta para obtener el mismo resultado?
+**5.** Hace seis meses entrenaste un modelo, y un auditor te pide entrenarlo otra vez y llegar al mismo resultado. En MLflow guardaste los hiperparámetros, el error y el archivo del modelo. ¿Qué te falta?
 
-- A) La versión de los datos, la semilla de la división y el commit del código que lo entrenó.
-- B) Las métricas del entrenamiento, porque sin ellas no se sabe si el resultado es el mismo.
-- C) Nada, porque el archivo del modelo contiene los datos y los pasos con que se entrenó.
-- D) El nombre de quien lanzó la corrida, porque esa persona tiene el código en su computadora.
+- A) Más métricas, para comprobar que el resultado es el mismo.
+- B) Saber qué datos usaste, cómo los dividiste y con qué versión del código.
+- C) Nada, porque el archivo del modelo tiene todo lo necesario.
+- D) El nombre de la persona que lo entrenó, para preguntarle cómo lo hizo.
 
 <details><summary>Respuesta</summary>
 
-**A.** El archivo del modelo sirve para predecir, no para repetir el entrenamiento. Con otros datos u otra división, los mismos hiperparámetros dan otro modelo. Si la única copia del código está en una computadora, ya es un problema.
+**B.** El archivo del modelo sirve para predecir, pero no dice cómo se hizo. Los mismos hiperparámetros con otros datos, o con otra división, dan otro modelo. Por eso se guardan también la huella de los datos, la semilla y el commit.
 
 </details>
 
-**6.** Un árbol sin límite tiene un MAE de 40 en entrenamiento y de 80 en validación. Con profundidad 5 tiene 60 y 75. Con profundidad 2 tiene 90 y 91. ¿Cuál eliges?
+**6.** Entrenas tres árboles de decisión. Sin límite, el error es de 40 en entrenamiento y 80 en validación. Con profundidad 5, es de 60 y 75. Con profundidad 2, es de 90 y 91. ¿Con cuál te quedas?
 
-- A) El de profundidad 2, porque es el más simple y sobreajusta menos.
-- B) El de profundidad 2, porque sus dos errores casi no se diferencian.
-- C) El de profundidad 5, porque es el que menos se equivoca con datos que no vio.
-- D) El árbol sin límite, porque es el que más aprendió de los datos.
+- A) Con el de profundidad 5, porque es el que menos se equivoca en validación.
+- B) Con el que no tiene límite, porque es el que más aprendió.
+- C) Con el de profundidad 2, porque sus dos errores son casi iguales y eso es lo ideal.
+- D) Con el de profundidad 2, porque es el más simple.
 
 <details><summary>Respuesta</summary>
 
-**C.** La decisión se toma con el error de validación: 75. El árbol de profundidad 2 no sobreajusta, pero es tan simple que se equivoca más en todo. Una diferencia pequeña entre los dos errores no sirve si los dos son altos.
+**A.** Validación dice cómo le va con datos que no vio, y ahí el mejor es 75. El árbol de profundidad 2 no memoriza, pero es tan simple que se equivoca en todo. Que los dos errores se parezcan no sirve si los dos son altos.
 
 </details>
 

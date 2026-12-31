@@ -14,19 +14,19 @@
 
 ### Error por grupo
 
-Un promedio bueno puede esconder a un grupo que carga con casi todo el error. Por eso la métrica se separa por los grupos en que el error daña a alguien distinto: región, edad, tipo de cliente, tamaño de la compra.
+Un modelo puede tener un buen promedio y equivocarse casi siempre con el mismo grupo de personas. Por eso conviene medir el error por separado en cada región, edad o tipo de cliente.
 
-Con un mínimo de casos. En un grupo de 8 personas, dos errores ya son 25%. Si no alcanza, se dice "sin evidencia" y se juntan más datos. No se dice "está bien".
+Hacen falta suficientes casos en cada grupo. Si un grupo tiene 8 personas, dos errores ya son 25%. Cuando hay muy pocos, escribe que no tienes evidencia y reúne más datos. No escribas que el modelo está bien.
 
 ### No se pueden igualar todos los errores
 
-Chouldechova demostró en 2017 que un puntaje calibrado no puede tener a la vez las mismas falsas alarmas y los mismos casos perdidos en dos grupos con distinta proporción de positivos, salvo que acierte siempre. Hay que elegir qué error se iguala, y esa decisión se escribe con su razón.
+Un modelo puede equivocarse de dos formas: avisar cuando no pasa nada (falsa alarma) o no avisar cuando sí pasa (caso perdido). Chouldechova demostró en 2017 que, si en un grupo hay más casos que en el otro, un modelo con probabilidades correctas no puede tener los mismos dos errores en ambos grupos, salvo que acierte siempre. Hay que escoger cuál de los dos se iguala, y escribir por qué.
 
-Antes de elegir, revisa otra causa: que el modelo exagere el riesgo de un grupo. Eso es un error del modelo y se corrige.
+Antes de escoger, revisa si el modelo le pone a un grupo un riesgo mayor que el real. Eso es un error del modelo y sí se puede corregir.
 
 ### Quitar la columna no alcanza
 
-Un modelo sin la columna `región` puede deducirla del código postal o de la distancia a la oficina. Se quita la columna para entrenar y se guarda para medir.
+Si le quitas al modelo la columna `región`, puede deducirla del código postal o de la distancia a la oficina. Quítala para entrenar, pero guárdala aparte: la necesitas para medir el error de cada región.
 
 ### Revisar, ajustar o retirar
 
@@ -38,13 +38,13 @@ Un modelo sin la columna `región` puede deducirla del código postal o de la di
 
 ### Criterio de retirada
 
-1. **Condición:** una métrica que ya se mide y su límite.
-2. **Persistencia:** cuántos periodos seguidos.
-3. **Reemplazo:** qué responde cuando el modelo está apagado. Se prueba antes.
+1. **Condición:** qué métrica se mira y desde qué valor se apaga el modelo.
+2. **Persistencia:** cuántas semanas seguidas tiene que pasar.
+3. **Reemplazo:** qué responde cuando el modelo está apagado. Hay que probarlo antes.
 4. **Responsables:** quién decide y quién se entera.
 5. **Regreso:** qué tiene que cumplir una versión nueva para volver.
 
-Se escribe antes del problema, cuando nadie tiene un resultado que defender.
+Se escribe antes de que haya un problema, porque después cada persona defiende su resultado.
 
 El interruptor permite apagar el modelo sin tocar el código, y deja escrito quién lo hizo y por qué.
 
@@ -89,37 +89,37 @@ python comprobar.py
 
 ## Preguntas
 
-**1.** Un modelo que preselecciona hojas de vida no usa el género. Aun así, con experiencia parecida, preselecciona al 40% de los hombres y al 20% de las mujeres. ¿Cuál es la explicación más probable y qué haces?
+**1.** Un modelo elige qué hojas de vida pasan a entrevista. No recibe el género. Aun así, entre personas con experiencia parecida, elige al 40% de los hombres y al 20% de las mujeres. ¿Qué es lo más probable?
 
-- A) Otras columnas lo reemplazan. Conservo el dato de género aparte, para medir la diferencia.
-- B) El modelo aprendió con pocas mujeres. Copio sus hojas de vida hasta que sean la mitad.
-- C) Otras columnas lo reemplazan. Borro el dato de género de todas las tablas, para que nadie lo use.
-- D) El modelo no usa el género, así que la diferencia viene de las candidaturas. No cambio nada.
+- A) Que es casualidad, porque el modelo trata a todos con la misma regla.
+- B) Que otras columnas, como los años sin trabajar, reemplazan al género.
+- C) Que la diferencia no viene del modelo, porque nunca vio el género.
+- D) Que el género está escondido en los datos con otro nombre de columna.
 
 <details><summary>Respuesta</summary>
 
-**A.** Quitar una columna no quita lo que otras dicen de ella. El modelo aprendió de decisiones pasadas. El género no entra al modelo, pero hay que conservarlo aparte: sin él no se puede medir si la diferencia sigue.
+**B.** El modelo aprendió de decisiones pasadas y encuentra otras columnas que se parecen al género. No alcanza con quitar la columna. Conviene guardarla aparte, porque sin ella no puedes medir si la diferencia sigue.
 
 </details>
 
-**2.** Un modelo se equivoca en el 4% de los casos. En la región Norte se equivoca en 2 de 6 casos, el 33%. Un compañero escribe en el informe: "El modelo discrimina a la región Norte". ¿Qué corriges?
+**2.** Un modelo se equivoca en el 4% de los casos. En la región Norte se equivoca en 2 de 6 casos, el 33%. Un compañero escribe en el informe: "El modelo discrimina a la región Norte". ¿Está bien escrito?
 
-- A) Que se quita al Norte del informe, porque un grupo de 6 casos no es representativo.
-- B) Nada: 33% es ocho veces 4%, y una diferencia así no ocurre por azar.
-- C) Que con 6 casos no se puede afirmar, y que faltan datos de esa región.
-- D) Que el modelo funciona bien en todo el país, porque el error total es de 4%.
+- A) No, porque con 6 casos no se puede afirmar. Faltan datos de esa región.
+- B) Sí, porque 33% es ocho veces más que 4%, y eso no pasa por casualidad.
+- C) No. Hay que quitar al Norte del informe, porque son muy pocos casos.
+- D) No, porque el error total es de 4% y el modelo funciona bien en todo el país.
 
 <details><summary>Respuesta</summary>
 
-**C.** Con un caso menos, el error sería de 17%. Tampoco se puede afirmar que el modelo funcione bien ahí. Mientras se reúnen casos, una persona puede revisar las decisiones del Norte.
+**A.** Con un caso menos, el error sería de 17%. Tampoco se puede afirmar que el modelo funcione bien ahí. Mientras se reúnen casos, una persona puede revisar las decisiones del Norte.
 
 </details>
 
 **3.** Un hospital publica datos para una investigación. Quita el nombre y la cédula, y deja la fecha de nacimiento, el barrio, el género y el diagnóstico. ¿Está protegida la identidad de los pacientes?
 
-- A) Sí, si los investigadores firman que no van a buscar a los pacientes en otras fuentes.
-- B) No: hay que quitar el diagnóstico, que es el dato más delicado de la tabla.
-- C) Sí: sin el nombre ni la cédula, no queda ninguna columna que identifique a una persona.
+- A) Sí: sin el nombre ni la cédula, no queda ninguna columna que identifique a una persona.
+- B) Sí, si los investigadores firman que no van a buscar a los pacientes en otras fuentes.
+- C) No: hay que quitar el diagnóstico, que es el dato más delicado de la tabla.
 - D) No: la fecha, el barrio y el género juntos pueden señalar a una sola persona.
 
 <details><summary>Respuesta</summary>
@@ -130,10 +130,10 @@ python comprobar.py
 
 **4.** El criterio para apagar un modelo dice: "Si cuesta más que la regla durante 3 semanas seguidas". Esta semana costó más, por un feriado. Las dos anteriores costó menos. Un gerente pide apagarlo hoy. ¿Qué haces?
 
-- A) Cambio el criterio a una semana, para que la próxima vez se pueda apagar enseguida.
+- A) Lo reentreno con los datos del feriado, para que no vuelva a costar más.
 - B) Lo apago hoy, porque el modelo ya mostró que puede costar más que la regla.
 - C) Sigo el criterio: investigo esta semana, informo al gerente y continúo midiendo.
-- D) Lo reentreno con los datos del feriado, para que no vuelva a costar más.
+- D) Cambio el criterio a una semana, para que la próxima vez se pueda apagar enseguida.
 
 <details><summary>Respuesta</summary>
 
@@ -141,29 +141,29 @@ python comprobar.py
 
 </details>
 
-**5.** Dos barrios tienen distinta proporción de incidentes: 10% y 30%. Un puntaje bien calibrado da más falsas alarmas en el segundo. El municipio pide que los dos barrios tengan la misma proporción de falsas alarmas y de casos perdidos, sin perder la calibración. ¿Qué respondes?
+**5.** Un modelo estima el riesgo de incidentes en dos barrios. En el primero ocurren en 10 de cada 100 casos y en el segundo, en 30. Sus probabilidades son correctas en los dos, pero en el segundo hay más falsas alarmas. El municipio pide que los dos barrios tengan los mismos errores, sin que las probabilidades dejen de ser correctas. ¿Se puede?
 
-- A) Que no se puede cumplir todo a la vez, y que hay que decidir qué error causa más daño y a quién.
-- B) Que se logra usando el mismo umbral en los dos barrios, porque así la regla es igual para todos.
-- C) Que se logra con un modelo más complejo, porque la diferencia se debe a que el actual se equivoca.
-- D) Que se logra quitando el barrio, porque el puntaje ya no podría tratarlos de forma distinta.
+- A) Sí, si se usa el mismo umbral en los dos barrios.
+- B) No. Hay que escoger cuál de los errores se iguala.
+- C) Sí, con un modelo más complejo que se equivoque menos.
+- D) Sí, si el modelo deja de recibir el barrio.
 
 <details><summary>Respuesta</summary>
 
-**A.** Es un resultado matemático: si la proporción de casos es distinta, un puntaje calibrado no puede igualar los dos errores, salvo que sea perfecto. Ya se usa el mismo umbral y por eso aparece la diferencia. Es una decisión del municipio, no del modelo.
+**B.** Está demostrado con matemáticas: si en un grupo hay más incidentes que en el otro, un modelo con probabilidades correctas no puede tener los mismos errores en los dos, salvo que nunca se equivoque. Hay que ver a quién le hace más daño cada error, y esa es una decisión del municipio, no del modelo.
 
 </details>
 
-**6.** El modelo de precios falla y entra la regla de respaldo, escrita hace dos años. Los reclamos se duplican. En el plan, el equipo había anotado la condición, la persona responsable y el respaldo. ¿Qué faltó?
+**6.** Este es el criterio para apagar un modelo de tarifas: "Si más del 25% de los pasajeros paga de más durante dos semanas seguidas, el equipo de datos lo apaga y avisa a Operaciones". Se cumple un viernes a las 6 de la tarde, y el equipo lo apaga. ¿Qué le falta al criterio?
 
-- A) Escribir una condición más estricta, para que el modelo no se apagara por una falla.
-- B) Medir la regla cada cierto tiempo, para saber si todavía servía como respaldo.
-- C) Esperar más antes de apagar el modelo, porque la regla necesitaba tiempo para funcionar.
-- D) Avisar a los clientes del cambio, porque los reclamos se deben a que nadie les explicó.
+- A) Decir qué responde la app mientras tanto, y cuándo se vuelve a encender.
+- B) Decir cuántas semanas hay que esperar antes de apagarlo.
+- C) Decir quién lo apaga, y a quién le tiene que avisar ese mismo día.
+- D) Decir qué porcentaje de pasajeros es demasiado.
 
 <details><summary>Respuesta</summary>
 
-**B.** Los precios de hace dos años ya no son los de hoy, y nadie revisaba la regla porque nunca se usaba. Un respaldo se mide con los mismos casos que el modelo. Si deja de servir, se actualiza antes de necesitarlo.
+**A.** El criterio ya dice cuándo, cuánto y quién. No dice qué calcula la tarifa el viernes a las 6 y un minuto, ni cómo vuelve el modelo. Hace falta un respaldo que se haya probado hace poco, y una condición para volver, como dos semanas de prueba con menos de 5% de afectados.
 
 </details>
 

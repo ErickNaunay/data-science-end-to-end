@@ -8,7 +8,7 @@
 
 ## Contexto
 
-Un `cron` corre un comando a una hora. No sabe si el paso anterior terminó bien, no reintenta y no deja ver qué pasó. Un orquestador agrega eso:
+Un `cron` corre un comando a una hora. Si el comando falla, no lo intenta otra vez ni te avisa. Un orquestador sí puede hacerlo. Estas son sus piezas:
 
 | Pieza | Para qué |
 |---|---|
@@ -18,7 +18,7 @@ Un `cron` corre un comando a una hora. No sabe si el paso anterior terminó bien
 | Schedule | Lanza el flow según un horario |
 | Backfill | Lanza las ejecuciones que no ocurrieron, cada una con su fecha |
 
-El orquestador coordina. El trabajo pesado lo hacen la base, Spark o tu contenedor.
+El orquestador dice qué corre y cuándo. Los datos los procesan la base, Spark o tu contenedor.
 
 ### Qué errores se reintentan
 
@@ -29,7 +29,7 @@ El orquestador coordina. El trabajo pesado lo hacen la base, Spark o tu contened
 | 401 o 403 | La clave no sirve o no tiene permiso | Fallar de inmediato y avisar |
 | 400 | La consulta está mal escrita | Corregir el código |
 
-Con espera creciente, cada intento aguarda más que el anterior. Si la fuente está saturada, repetir cada segundo empeora el problema. Cuando se agotan los intentos, la ejecución debe quedar como fallida.
+Con espera creciente, el orquestador espera más tiempo antes de cada intento nuevo. Si la fuente está saturada y le preguntas cada segundo, la saturas más. Si ningún intento funciona, la ejecución tiene que quedar como fallida.
 
 ### Fecha lógica
 
@@ -37,15 +37,15 @@ Cada ejecución procesa la fecha que le corresponde, no la del día en que corre
 
 ### Idempotencia
 
-Una carga es idempotente si correrla dos veces deja el mismo resultado que correrla una. Hace falta porque los reintentos y los backfills repiten trabajo. La forma más simple es borrar la fecha y volver a insertarla, en la misma transacción.
+Una carga es idempotente si la corres dos veces y el resultado es el mismo que si la corres una. Lo necesitas porque los reintentos y los backfills cargan otra vez los mismos datos. La forma más simple es borrar los datos de esa fecha y volver a insertarlos, en la misma transacción.
 
-### Lo que no detecta
+### Terminar sin error no es terminar bien
 
-`SUCCESS` dice que las tareas terminaron sin error. No dice que los datos estén bien. Por eso el flow termina con una validación.
+`SUCCESS` significa que ninguna tarea dio error. Los datos pueden estar incompletos o equivocados. Por eso la última tarea del flow los revisa.
 
 ### Orden de las tareas
 
-Las tareas de un flujo forman un grafo sin ciclos (DAG): cada una dice de cuáles depende. Dos tareas que no dependen entre sí pueden correr en paralelo. El flujo tarda lo que tarda el camino más largo, no la suma de todas las tareas.
+En un flujo, cada tarea dice qué otras tienen que terminar antes. A ese dibujo de tareas y flechas se le llama DAG. Si dos tareas no dependen una de la otra, pueden correr al mismo tiempo, y el flujo solo tiene que esperar a la más lenta.
 
 ## Preparación
 
@@ -110,48 +110,48 @@ Comprueba con `python3 comprobar.py`.
 
 **1.** Una tarea descarga precios de una API todas las noches. Anoche recibió un error 401, que significa que la clave no es válida. La tarea tiene configurados 10 reintentos con espera creciente. ¿Qué va a pasar?
 
-- A) Va a fallar en los 10 intentos y el equipo se va a enterar más tarde, porque la clave sigue siendo inválida.
-- B) Va a fallar una sola vez, porque el orquestador reconoce el 401 y cancela los demás intentos.
-- C) Va a fallar en los 10 intentos y la API va a bloquear la cuenta, así que conviene usar un solo reintento.
-- D) Va a funcionar en alguno de los intentos, porque la espera le da tiempo a la API para recuperarse.
+- A) Va a fallar una sola vez, porque el orquestador reconoce el 401 y cancela los demás intentos.
+- B) Va a funcionar en alguno de los intentos, porque la espera le da tiempo a la API para recuperarse.
+- C) Va a fallar en los 10 intentos y el equipo se va a enterar más tarde, porque la clave sigue siendo inválida.
+- D) Va a fallar en los 10 intentos y la API va a bloquear la cuenta, así que conviene usar un solo reintento.
 
 <details><summary>Respuesta</summary>
 
-**A.** Reintentar sirve para errores que se arreglan solos, como un servicio caído. Una clave vencida necesita que alguien la cambie. Conviene que la tarea falle al primer 401 y avise.
+**C.** Reintentar sirve para errores que se arreglan solos, como un servicio caído. Una clave vencida necesita que alguien la cambie. Conviene que la tarea falle al primer 401 y avise.
 
 </details>
 
 **2.** Un flujo diario estuvo apagado del 3 al 5 de mayo. El 8 de mayo, alguien lo ejecuta tres veces a mano para recuperar los tres días. El script pide los datos de `hoy`. ¿Qué queda en la tabla?
 
-- A) Los datos del 3 al 8 de mayo, porque la API entrega todo lo que está pendiente.
-- B) Los datos del 3, el 4 y el 5 de mayo, uno por cada ejecución.
-- C) Los datos del 5, el 6 y el 7 de mayo, que son los tres días anteriores.
-- D) Los datos del 8 de mayo, y los tres días siguen perdidos.
+- A) Los datos del 3, el 4 y el 5 de mayo, uno por cada ejecución.
+- B) Los datos del 8 de mayo, y los tres días siguen perdidos.
+- C) Los datos del 3 al 8 de mayo, porque la API entrega todo lo que está pendiente.
+- D) Los datos del 5, el 6 y el 7 de mayo, que son los tres días anteriores.
 
 <details><summary>Respuesta</summary>
 
-**D.** El script pide la fecha en que corre, no la que se perdió. Hace falta un backfill de esos tres días y un script que use la fecha lógica de cada ejecución. Si la carga agrega filas, el 8 de mayo además queda triplicado.
+**B.** El script pide la fecha en que corre, no la que se perdió. Hace falta un backfill de esos tres días y un script que use la fecha lógica de cada ejecución. Si la carga agrega filas, el 8 de mayo además queda triplicado.
 
 </details>
 
-**3.** Lanzas un backfill de 30 días y falla en el día 18. Corriges el error y lo lanzas otra vez completo. ¿Qué tiene que cumplir la carga para que los días 1 a 17 queden bien?
+**3.** Un flujo carga las ventas de cada día. Lo lanzas para 30 días pasados y falla en el día 18. Corriges el error y lo lanzas otra vez para los 30 días. ¿Cómo tiene que cargar los datos para que los días 1 a 17 no queden repetidos?
 
-- A) Que cada ejecución verifique si su fecha ya existe y, en ese caso, la agregue con otro nombre.
-- B) Que las ejecuciones corran en orden, para que el día 18 encuentre cargados los anteriores.
-- C) Que cada ejecución reemplace los datos de su fecha, en lugar de agregarlos.
-- D) Que cada tarea tenga reintentos suficientes para no fallar otra vez en el día 18.
+- A) Las ejecuciones corren en orden, para que el día 18 encuentre los anteriores.
+- B) Cada ejecución reintenta varias veces, para no fallar otra vez en el día 18.
+- C) Cada ejecución agrega los datos de su fecha al final de la tabla.
+- D) Cada ejecución borra los datos de su fecha y los escribe de nuevo.
 
 <details><summary>Respuesta</summary>
 
-**C.** Esos 17 días se van a cargar dos veces. Si la carga borra la fecha y la escribe de nuevo, el resultado es el mismo que cargarla una vez. A eso se le llama idempotencia.
+**D.** Los días 1 a 17 se van a cargar dos veces. Si cada carga reemplaza su fecha, la segunda vez deja lo mismo que la primera. A eso se le llama idempotencia.
 
 </details>
 
 **4.** Un flujo tiene cinco tareas. `ventas` tarda 20 minutos, `clientes` tarda 15 y ninguna depende de la otra. `unir` necesita las dos y tarda 10. Después corren `validar`, 5 minutos, y `publicar`, 5 minutos. ¿Cuánto tarda el flujo si `ventas` y `clientes` corren en paralelo?
 
 - A) 40 minutos, porque `unir` tiene que esperar a la más lenta de las dos.
-- B) 55 minutos, porque el tiempo total es la suma de las cinco tareas.
-- C) 35 minutos, porque `unir` puede empezar cuando termina la primera de las dos.
+- B) 35 minutos, porque `unir` puede empezar cuando termina la primera de las dos.
+- C) 55 minutos, porque el tiempo total es la suma de las cinco tareas.
 - D) 37.5 minutos, porque dos tareas en paralelo tardan el promedio de las dos.
 
 <details><summary>Respuesta</summary>
@@ -160,12 +160,12 @@ Comprueba con `python3 comprobar.py`.
 
 </details>
 
-**5.** Un equipo usa `cron` para correr `extraer.py && cargar.py && reporte.py` cada noche. Anoche falló `cargar.py` y el reporte no salió. Alguien propone pasar a un orquestador. ¿Qué ganaría el equipo que hoy no tiene?
+**5.** Un equipo usa `cron` para correr `extraer.py && cargar.py && reporte.py` cada noche. Anoche falló `cargar.py` y el reporte no salió. Alguien propone pasar a un orquestador. ¿Qué podría hacer el equipo que hoy no puede?
 
 - A) Que las tres tareas terminen más rápido, porque el orquestador las corre en paralelo.
-- B) Que el flujo no vuelva a fallar, porque el orquestador corrige los errores de cada tarea.
+- B) Evitar que `reporte.py` corra cuando la carga falla, porque con `cron` habría corrido igual.
 - C) Ver qué tarea falló y cuántas veces, repetir solo esa parte y ejecutar fechas anteriores.
-- D) Evitar que `reporte.py` corra cuando la carga falla, porque con `cron` habría corrido igual.
+- D) Que el flujo no vuelva a fallar, porque el orquestador corrige los errores de cada tarea.
 
 <details><summary>Respuesta</summary>
 
@@ -173,12 +173,12 @@ Comprueba con `python3 comprobar.py`.
 
 </details>
 
-**6.** El flujo de anoche terminó en `SUCCESS`. La tabla de ventas tiene 5000 filas y un día normal tiene entre 9500 y 10 500. ¿Qué cambio habría avisado del problema?
+**6.** El flujo de anoche terminó en `SUCCESS`. La tabla de ventas tiene 5000 filas y un día normal tiene entre 9500 y 10 500. ¿Qué habría avisado del problema?
 
-- A) Un segundo horario, para que una ejecución posterior complete las filas que faltan.
+- A) Un reintento de la tarea de carga, para que vuelva a pedir los datos que no llegaron.
 - B) Una tarea que compare las filas cargadas con las de los días anteriores y falle si faltan muchas.
-- C) Una alerta que avise cuando el flujo termine en `FAILED`, porque hoy nadie recibe ese aviso.
-- D) Un reintento de la tarea de carga, para que vuelva a pedir los datos que no llegaron.
+- C) Un segundo horario, para que una ejecución posterior complete las filas que faltan.
+- D) Una alerta que avise cuando el flujo termine en `FAILED`, porque hoy nadie recibe ese aviso.
 
 <details><summary>Respuesta</summary>
 

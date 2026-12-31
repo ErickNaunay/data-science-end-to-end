@@ -8,7 +8,7 @@
 
 ## Contexto
 
-dbt corre transformaciones en SQL dentro del warehouse. Cada archivo `.sql` es un modelo y `ref()` dice de qué otro modelo depende. Con eso dbt sabe el orden y puede probar cada tabla.
+Con dbt escribes las transformaciones en SQL y corren dentro del warehouse. Cada archivo `.sql` crea una tabla o una vista, y se llama modelo. Con `ref()` dices de qué otro modelo lee, y así dbt sabe en qué orden construirlos.
 
 | Capa | Qué hace | Qué no hace |
 |---|---|---|
@@ -17,6 +17,8 @@ dbt corre transformaciones en SQL dentro del warehouse. Cada archivo `.sql` es u
 | Silver (`int_`) | Limpia, quita versiones viejas, une y define cálculos | No agrega para un reporte |
 | Gold (`fct_`, `dim_`) | Star schema listo para consultar | No repite cálculos de Silver |
 
+Otros equipos usan otros nombres para las mismas capas: **staging** es Bronze, **intermediate** es Silver y **marts** es Gold.
+
 `source()` apunta a las tablas crudas y solo se usa en Bronze. De ahí en adelante, todo es `ref()`.
 
 ### Star schema
@@ -24,20 +26,20 @@ dbt corre transformaciones en SQL dentro del warehouse. Cada archivo `.sql` es u
 - **Hechos** (`fct_`): lo que ocurre y se mide. Tiene claves y medidas.
 - **Dimensiones** (`dim_`): el contexto para agrupar. Cliente, producto, fecha.
 
-El **grano** dice qué representa una fila: "una línea de pedido pagado". Escríbelo antes del SQL. Si no puedes decirlo en una frase, la tabla mezcla dos cosas.
+El **grano** es lo que representa cada fila de la tabla. Por ejemplo, "un producto dentro de un pedido pagado". Escríbelo antes de empezar con el SQL. Si no lo puedes decir en una frase, la tabla está mezclando dos cosas.
 
 ### Joins que multiplican filas
 
 Si un cliente tiene dos direcciones y unes por cliente, sus ventas aparecen dos veces y el total sube. No hay error. Hay dos formas de corregirlo:
 
 - Elegir una fila por clave, como la dirección principal.
-- Agregar antes de unir, como sumar los pagos por cita.
+- Sumar antes de unir. Por ejemplo, sumar los pagos de cada cita y después unirlos con las citas.
 
-`DISTINCT` al final esconde el síntoma: si dos filas difieren en una columna, siguen siendo dos.
+Poner `DISTINCT` al final no lo arregla. Solo quita filas idénticas, y estas tienen al menos una columna distinta.
 
 ### Una sola definición
 
-Si Finanzas y Ventas usan `monto_neto`, se calcula una vez en Silver y las dos lo leen con `ref()`. Calculado en cada reporte, tarde o temprano da distinto.
+Si Finanzas y Ventas usan `monto_neto`, se calcula una sola vez en Silver y las dos áreas lo leen con `ref()`. Si cada una lo calcula en su reporte, un día una cambia la fórmula y los números dejan de coincidir.
 
 ### Pruebas
 
@@ -56,14 +58,14 @@ Si Finanzas y Ventas usan `monto_neto`, se calcula una vez en Silver y las dos l
 | Tabla | El resultado completo. Se reconstruye en cada corrida | Consultas frecuentes |
 | Incremental | El resultado, y en cada corrida procesa solo lo reciente | Hechos con millones de filas |
 
-Un modelo incremental necesita una clave única. Con ella, una venta corregida reemplaza a la anterior y no se agrega como otra fila.
+Un modelo incremental necesita una clave única. Si llega una venta corregida, dbt la reconoce por la clave y reemplaza la anterior en lugar de agregar otra fila.
 
-### Cambios en una dimensión
+### Cuando cambia un dato de una dimensión
 
-Un cliente se muda o un vendedor cambia de ciudad. Hay dos formas de guardarlo:
+Por ejemplo, un cliente se muda de Quito a Cuenca. Hay dos formas de guardarlo:
 
-- **Tipo 1:** se reemplaza el valor. Los reportes anteriores cambian con él.
-- **Tipo 2:** se agrega una fila con fecha de inicio y de fin. Cada venta se une con la fila que estaba vigente ese día.
+- **Tipo 1:** cambias Quito por Cuenca. Las ventas que hizo en Quito ahora aparecen en Cuenca.
+- **Tipo 2:** agregas otra fila, y cada fila tiene su fecha de inicio y de fin. Las ventas de antes siguen en Quito y las nuevas van a Cuenca.
 
 ## Preparación
 
@@ -111,81 +113,81 @@ Después de `dbt build`, comprueba los ejercicios 2 y 3 con `python3 comprobar.p
 
 ## Preguntas
 
-**1.** `stg_envios` tiene una fila por envío y pasa la prueba `unique` en `envio_id`. Después, `fct_envios` une los envíos con las bodegas por ciudad, y la misma prueba falla. Alguien propone agregar `SELECT DISTINCT`. ¿Qué está pasando y qué conviene hacer?
+**1.** `stg_envios` tiene una fila por envío y pasa la prueba `unique`. Después, `fct_envios` le agrega los datos de la bodega, uniendo por ciudad, y la misma prueba falla: ahora hay envíos repetidos. Alguien propone poner `SELECT DISTINCT`. ¿Eso lo arregla?
 
-- A) Hay ciudades con más de una bodega y cada una repite el envío. Hay que definir qué bodega le corresponde.
-- B) La prueba ya se hizo en `stg_envios`. Hay que quitarla de `fct_envios` para no repetirla.
-- C) Hay ciudades con más de una bodega y cada una repite el envío. El `DISTINCT` deja una fila por envío.
-- D) La fuente mandó envíos repetidos. Hay que quitarlos en `stg_envios` antes de unirlos con las bodegas.
-
-<details><summary>Respuesta</summary>
-
-**A.** La clave era única antes del join, así que la fuente no es el problema. `DISTINCT` no quita esas filas, porque la bodega es distinta en cada una. Hay que decidir la regla, por ejemplo la bodega que despachó.
-
-</details>
-
-**2.** Ventas y Finanzas muestran un margen distinto para marzo. Cada equipo calcula la fórmula en su propio tablero: uno resta los envíos y el otro no. ¿Qué cambio evita que se repita?
-
-- A) Mantener las dos fórmulas y poner nombres distintos a cada margen, para que nadie los confunda.
-- B) Acordar la fórmula, escribirla en un modelo de Silver y que los dos tableros lo lean.
-- C) Acordar la fórmula, escribirla en la documentación y que cada equipo la copie en su tablero.
-- D) Calcular el margen en la tabla cruda, para que los dos tableros reciban el dato ya resuelto.
+- A) Sí, porque `DISTINCT` deja una sola fila por cada envío.
+- B) No. Hay ciudades con más de una bodega. Hay que decidir qué bodega le toca a cada envío.
+- C) No hace falta. La prueba ya pasó en `stg_envios` y se puede quitar de `fct_envios`.
+- D) No. La fuente mandó envíos repetidos, y hay que quitarlos en `stg_envios`.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con una sola definición, el próximo cambio llega a los dos. Si cada equipo la copia, uno la va a actualizar y el otro no. La tabla cruda conserva lo que envió la fuente, sin reglas del negocio.
+**B.** Antes de unir no había repetidos, así que la fuente está bien. `DISTINCT` solo quita filas idénticas, y estas tienen una bodega distinta. Hay que escribir la regla, por ejemplo usar la bodega desde donde salió el envío.
 
 </details>
 
-**3.** Una tabla tiene una fila por cada producto de cada pedido: `pedido_id`, `producto_id`, `monto` y `costo_envio`. El costo de envío es del pedido completo y se repite en cada fila. Un reporte suma `costo_envio` y el total es el doble del real. ¿Cuál es la causa?
+**2.** Ventas y Finanzas muestran un margen distinto para marzo. Cada equipo calcula la fórmula en su propio tablero: uno resta los envíos y el otro no. ¿Cómo evitas que vuelva a pasar?
 
-- A) Se suma un dato del pedido en una tabla que tiene una fila por producto.
+- A) Con la fórmula en un solo modelo de Silver, que lean los dos tableros.
+- B) Con el margen ya calculado en la tabla cruda.
+- C) Con la fórmula en la documentación, para que cada equipo la copie.
+- D) Con las dos fórmulas, pero con un nombre distinto para cada margen.
+
+<details><summary>Respuesta</summary>
+
+**A.** Los dos equipos tienen que acordar la fórmula y escribirla una sola vez. Así, el próximo cambio llega a los dos. Si cada equipo la copia, uno la va a actualizar y el otro no. La tabla cruda conserva lo que envió la fuente, sin reglas del negocio.
+
+</details>
+
+**3.** Una tabla tiene una fila por cada producto de cada pedido: `pedido_id`, `producto_id`, `monto` y `costo_envio`. El costo de envío es del pedido completo y se repite en cada fila. Un reporte suma `costo_envio` y el total es el doble del real. ¿Por qué?
+
+- A) Hay pedidos repetidos, y la prueba `unique` en `pedido_id` los habría encontrado.
 - B) Faltan productos en la tabla, y por eso el costo se reparte entre menos filas.
-- C) El reporte debe sumar por producto y no por pedido, porque así se cargó la tabla.
-- D) Hay pedidos repetidos, y la prueba `unique` en `pedido_id` los habría encontrado.
+- C) Se suma un dato del pedido en una tabla que tiene una fila por producto.
+- D) El reporte debe sumar por producto y no por pedido, porque así se cargó la tabla.
 
 <details><summary>Respuesta</summary>
 
-**A.** El grano es un producto dentro de un pedido. Un pedido con tres productos cuenta su envío tres veces. `pedido_id` se repite a propósito, así que `unique` fallaría siempre. El costo de envío va en una tabla con una fila por pedido.
+**C.** Cada fila es un producto, no un pedido. A eso se le llama grano. Un pedido con tres productos cuenta su envío tres veces. `pedido_id` se repite a propósito, así que `unique` fallaría siempre. El costo de envío va en una tabla con una fila por pedido.
 
 </details>
 
-**4.** Una vendedora trabajó en Quito hasta mayo y desde junio trabaja en Guayaquil. La tabla `dim_vendedor` se actualiza y ahora dice solo "Guayaquil". El reporte de ventas de marzo por ciudad cambió sin que nadie tocara las ventas. ¿Qué diseño lo corrige?
+**4.** Una vendedora trabajó en Quito hasta mayo y desde junio trabaja en Guayaquil. En la tabla de vendedores se cambió Quito por Guayaquil. Ahora el reporte de marzo dice que sus ventas fueron en Guayaquil. ¿Cómo lo corriges?
 
-- A) Guardar la ciudad actual y la anterior en dos columnas, y usar la anterior en los reportes viejos.
-- B) Guardar una copia de `dim_vendedor` por cada venta, para que ninguna actualización la modifique.
-- C) Guardar una fila por cada periodo de la vendedora, y unir cada venta con la que estaba vigente.
-- D) Guardar solo la ciudad actual y volver a generar el reporte de marzo cada vez que alguien cambie de ciudad.
+- A) Guardando una copia de la tabla de vendedores por cada venta.
+- B) Guardando la ciudad actual y la anterior en dos columnas.
+- C) Generando otra vez el reporte de marzo cada vez que alguien cambie de ciudad.
+- D) Guardando una fila por cada ciudad, con sus fechas de inicio y de fin.
 
 <details><summary>Respuesta</summary>
 
-**C.** Es una dimensión de tipo 2: conserva la historia. Cada venta apunta a la versión que existía ese día. Con dos columnas alcanza para un cambio, y se pierde el dato cuando la vendedora cambia por segunda vez.
+**D.** Cada venta se une con la ciudad que estaba vigente ese día, y así se conserva la historia. Se llama dimensión de tipo 2. Con dos columnas alcanza para un solo cambio: si la vendedora se muda otra vez, pierdes Quito.
 
 </details>
 
-**5.** Una tabla de ventas tiene 800 millones de filas y se reconstruye completa cada noche en 3 horas. Cada día llegan 1 millón de ventas nuevas, y algunas ventas se corrigen hasta 3 días después. ¿Qué configuración conviene?
+**5.** Una tabla de 800 millones de ventas se construye completa cada noche y tarda 3 horas. Cada día llega 1 millón de ventas nuevas, y algunas ventas se corrigen hasta 3 días después. ¿Cómo haces para que tarde menos sin perder las correcciones?
 
-- A) Una vista, porque no guarda datos y siempre muestra las ventas con sus correcciones.
-- B) Una tabla que se reconstruya completa una vez por semana, porque así tarda menos en total.
-- C) Un modelo incremental que cada noche agregue solo las ventas del último día al final de la tabla.
-- D) Un modelo incremental que procese los últimos días y reemplace las ventas que ya existen.
+- A) Construyendo la tabla completa una vez por semana en lugar de cada noche.
+- B) Cambiando la tabla por una vista, que siempre muestra los datos actuales.
+- C) Procesando los últimos días y reemplazando las ventas que ya estaban.
+- D) Agregando cada noche solo las ventas del último día al final de la tabla.
 
 <details><summary>Respuesta</summary>
 
-**D.** Procesar solo lo reciente baja el tiempo, y reemplazar por clave incluye las correcciones. Si solo se agregan filas, una venta corregida aparece dos veces o queda con el valor viejo. La vista mueve las 3 horas a cada consulta.
+**C.** Se llama modelo incremental. Si solo agregas las ventas del último día, una venta corregida se queda con el valor viejo o aparece dos veces. Una vista no guarda nada: cada persona que la consulte esperaría las 3 horas.
 
 </details>
 
-**6.** Un modelo de la capa Bronze une ventas con clientes y descarta las ventas canceladas, "porque nadie las usa". Seis meses después, el equipo quiere saber por qué cancelan los clientes. ¿Qué problema muestra este caso?
+**6.** `stg_pedidos` es el primer modelo que lee los datos crudos. Está en la capa Bronze, que otros equipos llaman staging. ¿Cuál de estos cambios va ahí?
 
-- A) Faltó una prueba `not_null` en el estado de la venta, que habría impedido descartar las canceladas.
-- B) Una regla del negocio se aplicó demasiado pronto, y las capas siguientes ya no pueden ver las canceladas.
-- C) Un `JOIN` se hizo antes de Gold, que es la única capa donde se pueden unir dos tablas.
-- D) Faltó documentar el filtro, porque con una descripción el equipo habría encontrado las canceladas en Bronze.
+- A) Quitar los pedidos cancelados, porque ningún reporte los usa hoy.
+- B) Unir cada pedido con la ciudad del cliente, para no repetir ese join después.
+- C) Cambiar el nombre `fec_ped` por `fecha_pedido` y convertirlo de texto a fecha.
+- D) Sumar los pedidos de cada semana, que es lo que pide Finanzas.
 
 <details><summary>Respuesta</summary>
 
-**B.** Bronze ordena nombres y tipos y conserva todas las filas. Las decisiones del negocio van en Silver, donde cada equipo las ve y puede partir de los datos completos. Documentar ayuda a entender el filtro, y no devuelve las filas.
+**C.** En esta capa solo se ordenan nombres y tipos, y quedan todas las filas. Si quitas los cancelados, el día que alguien pregunte por qué cancelan los clientes no los va a encontrar. Los joins y las reglas del negocio van en Silver (intermediate), y los totales, en Gold (marts).
 
 </details>
 
