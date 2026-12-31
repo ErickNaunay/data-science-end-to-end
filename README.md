@@ -1,6 +1,6 @@
 # Fundamentos de Ciencia de Datos: End to End
 
-En este curso aprenderás a llevar un proyecto de ciencia de datos desde el problema de negocio hasta servir las predicciones del mejor modelo en producción, las cuales se usan para la toma de decisiónes inteligente.
+En este curso aprenderás a llevar un proyecto de ciencia de datos desde el problema de negocio hasta servir las predicciones del mejor modelo en producción, las cuales se usan para una toma de decisiones inteligente.
 
 Este repositorio contiene los laboratorios y PSets del curso.
 
