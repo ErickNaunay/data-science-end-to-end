@@ -1,6 +1,10 @@
 # Fundamentos de Ciencia de Datos: End to End
 
-Laboratorios y PSets del curso
+En este curso aprenderás a llevar un proyecto de ciencia de datos desde el problema de negocio hasta servir la predicciones del mejor modelo en producción, las cuales se usan para la toma de decisiónes inteligente.
+
+Este repositorio contiene los laboratorios y PSets del curso.
+
+Si eres de MSDS solo realizarás los laboratorios.
 
 ## Para comenzar
 
@@ -8,9 +12,10 @@ Laboratorios y PSets del curso
 2. Todo tu trabajo va en tu fork. No hagas push a este repositorio. Cuando abras un pull request, revisa que la base sea tu fork: GitHub propone por defecto este repositorio.
 3. Prepara tu ambiente (más abajo).
 
-## Fases del proyecto
 
-El curso sigue las siete fases de un proyecto de ciencia de datos. Cada PSet entrega una parte de tu proyecto.
+## Fases del proyecto (solo para pregrado)
+
+El curso sigue las siete fases de un proyecto de ciencia de datos. Cada PSet entrega una parte del proyecto.
 
 | Fase | Clases | PSet |
 |---|---|---|
@@ -21,8 +26,6 @@ El curso sigue las siete fases de un proyecto de ciencia de datos. Cada PSet ent
 | 5. Desplegar | 12.1 a 13.1 | 4. Despliegue, monitoreo y comunicación |
 | 6. Monitorear | 13.2, 14.1 y 15.1 | 4. Despliegue, monitoreo y comunicación |
 | 7. Comunicar | 14.2 y 16.1 | 4. Despliegue, monitoreo y comunicación |
-
-La 07.2 y la 15.2 son laboratorios integradores: juntan en una sola cadena lo de las clases anteriores.
 
 ## Clases
 
@@ -63,16 +66,18 @@ La 07.2 y la 15.2 son laboratorios integradores: juntan en una sola cadena lo de
 
 ## Laboratorios
 
-Cada carpeta tiene un `README.md`. Desde la 03.1 hay también una carpeta `starter/` con los archivos de los ejercicios. En las dos primeras semanas trabajas sobre el mismo README. El orden es siempre este:
+Cada carpeta tiene un `README.md`. Desde la 03.1 hay también una carpeta `starter/` con los archivos de los ejercicios de cada laboratorio. En las dos primeras semanas trabajas sobre el mismo README. 
 
-| Parte | Qué tiene |
+Estructura de los README:
+
+| Parte | Información |
 |---|---|
-| Lectura previa | Lo que lees antes de la clase, y referencias para consultar |
-| Contexto | Lo que hace falta para resolver los ejercicios |
-| Ejercicio 1 | Todo lo que se ve en la clase |
-| Ejercicios 2 y 3 | Lo del ejercicio 1, con otros datos |
-| Preguntas | Preguntas de opción múltiple tipo examen, con la respuesta plegada |
-| Entrega | Lo que subes a tu fork |
+| Lectura previa | Lectura de la clase, y referencias para consultar |
+| Contexto | Que hace falta para resolver los ejercicios |
+| Ejercicio 1 | Pair programming en clase |
+| Ejercicios 2 y 3 | Laboratorio que debes hacer |
+| Preguntas | Preguntas de opción múltiple tipo exámen |
+| Entrega | Lo que debes subir a tu fork |
 
 En los laboratorios con código:
 
@@ -84,7 +89,7 @@ En los laboratorios con código:
 
 ## Ambiente
 
-Las dos primeras semanas no necesitan instalar nada. Desde la 03.1 hay dos opciones, y las dos llegan al mismo ambiente.
+Las dos primeras semanas no necesitan instalar nada. Desde la 03.1 hay dos opciones.
 
 ### Opción A: GitHub Codespaces (recomendada)
 
@@ -105,6 +110,10 @@ Si algo falla, `bash .devcontainer/verificar.sh` dice qué herramienta no respon
 
 ### Opción B: tu computador
 
+Si usas VS Code con la extensión Dev Containers, abre tu fork y elige **Reopen in Container**. Queda igual que el Codespace!
+
+Si no usas VS Code:
+
 Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Terraform](https://developer.hashicorp.com/terraform/install), Java 17 y Python 3.11. Después, desde la raíz de tu fork, crea un ambiente virtual e instala las librerías:
 
 ```
@@ -114,8 +123,6 @@ pip install -r requirements.txt
 ```
 
 En Windows, los dos primeros comandos son `py -3.11 -m venv .venv` y `.venv\Scripts\activate`. El servidor de MLflow no corre solo en tu computador: desde la 10.2 lo levantas con Docker, como dice ese laboratorio.
-
-Si usas VS Code con la extensión Dev Containers, abre tu fork y elige **Reopen in Container**. Queda igual que el Codespace.
 
 ## Servicios
 
@@ -137,11 +144,7 @@ En el Codespace solo MLflow corre siempre. Los demás se levantan desde la carpe
 2. En tu copia, `git pull`.
 3. Si cambió `requirements.txt`, corre `pip install -r requirements.txt`. Si cambió `.devcontainer/`, reconstruye el contenedor.
 
-## Lo que no se sube
+## NO debes subir
 
 - Contraseñas, tokens ni credenciales. Van en un archivo `.env`, que está en `.gitignore`. Si subes una por error, cámbiala: borrarla con otro commit no la saca del historial.
 - Datos descargados, modelos (`.joblib`), bases (`.duckdb`) ni el registro de MLflow. Se regeneran con el código.
-
-## Licencia
-
-El código y el material de este repositorio usan la licencia MIT. El texto completo está en [`LICENSE`](./LICENSE).
