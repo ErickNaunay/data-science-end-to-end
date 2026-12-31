@@ -50,7 +50,7 @@ El curso sigue las siete fases de un proyecto de ciencia de datos. Cada PSet ent
 | 09.1 | [Ingeniería de características](./laboratorios/09.1-ingenieria-de-features/README.md) |
 | 09.2 | [Pipeline reproducible de features](./laboratorios/09.2-pipeline-de-features/README.md) |
 | 10.1 | [Esquemas de validación y métricas de evaluación](./laboratorios/10.1-validacion-y-metricas/README.md) |
-| 10.2 | [Experimentos con MLflow I: línea base y ensamblajes](./laboratorios/10.2-experimentos-mlflow-1/README.md) |
+| 10.2 | [Experimentos con MLflow I: baseline, modelos lineales y ensambladores](./laboratorios/10.2-experimentos-mlflow-1/README.md) |
 | 11.1 | [Experimentos con MLflow II: redes neuronales, LLM y ajuste](./laboratorios/11.1-experimentos-mlflow-2/README.md) |
 | 11.2 | [Selección del modelo ganador](./laboratorios/11.2-seleccion-del-modelo/README.md) |
 | 12.1 | [Patrones de despliegue: predicción por lotes o en línea](./laboratorios/12.1-batch-u-online/README.md) |
