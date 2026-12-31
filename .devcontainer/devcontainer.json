@@ -38,18 +38,23 @@
 
   // Solo MLflow corre siempre. Kestra, pgAdmin, Postgres y Redpanda los levanta cada
   // laboratorio con docker compose, y el servicio de prediccion, uvicorn o docker run.
+  // La Spark UI existe solo mientras un script de Spark corre (06.2, con --ui).
+  // La tabla de puertos del README principal repite esta lista: si cambias una, cambia la otra.
   // VS Code detecta su puerto al arrancar y lo muestra en Ports con esta etiqueta.
   // Cualquier otro puerto (los que abren VS Code y los kernels de Jupyter para uso
   // interno) no se reenvia ni aparece en Ports.
   "forwardPorts": [5050],
   "portsAttributes": {
+    "5432": { "label": "Postgres (04.1)", "onAutoForward": "silent" },
+    "5433": { "label": "Postgres, ejercicio 2 (04.1)", "onAutoForward": "silent" },
+    "5434": { "label": "Postgres, ejercicio 3 (04.1)", "onAutoForward": "silent" },
+    "8085": { "label": "pgAdmin (04.1)", "onAutoForward": "notify" },
+    "8080": { "label": "Kestra (04.2 y 14.1)", "onAutoForward": "notify" },
+    "4040": { "label": "Spark UI (06.2 y PSet 2)", "onAutoForward": "notify" },
+    "9092": { "label": "Redpanda / Kafka (07.1)", "onAutoForward": "silent" },
     "5050": { "label": "MLflow (10.2 en adelante)", "onAutoForward": "notify" },
     "8000": { "label": "API de predicción (12.2 y 13.1)", "onAutoForward": "notify" },
-    "8001": { "label": "API de predicción, segunda réplica (13.1)", "onAutoForward": "notify" },
-    "8080": { "label": "Kestra (04.2 y 14.1)", "onAutoForward": "notify" },
-    "8085": { "label": "pgAdmin (04.1)", "onAutoForward": "notify" },
-    "5432": { "label": "Postgres (04.1)", "onAutoForward": "silent" },
-    "9092": { "label": "Redpanda / Kafka (07.1)", "onAutoForward": "silent" }
+    "8001": { "label": "API de predicción, segunda réplica (13.1)", "onAutoForward": "notify" }
   },
   "otherPortsAttributes": { "onAutoForward": "ignore" },
 

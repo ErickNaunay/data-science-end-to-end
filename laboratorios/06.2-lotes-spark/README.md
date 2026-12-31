@@ -45,6 +45,14 @@ Antes de guardar una OBT comprueba que tiene las mismas filas que los hechos, qu
 
 Spark corre en modo local, sobre los núcleos de tu Codespace. El código es el mismo que en un clúster.
 
+Mientras un script corre, Spark publica su interfaz web en el puerto **4040**. El script termina en segundos y la interfaz se cierra con él, así que el ejercicio 1 acepta `--ui` para esperar antes de cerrar:
+
+```bash
+python3 ejercicio1_ventas.py --ui
+```
+
+Abre el puerto 4040 desde la pestaña **Ports** y entra a **Jobs**. Sin el `cache()` del TODO 1, `show` y `write` lanzan sus propios jobs y cada uno vuelve a leer las ventas. Con `cache()`, la pestaña **Storage** muestra lo que quedó en memoria. Presiona Enter en la terminal para terminar. Si no abre, revisa que no haya otra sesión de Spark esperando en otra terminal: termínala con Enter y vuelve a correr el script.
+
 ## Ejercicio 1: ventas de una cadena
 
 **Archivo:** [`ejercicio1_ventas.py`](./starter/ejercicio1_ventas.py).

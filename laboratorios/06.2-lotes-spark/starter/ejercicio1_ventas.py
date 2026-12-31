@@ -1,6 +1,7 @@
 """Ejercicio 1: un job de Spark, de las tablas Gold a una OBT.
 
     python3 ejercicio1_ventas.py
+    python3 ejercicio1_ventas.py --ui   # deja abierta la Spark UI (puerto 4040)
 
 Corre sin errores y sin los TODO resueltos.
 """
@@ -97,5 +98,10 @@ print("Monto antes y despues:", con_monto.agg(F.round(F.sum("monto"), 2)).first(
 print("\nPaso 5: guardar")
 # TODO 5: guarda la OBT en salida/obt como Parquet, en modo overwrite y con
 # partitionBy("mes"). Una consulta de un mes lee una sola carpeta.
+
+# La Spark UI vive mientras la sesion esta abierta. Con --ui el script espera
+# antes de cerrarla, para mirar los jobs y los stages en el puerto 4040.
+if "--ui" in sys.argv:
+    input("\nSpark UI en http://localhost:4040 (pestana Ports). Enter para terminar. ")
 
 spark.stop()

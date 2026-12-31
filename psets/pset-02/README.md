@@ -103,6 +103,8 @@ La OBT debe integrar la información necesaria para alimentar el futuro modelo d
 
 Debes definir su grano y validar que los joins no hayan introducido duplicados ni hayan modificado incorrectamente el número de observaciones.
 
+Si corres Spark en el Codespace o en tu máquina, la Spark UI queda en el puerto 4040 mientras la sesión esté abierta. Déjala abierta al final, como hace `--ui` en la 06.2. Ahí ves cada job que lanza tu script: si una tabla se lee más de una vez, decide si conviene `cache()`.
+
 El resultado debe almacenarse nuevamente en Snowflake, con `write_pandas`, y exportarse a `pset_2/data/obt.parquet`. Ese archivo no se sube (`pset_*/data/` está en `.gitignore`), así que el README dice cómo regenerarlo.
 
 En el documento debes explicar cuándo utilizarías el star schema y cuándo la OBT en tu proyecto.

@@ -126,17 +126,18 @@ En Windows, los dos primeros comandos son `py -3.11 -m venv .venv` y `.venv\Scri
 
 ## Servicios
 
-En el Codespace solo MLflow corre siempre. Los demás se levantan desde la carpeta que dice el laboratorio y se apagan con `docker compose down`.
+En el Codespace solo MLflow corre siempre. Los demás los levanta cada laboratorio desde su carpeta.
 
-| Servicio | Clases | Puerto |
-|---|---|---|
-| Postgres y pgAdmin | 04.1 | 5432 y 8085 (5433 en el ejercicio 2) |
-| Kestra | 04.2, y opcional en la 14.1 | 8080 |
-| Redpanda (Kafka) | 07.1 | 9092 |
-| MLflow | 10.2 en adelante | 5050 |
-| API de predicción | 12.2 y 13.1 | 8000 y 8001 |
+| Servicio | Clases | Puerto | Cómo se levanta |
+|---|---|---|---|
+| Postgres y pgAdmin | 04.1 | 5432 y 8085 (5433 en el ejercicio 2, 5434 en el 3) | `docker compose` y Terraform |
+| Kestra | 04.2, y opcional en la 14.1 | 8080 | `docker compose` |
+| Spark UI | 06.2 y PSet 2 | 4040 | `python3 ejercicio1_ventas.py --ui`. Existe solo mientras el script corre |
+| Redpanda (Kafka) | 07.1 | 9092 | `docker compose` |
+| MLflow | 10.2 en adelante | 5050 | Solo, al iniciar el Codespace |
+| API de predicción | 12.2 y 13.1 | 8000 y 8001 | `uvicorn` o `docker run` |
 
-`docker compose down` conserva los datos. Con `-v` se borran. `docker ps` muestra qué está corriendo: si el Codespace se pone lento, empieza por ahí.
+`docker compose down` apaga los contenedores y conserva los datos. Con `-v` se borran. `docker ps` muestra qué está corriendo: si el Codespace se pone lento, empieza por ahí.
 
 ## Actualizar tu fork
 
