@@ -76,7 +76,7 @@ Estructura de los README:
 | Contexto | Que hace falta para resolver los ejercicios |
 | Ejercicio 1 | Pair programming en clase |
 | Ejercicios 2 y 3 | Laboratorio que debes hacer |
-| Preguntas | Preguntas de opción múltiple tipo exámen |
+| Preguntas | Preguntas de opción múltiple tipo examen |
 | Entrega | Lo que debes subir a tu fork |
 
 En los laboratorios con código:

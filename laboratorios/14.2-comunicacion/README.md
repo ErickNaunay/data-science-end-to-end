@@ -39,6 +39,15 @@ El segundo error casi siempre se olvida: el cliente bueno al que se le bloquea e
 
 Problema, datos, método, resultados y limitaciones. Alguien que no te conoce tiene que poder repetirlo. Las limitaciones van escritas, con su efecto. Si solo tienes una semana de prueba, lo dices.
 
+### Qué gráfico usar
+
+| Quieres mostrar | Usa |
+|---|---|
+| Un cambio en el tiempo | Una línea |
+| Una comparación entre categorías | Barras, con el eje desde 0 |
+| La relación entre dos números | Puntos |
+| Una cifra que decide | El número, grande y con su unidad |
+
 ## Ejercicio 1: el fraude para dos audiencias
 
 **Notebook:** [`dos_audiencias.ipynb`](./starter/ejercicio1/dos_audiencias.ipynb).
@@ -75,81 +84,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** ¿Cuál es el mejor título para la gerente de una cadena de farmacias?
+**1.** Vas a presentar un modelo de demanda a la gerente de una cadena de farmacias. Tiene que decidir si lo usa para hacer los pedidos. ¿Con qué título empieza la diapositiva?
 
-- A) "Pedir con el modelo evita botar 31 000 dólares de medicinas al año".
-- B) "Resultados del modelo de demanda, versión 3".
-- C) "El MAPE bajó de 22% a 14% en validación cruzada".
-- D) "Comparación de tres algoritmos de pronóstico".
+- A) "Comparación de tres modelos de demanda para mejorar los pedidos de las farmacias".
+- B) "El modelo de demanda ayuda a tomar mejores decisiones sobre los pedidos".
+- C) "Pedir con el modelo evita botar 31 000 dólares al año en medicinas vencidas".
+- D) "El error del modelo bajó de 22% a 14% en la validación de los últimos seis meses".
 
 <details><summary>Respuesta</summary>
 
-**A.** Dice la conclusión en la unidad que ella maneja. Los otros la obligan a preguntar qué significa.
+**C.** Dice la conclusión en la unidad con que ella decide. El 14% es correcto y la obliga a preguntar cuánto es eso en dinero. El último título no dice cuánto ni qué hacer.
 
 </details>
 
-**2.** Presentas un ahorro de 50 000 dólares al año. La cuenta solo incluye los fraudes que ya no pasan. ¿Qué falta?
+**2.** Tu diapositiva dice que un modelo de fraude ahorra 50 000 dólares al año. La cuenta suma los fraudes que ahora se detectan. El modelo también envía a revisión 9000 pagos buenos al año, y cada revisión cuesta 4 dólares. ¿Qué corriges?
 
-- A) El nombre del algoritmo y sus hiperparámetros.
-- B) La curva ROC de los dos modelos.
-- C) El costo de los pagos buenos que ahora se revisan.
-- D) El número de columnas que usa el modelo.
+- A) La cifra: el ahorro neto es de 14 000 dólares, y ese es el número que va en el título.
+- B) Nada en el título: agrego en las notas que hay un costo de revisión, por si alguien pregunta.
+- C) La cifra: el ahorro neto es de 86 000 dólares, porque revisar pagos también evita fraudes.
+- D) El modelo: subo el umbral hasta que no revise ningún pago bueno y mantengo los 50 000.
 
 <details><summary>Respuesta</summary>
 
-**C.** Un modelo puede detectar más fraude revisando a la mitad de los clientes. El ahorro neto resta el costo del otro error.
+**A.** 50 000 − 9000 × 4 = 14 000. Quien aprueba necesita la cifra completa. Si descubre el costo después, deja de confiar en el resto. Subir el umbral hasta no revisar pagos buenos también dejaría pasar fraudes.
 
 </details>
 
-**3.** La prueba tiene 3 semanas y ninguna es feriado. ¿Dónde lo escribes?
+**3.** Mediste el modelo con tres semanas de ventas y ninguna tiene un feriado. La gerencia lo quiere usar en diciembre. ¿Dónde lo dices?
 
-- A) En ningún lado, porque debilita el resultado.
-- B) Solo en una nota para el equipo de datos.
-- C) En un correo, después de la aprobación.
-- D) En las limitaciones del informe y en el riesgo de la diapositiva.
+- A) En la reunión, solo si preguntan, porque mencionarlo quita fuerza a la recomendación.
+- B) En la diapositiva, en una línea junto a la recomendación, y con más detalle en el informe.
+- C) En el informe técnico, porque la gerencia necesita la decisión y no los detalles de la prueba.
+- D) En un correo después de la aprobación, junto con el plan para medir diciembre.
 
 <details><summary>Respuesta</summary>
 
-**D.** Quien decide asume ese riesgo y tiene que conocerlo. En la diapositiva es una línea, y en el informe va con detalle.
+**B.** La gerencia asume ese riesgo y tiene que conocerlo antes de aprobar. Se puede decir junto con la propuesta: empezar en noviembre, o usar diciembre con una persona que revise los pedidos.
 
 </details>
 
-**4.** El director pregunta: "¿y qué quieres que haga?". ¿Qué faltó en la diapositiva?
+**4.** Presentas los resultados de un modelo durante diez minutos. Al final, el director pregunta: "¿Y qué quieres que haga?". ¿Qué faltó?
 
-- A) Más gráficos para sostener el resultado.
-- B) La recomendación y lo que necesitas de él.
-- C) La explicación de cómo aprende el modelo.
-- D) Una comparación con otras empresas.
+- A) Una recomendación con lo que necesitas de él: qué aprobar, cuánto cuesta y para cuándo.
+- B) Una explicación más simple del modelo, para que el director entienda cómo predice.
+- C) Más evidencia: con otra comparación entre modelos, la decisión habría sido evidente.
+- D) Un resumen al final, que repita los resultados más importantes de los diez minutos.
 
 <details><summary>Respuesta</summary>
 
-**B.** Una decisión necesita una acción, un responsable y una fecha. El resultado solo no la contiene.
+**A.** Un resultado no dice qué hacer. "Aprobar 4000 dólares para probarlo en dos sucursales desde el 1 de marzo" se puede aceptar, rechazar o negociar. Conviene decirlo al inicio y usar el resto del tiempo para sostenerlo.
 
 </details>
 
-**5.** Un gráfico de barras compara 96.1% y 97.3% con el eje desde 96%. ¿Qué problema tiene?
+**5.** Un gráfico de barras compara el acierto de dos modelos: 96.1% y 97.3%. El eje empieza en 96%, y la segunda barra se ve trece veces más alta. ¿Qué cambias?
 
-- A) Que usa barras y los porcentajes piden un pastel.
-- B) Que le faltan los decimales en el eje.
-- C) Que la segunda barra parece varias veces más alta que la primera.
-- D) Que los dos valores deberían tener el mismo color.
+- A) Mantengo el eje en 96%, porque con el eje en 0 las dos barras se verían iguales.
+- B) Empiezo el eje en 0, y explico en el título qué significa la diferencia.
+- C) Cambio las barras por dos gráficos de pastel, para que se vea la parte que falla.
+- D) Mantengo el eje en 96%, y agrego una nota que avise que no empieza en 0.
 
 <details><summary>Respuesta</summary>
 
-**C.** En una barra se compara el largo, así que el eje empieza en 0. Si la diferencia importa, escríbela en el título.
+**B.** En una barra, el ojo compara el largo. Si con el eje en 0 se ven iguales, es porque la diferencia es pequeña. Si importa, se explica con palabras o con el error: pasar de 3.9% a 2.7% son 12 errores menos por cada 1000 casos.
 
 </details>
 
-**6.** El modelo recomendado mejora el promedio y empeora en los viajes de tarifa fija. ¿Qué haces en el informe?
+**6.** Quieres mostrar cómo cambió cada semana el error del modelo durante un año, y en qué semana se actualizó. ¿Qué gráfico eliges?
 
-- A) Mostrar el resultado por grupo y decir qué se hará con ese grupo.
-- B) Reportar solo el promedio, porque es la métrica acordada.
-- C) Quitar los viajes de tarifa fija de la prueba.
-- D) Esperar a que alguien lo pregunte en la reunión.
+- A) Un gráfico de barras con el error promedio antes y después de la actualización.
+- B) Una tabla con las 52 semanas, y la fila de la actualización en otro color.
+- C) Un gráfico de dispersión con el error de cada semana y el número de predicciones.
+- D) Una línea con las 52 semanas y una marca vertical en la semana de la actualización.
 
 <details><summary>Respuesta</summary>
 
-**A.** Si lo encuentra otro, se pierde la confianza en todo lo demás. La solución puede ser simple: usar 70 dólares en esas rutas.
+**D.** La línea muestra la forma del cambio: si fue de golpe, de a poco o si ya venía bajando. Dos barras esconden si el error mejoraba desde antes. La tabla tiene los datos y obliga a buscarlos.
 
 </details>
 

@@ -91,81 +91,81 @@ La cadena eligió predecir quién va a faltar. Pasaron seis meses y el proyecto 
 
 ## Preguntas
 
-**1.** Dos proyectos: el primero con P(T) = 0.9, P(C) = 0.2 y valor de 500 000. El segundo con P(T) = 0.6, P(C) = 0.7 y valor de 250 000. Cuestan lo mismo. ¿Cuál conviene?
+**1.** Una empresa puede financiar un solo proyecto. El proyecto A tiene 90% de probabilidad de éxito técnico, 20% de que el negocio lo use si funciona y un valor de 500 000 dólares. El proyecto B tiene 60%, 70% y 250 000 dólares. Los dos cuestan lo mismo. ¿Cuál conviene, si se decide por el valor esperado?
 
-- A) El segundo, porque su valor esperado es 105 000 contra 90 000 del primero.
-- B) El primero, porque su valor es el doble y eso compensa cualquier probabilidad.
-- C) El primero, porque su éxito técnico es de 0.9 y es lo que decide si se construye.
-- D) El segundo, porque la suma de sus dos probabilidades es mayor que la del primero.
+- A) El B: la suma de sus probabilidades es 1.3 y la de A es 1.1.
+- B) El B: su valor esperado es de 105 000 dólares y el de A es de 90 000.
+- C) El A: vale el doble que B y es mucho más probable que se logre construir.
+- D) El A: el promedio de sus probabilidades es 55% y su valor esperado, 275 000 dólares.
 
 <details><summary>Respuesta</summary>
 
-**A.** 0.9 × 0.2 × 500 000 = 90 000. 0.6 × 0.7 × 250 000 = 105 000. Las probabilidades se multiplican, no se suman.
+**B.** El proyecto tiene que funcionar y además usarse, así que las probabilidades se multiplican. A: 0.9 × 0.2 × 500 000 = 90 000. B: 0.6 × 0.7 × 250 000 = 105 000. Promediarlas o sumarlas esconde que a A casi nadie lo usaría.
 
 </details>
 
-**2.** ¿Qué hallazgo afecta de forma más directa a P(T)?
+**2.** Una planta quiere predecir qué máquina va a fallar. Antes de empezar, el equipo encuentra cuatro problemas. ¿Cuál reduce de forma más directa la probabilidad de éxito técnico?
 
-- A) El área que usaría la predicción cambió de gerente y no confirma si va a participar.
-- B) La mitad de los registros no tiene la fecha en que ocurrió la falla que se quiere predecir.
-- C) El presupuesto de mantenimiento se decide recién en el segundo trimestre.
-- D) Los técnicos prefieren planificar sus visitas con el calendario de siempre.
+- A) El jefe de mantenimiento cambió y el nuevo no confirma si va a participar.
+- B) El presupuesto para repuestos se aprueba recién en el segundo trimestre.
+- C) Los técnicos prefieren planificar las visitas con su calendario de siempre.
+- D) La mitad de las fallas del historial no tiene la fecha en que ocurrió.
 
 <details><summary>Respuesta</summary>
 
-**B.** Sin la fecha no se puede construir el target. Los otros tres hallazgos afectan a P(C): si alguien va a actuar con la predicción.
+**D.** Sin la fecha no se puede construir lo que el modelo tiene que predecir. Los otros tres problemas son serios, pero afectan la probabilidad de negocio: si alguien va a actuar cuando el modelo avise.
 
 </details>
 
-**3.** ¿Cuál es un riesgo bien escrito?
+**3.** Un equipo escribe los riesgos de su proyecto de ventas. ¿Cuál está escrito de forma que se pueda comprobar antes de construir el modelo?
 
-- A) Los datos podrían tener problemas de calidad que afecten los resultados del modelo.
-- B) El modelo podría no alcanzar la precisión que espera la gerencia del proyecto.
-- C) Existe la posibilidad de que los usuarios no adopten la herramienta después del lanzamiento.
-- D) Suponemos que el 90% de las ventas tiene código de cliente. Se verifica con una consulta esta semana.
+- A) El modelo podría no alcanzar la precisión que espera la gerencia. Lo sabremos cuando termine la fase de modelado.
+- B) Suponemos que el 90% de las ventas tiene código de cliente. Lo comprobamos esta semana con una consulta.
+- C) Los vendedores podrían no usar la herramienta. Hacemos una capacitación después del lanzamiento para evitarlo.
+- D) Los datos podrían tener problemas de calidad. Lo resolvemos con una limpieza completa antes de entrenar el modelo.
 
 <details><summary>Respuesta</summary>
 
-**D.** Nombra un supuesto con una cifra y dice cómo comprobarlo. Los demás son ciertos para cualquier proyecto y no indican qué revisar.
+**B.** Nombra un supuesto con una cifra, dice cómo se comprueba y qué se hará si no se cumple. Los demás sirven para cualquier proyecto y se descubren tarde, cuando el dinero ya se gastó.
 
 </details>
 
-**4.** Un modelo de diagnóstico se entrenó con pacientes de un solo hospital. El equipo quiere venderlo a otros 20. ¿Qué supuesto está en riesgo?
+**4.** Un modelo que detecta neumonía en radiografías se entrenó con pacientes de un solo hospital y ahí acierta el 93%. La empresa quiere venderlo a otros 20 hospitales. ¿Qué conviene hacer primero?
 
-- A) Que los pacientes y equipos de los otros hospitales se parezcan a los del primero.
-- B) Que el modelo responda en menos de un segundo en todos los hospitales.
-- C) Que los médicos del primer hospital hayan aprobado el proyecto original.
-- D) Que los 20 hospitales paguen el mismo precio por cada diagnóstico.
+- A) Medirlo con radiografías de dos o tres de esos hospitales, porque sus pacientes y equipos pueden ser distintos.
+- B) Pedir a los médicos de los 20 hospitales que revisen el proyecto, porque sin su apoyo nadie lo va a usar.
+- C) Aumentar las radiografías del primer hospital, porque con más ejemplos el modelo va a servir en cualquier lugar.
+- D) Venderlo con una garantía de 93%, porque es un resultado medido con pacientes que el modelo no había visto.
 
 <details><summary>Respuesta</summary>
 
-**A.** Se comprueba evaluando el modelo con datos de dos o tres hospitales nuevos antes de vender.
+**A.** El supuesto en riesgo es que los otros hospitales se parecen al primero. Más datos del mismo lugar no lo comprueban. El apoyo de los médicos también importa, pero no dice si el modelo acierta con sus pacientes.
 
 </details>
 
-**5.** Un proyecto tiene datos completos y un modelo excelente. La decisión que apoya la toma una ley y no se puede cambiar. ¿Cuánto vale P(S)?
+**5.** Un equipo tiene datos completos y un modelo que predice muy bien qué solicitudes de una beca se van a aprobar. La ley fija los requisitos de la beca y nadie puede cambiar la decisión. ¿Qué dices sobre la probabilidad de éxito del proyecto?
 
-- A) Es alta, porque el éxito técnico está casi asegurado.
-- B) Es media, porque promedia una probabilidad alta con una baja.
-- C) Es casi cero, porque la predicción no cambia ninguna acción.
-- D) No se puede calcular hasta que el modelo esté en producción.
+- A) No se puede estimar todavía, porque la adopción solo se conoce cuando el modelo está en uso.
+- B) Es alta, porque lo más difícil era conseguir los datos y construir un modelo que acierte.
+- C) Es cercana a 50%, porque el éxito técnico es casi seguro y el de negocio es casi nulo.
+- D) Es casi cero, porque la predicción no va a cambiar ninguna decisión.
 
 <details><summary>Respuesta</summary>
 
-**C.** P(C) es casi cero. Al multiplicar, P(S) también, sin importar qué tan bueno sea el modelo.
+**D.** Para que el proyecto sirva, alguien tiene que hacer algo distinto con la predicción. Aquí la ley ya decidió. Con una probabilidad de negocio cercana a cero, el producto también lo es, por muy bueno que sea el modelo.
 
 </details>
 
-**6.** La gerencia espera que el modelo "elimine el fraude". El equipo estima que detectará el 70%, con 3 falsas alarmas por cada fraude. ¿Qué conviene comunicar antes de empezar?
+**6.** La gerencia espera que un modelo "elimine el fraude". El equipo calcula que va a detectar 70 de cada 100 fraudes, con 3 falsas alarmas por cada fraude detectado. Hay unos 100 fraudes al mes. ¿Qué conviene decir antes de empezar?
 
-- A) Que el objetivo se va a cumplir cuando el modelo tenga más datos.
-- B) Que el modelo es muy preciso, sin entrar en detalles técnicos.
-- C) Que conviene esperar a tener resultados antes de hablar de cifras.
-- D) Que quedará un 30% sin detectar y cuántas revisiones hará el equipo por día.
+- A) Que el modelo detecta el 70% y que ese porcentaje va a subir cuando tenga más datos de entrenamiento.
+- B) Que el modelo es muy preciso, y que las cifras se presentan cuando haya resultados reales en producción.
+- C) Que van a pasar unos 30 fraudes al mes, y que alguien tendrá que revisar unos 280 casos.
+- D) Que van a pasar unos 30 fraudes al mes, y que las falsas alarmas son un detalle interno del equipo.
 
 <details><summary>Respuesta</summary>
 
-**D.** La gerencia tiene que decidir si eso le sirve y si tiene gente para las revisiones. Decirlo después del lanzamiento convierte un buen resultado en una decepción.
+**C.** Son 70 fraudes detectados y 210 falsas alarmas: 280 revisiones al mes. La gerencia tiene que decidir si le sirve y si tiene quién las haga. Prometer que va a mejorar o callar las revisiones convierte un buen resultado en una decepción.
 
 </details>
 

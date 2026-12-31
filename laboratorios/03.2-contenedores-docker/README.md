@@ -34,6 +34,20 @@ Docker construye por capas y reutiliza las que no cambiaron. Cuando una instrucc
 
 `docker run --rm` borra el contenedor al terminar. Lo que quedó en un volumen se conserva.
 
+### Contenedor y máquina virtual
+
+Una máquina virtual lleva su propio sistema operativo completo. Un contenedor usa el kernel de la máquina donde corre y lleva solo lo que el programa necesita. Por eso arranca en segundos y ocupa menos memoria, y también por eso está menos aislado.
+
+### Puertos
+
+Un servicio que escucha en el puerto 8000 lo hace dentro del contenedor. Para entrar desde tu navegador hay que publicarlo:
+
+```
+docker run -p 8000:8000 imagen
+```
+
+El primer número es el puerto de tu máquina y el segundo, el del contenedor. `EXPOSE` en el Dockerfile solo deja escrito qué puerto usa la imagen.
+
 ## Preparación
 
 En el Codespace, Docker ya está instalado. Compruébalo con `docker run --rm hello-world`. En tu laptop, instala [Docker Desktop](https://www.docker.com/products/docker-desktop/).
@@ -89,81 +103,81 @@ Comprueba con `bash comprobar.sh`.
 
 ## Preguntas
 
-**1.** Un Dockerfile tiene, en este orden: `FROM`, `WORKDIR`, `COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY modelos/ modelos/`, `COPY app.py .` y `CMD`. Alguien reemplaza un archivo dentro de `modelos/`. ¿Qué se ejecuta otra vez?
+**1.** Un Dockerfile tiene este orden: `FROM`, `WORKDIR`, `COPY requirements.txt .`, `RUN pip install -r requirements.txt`, `COPY modelos/ modelos/`, `COPY app.py .` y `CMD`. Alguien reemplaza un archivo dentro de `modelos/` y construye la imagen otra vez. ¿Qué se vuelve a ejecutar?
 
-- A) Solo `COPY modelos/`, porque las otras capas no usan ese archivo.
-- B) Todo desde `COPY requirements.txt`, porque cambió una carpeta del proyecto.
-- C) `COPY modelos/` y lo que sigue, porque una capa nueva invalida las siguientes.
-- D) Nada, porque el texto del Dockerfile es el mismo que en la versión anterior.
+- A) Solo `COPY modelos/`, porque `app.py` no cambió y su capa se puede reutilizar.
+- B) `COPY modelos/` y todo lo que sigue. La instalación de librerías sale de la caché.
+- C) Todo desde `COPY requirements.txt`, porque cambió el contenido de la carpeta del proyecto.
+- D) Nada, porque el texto del Dockerfile es igual al de la última vez que se construyó.
 
 <details><summary>Respuesta</summary>
 
-**C.** Docker compara el contenido que se copia, no solo el texto de la instrucción. Las dependencias quedan antes y salen de la caché.
+**B.** Docker revisa el contenido de lo que copia, no solo el texto de la instrucción. Cuando una capa cambia, las siguientes se construyen otra vez aunque sus archivos sean iguales. Por eso lo que cambia seguido va al final.
 
 </details>
 
-**2.** `import cv2` falla en producción con `libGL.so.1: cannot open shared object file`. En la laptop funciona y las versiones de `requirements.txt` son iguales. ¿Qué arregla la causa?
+**2.** Un programa que procesa imágenes corre bien en tu laptop. En producción falla al importar la librería, con el mensaje `libGL.so.1: cannot open shared object file`. Las versiones de `requirements.txt` son las mismas. ¿Qué corrige la causa?
 
-- A) Instalar con `apt-get`, en la imagen, el paquete del sistema que trae esa librería.
-- B) Fijar la versión de `opencv-python` y volver a instalar en producción.
-- C) Crear un entorno virtual en producción con la misma versión de Python.
-- D) Copiar a producción la carpeta donde pip instaló los paquetes en la laptop.
+- A) Entrar al contenedor de producción con `docker exec` e instalar ahí el paquete que falta.
+- B) Fijar en `requirements.txt` la versión exacta de la librería y volver a instalarla.
+- C) Instalar en la imagen, con `apt-get`, el paquete del sistema operativo que trae `libGL.so.1`.
+- D) Crear en producción un entorno virtual con la misma versión de Python que tu laptop.
 
 <details><summary>Respuesta</summary>
 
-**A.** `libGL.so.1` es del sistema operativo. La laptop la tenía por otra razón y nadie lo había anotado. En la imagen queda escrito.
+**C.** `libGL.so.1` es del sistema operativo y pip no lo instala. Entrar al contenedor e instalarlo a mano funciona hasta que alguien lo reemplace: el arreglo se pierde porque no quedó en la imagen.
 
 </details>
 
-**3.** Un contenedor escribe `reporte.csv` en `/app/salida`. Se corre con `docker run --rm imagen` y el archivo no aparece. ¿Qué cambias?
+**3.** Un equipo tiene que correr 30 servicios pequeños en un servidor de 32 GB. Con una máquina virtual por servicio, la memoria alcanza para 12. Con contenedores, caben los 30. ¿Qué explica la diferencia?
 
-- A) Quitar `--rm` y copiar el archivo desde el contenedor cada vez.
-- B) Montar una carpeta de la máquina en `/app/salida` al correrlo.
-- C) Agregar `COPY reporte.csv .` al final del Dockerfile.
-- D) Escribir el archivo en `/tmp`, que Docker conserva entre ejecuciones.
+- A) Los contenedores comparten el kernel del servidor. Cada máquina virtual carga su propio sistema operativo.
+- B) Los contenedores comprimen la memoria de cada servicio. Las máquinas virtuales la usan sin comprimir.
+- C) Los contenedores comparten las librerías de Python entre ellos. Cada máquina virtual instala las suyas.
+- D) Los contenedores guardan sus datos en disco. Las máquinas virtuales cargan todo el disco en la memoria.
 
 <details><summary>Respuesta</summary>
 
-**B.** El archivo existe dentro del contenedor y se borra con él. Quitar `--rm` deja contenedores acumulados y un paso manual.
+**A.** Doce sistemas operativos completos ocupan mucha memoria antes de correr un solo servicio. El precio de compartir el kernel es un aislamiento menor, y por eso las nubes separan a sus clientes con máquinas virtuales.
 
 </details>
 
-**4.** Un proceso guarda en `/app/estado` hasta dónde leyó. ¿Qué pasa si se corre cada noche sin un volumen?
+**4.** Levantas un servicio con `docker run modelo:v1`. Los registros dicen que escucha en el puerto 8000 y `docker ps` muestra el contenedor activo. En tu navegador, `localhost:8000` no responde. ¿Qué falta?
 
-- A) La segunda noche falla, porque la carpeta ya existe en la imagen.
-- B) Continúa donde quedó, porque la imagen guarda lo que escribió el contenedor.
-- C) Se salta los archivos nuevos, porque el estado queda bloqueado por el anterior.
-- D) Procesa todo desde el inicio, porque cada contenedor empieza con el estado vacío.
+- A) Subir la imagen a un registro, porque el navegador solo puede abrir servicios publicados.
+- B) Agregar `EXPOSE 8000` al Dockerfile, que abre ese puerto en tu máquina al arrancar.
+- C) Montar un volumen en el puerto 8000, para que el contenedor comparta su conexión con tu máquina.
+- D) Publicar el puerto con `-p 8000:8000`, para que tu máquina pueda llegar al del contenedor.
 
 <details><summary>Respuesta</summary>
 
-**D.** La imagen no cambia con lo que hace un contenedor. Si el proceso suma o inserta filas, además va a duplicar resultados.
+**D.** El servicio funciona, pero su puerto existe solo dentro del contenedor. `EXPOSE` deja escrito qué puerto usa la imagen y no lo abre. Un volumen comparte archivos, no puertos.
 
 </details>
 
-**5.** ¿Por qué conviene `FROM python:3.11-slim` y no `FROM python`?
+**5.** Un contenedor corre cada noche con `docker run --rm`. Lee pedidos nuevos y guarda en `/app/estado` hasta cuál llegó, para no repetirlos. No usa volúmenes. ¿Qué pasa la segunda noche?
 
-- A) Porque sin versión la base cambia con el tiempo y la misma receta da otra imagen.
-- B) Porque `slim` incluye las librerías del sistema que usan los paquetes de datos.
-- C) Porque sin versión Docker construye la imagen desde el código fuente de Python.
-- D) Porque la versión permite que el contenedor use el Python instalado en la máquina.
+- A) Continúa desde el último pedido, porque la imagen guarda lo que escribió el contenedor anterior.
+- B) Procesa todos los pedidos otra vez, porque cada contenedor empieza con esa carpeta vacía.
+- C) Procesa solo los pedidos nuevos, porque `--rm` borra el contenedor y conserva sus archivos.
+- D) Falla al arrancar, porque la carpeta del estado quedó bloqueada por el contenedor de la primera noche.
 
 <details><summary>Respuesta</summary>
 
-**A.** `python` apunta a la versión más reciente. En un año puede traer otra y romper dependencias. `slim` pesa menos y justamente trae menos librerías del sistema.
+**B.** La imagen no cambia con lo que hace un contenedor, y `--rm` lo borra con todo lo que escribió. Si el proceso además inserta filas en una base, los pedidos quedan duplicados. Hace falta un volumen con nombre en `/app/estado`.
 
 </details>
 
-**6.** La imagen de un proyecto pesa 6 GB porque incluye los datos. ¿Qué problema trae, además del tamaño?
+**6.** La imagen de un proyecto pesa 6 GB porque incluye los datos con `COPY datos/ datos/`. Los datos se actualizan todos los días. Alguien dice que el único problema es que tarda en descargarse. ¿Qué otro problema trae?
 
-- A) Que el contenedor no puede leer archivos que forman parte de la imagen.
-- B) Que Docker borra los datos de la imagen después de la primera ejecución.
-- C) Que hay que construir y publicar otra imagen cada vez que cambian los datos.
-- D) Que la caché deja de funcionar para las instrucciones que van antes del código.
+- A) La caché deja de funcionar para las librerías, aunque se instalen antes de copiar los datos.
+- B) El contenedor no puede leer los datos, porque los archivos de una imagen están comprimidos.
+- C) El contenedor modifica los datos de la imagen al correr, y la siguiente ejecución los encuentra cambiados.
+- D) Hay que construir y publicar una imagen cada día, y quien la descargue se lleva también los datos.
 
 <details><summary>Respuesta</summary>
 
-**C.** El código y los datos cambian a ritmos distintos. Con un volumen, la misma imagen procesa los datos de cada día. Y si la imagen se publica, los datos se publican con ella.
+**D.** El código y los datos cambian a ritmos distintos. Con un volumen, la misma imagen procesa los datos de cada día. Además, si los datos tienen información de personas, publicar la imagen es publicarla a ella también.
 
 </details>
 

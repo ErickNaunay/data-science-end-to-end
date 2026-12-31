@@ -78,7 +78,7 @@ Después formula el problema de ciencia de datos incluyendo:
 - **Predicción:** Qué se va a predecir
   - **Unidad de predicción:** cliente, factura, SKU, transacción, orden, máquina, etc.
   - **Target:** la salida concreta que quieres predecir o estimar.
-  - **Horizonte:** para qué período o con cuánta anticipación haces la predicción.
+  - **Horizonte:** para qué periodo o con cuánta anticipación haces la predicción.
 - **Métrica técnica:** cómo evaluarás la calidad de la predicción.
 - **Línea base:** contra qué regla, heurística o proceso actual se va a evaluar.
 - **Acción:** ¿qué acción se va a tomar con esa predicción?
@@ -103,7 +103,7 @@ Para cada fuente, explica su estado. No asumas la disponibilidad.
 | Origen | Sistema, API, archivo, base de datos, dataset público, sensor, formulario, etc. |
 | Acceso | Confirmado / pendiente / por recolectar. |
 | Contenido | Variables necesarias y dónde aparece el target. |
-| Cobertura | Período, granularidad, frecuencia y volumen. |
+| Cobertura | Periodo, granularidad, frecuencia y volumen. |
 | Restricciones | Privacidad, licencias, calidad, costo, terceros o actualización. |
 
 ### 3.3 Viabilidad de negocio

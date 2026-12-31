@@ -23,7 +23,7 @@ Decide cómo llegan las predicciones a quien actúa sobre ellas. Justifica tu el
 |---|---|---|
 | Latencia de la decisión | La reunión de inventario es los lunes | Batch |
 
-Construyes la API de la sección 2 sin importar tu elección. Si elegiste batch, el flujo de Kestra de la sección 5 genera las predicciones de cada período y las guarda en `PREDICCIONES`. Si elegiste la opción online, ese mismo flujo simula el tráfico de producción hacia la API.
+Construyes la API de la sección 2 sin importar tu elección. Si elegiste batch, el flujo de Kestra de la sección 5 genera las predicciones de cada periodo y las guarda en `PREDICCIONES`. Si elegiste la opción online, ese mismo flujo simula el tráfico de producción hacia la API.
 
 Explica también qué tendría que cambiar en el caso de uso para que el otro patrón fuera el adecuado.
 
@@ -74,7 +74,7 @@ Usa el Model Registry del PSet 3 como fuente de verdad del modelo en producción
 Tu modelo no recibe tráfico de producción, así que lo simulas:
 
 1. Toma los datos posteriores a la fecha de corte del entrenamiento. Si no tienes datos posteriores, usa el conjunto de prueba ordenado cronológicamente.
-2. Divídelos en al menos 8 lotes que correspondan a períodos sucesivos (días, semanas o meses, según el horizonte del PSet 1).
+2. Divídelos en al menos 8 lotes que correspondan a periodos sucesivos (días, semanas o meses, según el horizonte del PSet 1).
 3. Construye un flujo de Kestra `produccion_lotes.yml` que, por cada lote: lea el lote de la OBT en Parquet, genere las predicciones (llamando a la API o puntuando en lote), las guarde y, cuando el target del lote ya esté disponible, lo una con sus predicciones para calcular el desempeño.
 
 Respeta el horizonte: el target de un lote llega después del horizonte de predicción, no al mismo tiempo que la predicción.

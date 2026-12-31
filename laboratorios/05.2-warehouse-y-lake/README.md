@@ -36,6 +36,10 @@ Una base de filas guarda juntas todas las columnas de un registro. Un formato po
 
 Primero cargas (`Raw`) y después transformas dentro del warehouse. Si una regla estaba mal, la corriges y vuelves a transformar sin pedir los datos otra vez.
 
+### Particiones en el lake
+
+Los archivos se guardan en carpetas según una columna, por ejemplo `ventas/fecha=2026-03-01/`. Si la consulta pide un día, el motor abre solo esa carpeta. Conviene una columna con pocos valores que casi siempre esté en el filtro. Con una columna de millones de valores, como el cliente, quedan millones de archivos diminutos y abrirlos cuesta más que leerlos.
+
 ## Preparación
 
 Los scripts usan DuckDB, un warehouse que corre dentro de Python y no necesita cuenta. Las consultas son casi las mismas en Snowflake.
@@ -93,81 +97,81 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un equipo guarda grabaciones de llamadas en audio. Todavía no sabe qué modelos va a construir. Pesan 3 TB al mes. ¿Dónde conviene?
+**1.** Un equipo recibe 3 TB de grabaciones de llamadas al mes. Hoy solo necesita la duración y el motivo de cada llamada, pero quiere entrenar modelos con el audio el próximo año. No sabe cuáles. ¿Qué diseño conviene?
 
-- A) En el warehouse, para que todos los datos queden en un solo sistema.
-- B) En el lake, sin transformar, porque no se sabe qué se va a extraer.
-- C) En PostgreSQL, con una fila por llamada y el audio en una columna.
-- D) En ninguno: basta con guardar la duración y el motivo de cada llamada.
+- A) El audio y las dos columnas en el data lake, porque el warehouse no guarda duraciones ni textos.
+- B) La duración y el motivo en el warehouse, y borrar el audio para no pagar por 3 TB al mes.
+- C) El audio en el data lake, como llega, y la duración y el motivo en una tabla del warehouse.
+- D) El audio y las dos columnas en el warehouse, para consultar todo desde un solo sistema.
 
 <details><summary>Respuesta</summary>
 
-**B.** El lake acepta cualquier formato y cuesta poco por TB. Guardar solo la duración y el motivo cierra la puerta a todo lo demás.
+**C.** El lake acepta cualquier formato y cuesta poco por TB. El warehouse responde rápido las preguntas que se repiten. Borrar el audio ahorra hoy y elimina los modelos del próximo año: esos datos no se recuperan.
 
 </details>
 
-**2.** Una tabla tiene 120 columnas y 400 millones de filas. Un reporte suma `ventas` por `mes`. ¿Qué la hace rápida en un warehouse?
+**2.** Una tabla de ventas tiene 120 columnas y 400 millones de filas. Un reporte suma el monto por mes. En una base que guarda por filas tarda 6 minutos y en un warehouse tarda 4 segundos. ¿Qué explica la mayor parte de la diferencia?
 
-- A) Tiene un índice en cada una de las 120 columnas.
-- B) Guarda juntas todas las columnas de cada registro.
-- C) Lee solo las dos columnas que la consulta necesita.
-- D) Carga la tabla completa en memoria antes de sumar.
+- A) El warehouse guarda cada columna junta y lee solo las dos que el reporte necesita.
+- B) El warehouse tiene un índice por cada columna y encuentra más rápido las filas de cada mes.
+- C) El warehouse carga la tabla completa en memoria la primera vez y después responde desde ahí.
+- D) El warehouse guarda menos filas, porque elimina las ventas que se repiten al cargarlas.
 
 <details><summary>Respuesta</summary>
 
-**C.** Es la ventaja del almacenamiento por columnas. Si la consulta pidiera las 120, casi toda la ventaja desaparece.
+**A.** La base por filas lee las 120 columnas de cada venta para usar dos. Si el reporte pidiera las 120, casi toda la ventaja desaparecería.
 
 </details>
 
-**3.** Después de un `JOIN` entre ventas y clientes, el total baja 3%. Nadie cambió las ventas. ¿Cuál es la causa más probable?
+**3.** Un reporte suma las ventas del mes: 1 000 000 de dólares. Alguien agrega un `JOIN` con la tabla de clientes para mostrar la ciudad, y el total baja a 970 000. Nadie cambió las ventas. ¿Qué pasó?
 
-- A) Hay ventas de clientes que no están en la tabla de clientes.
-- B) El `JOIN` redondea los montos de cada venta antes de sumarlos.
-- C) El `JOIN` duplicó las ventas de los clientes que compran más.
-- D) La tabla de clientes tiene más columnas que la de ventas.
+- A) Hay clientes repetidos en la tabla de clientes, y el `JOIN` elimina sus ventas duplicadas.
+- B) Hay ventas del último día sin confirmar, y el `JOIN` las excluye hasta que se confirmen.
+- C) Hay ventas de clientes que no están en la tabla de clientes, y el `JOIN` las descarta.
+- D) Hay clientes con la ciudad vacía, y el `JOIN` descarta sus ventas al no poder mostrarla.
 
 <details><summary>Respuesta</summary>
 
-**A.** `JOIN` descarta lo que no encuentra pareja, sin avisar. Duplicar filas subiría el total. Con `LEFT JOIN` se ven las ventas sin cliente.
+**C.** `JOIN` conserva solo las filas que encuentran pareja y no avisa. Los clientes repetidos harían subir el total. Una ciudad vacía no elimina la fila. Con `LEFT JOIN` aparecen las ventas sin cliente.
 
 </details>
 
-**4.** Un pipeline limpia los datos antes de cargarlos y no guarda el original. Un mes después, el equipo descubre que la regla de limpieza borraba devoluciones. ¿Qué habría evitado la pérdida?
+**4.** Un data lake guarda las ventas en Parquet, en carpetas por fecha: `ventas/fecha=2026-03-01/`. Todas las consultas filtran por fecha. Alguien propone dividir además por `cliente_id`, que tiene 2 millones de valores. ¿Qué va a pasar?
 
-- A) Correr la limpieza dos veces y comparar los resultados.
-- B) Cargar primero los datos crudos y transformarlos después.
-- C) Guardar el resultado limpio en Parquet en lugar de CSV.
-- D) Usar un warehouse más grande para la transformación.
+- A) Los archivos van a ocupar menos espacio, porque las ventas de un cliente se parecen entre sí.
+- B) Las consultas por fecha van a ser más rápidas, porque cada archivo contiene menos filas que antes.
+- C) Las consultas por fecha van a tardar lo mismo, porque el motor ignora la segunda división.
+- D) Se crean millones de archivos muy pequeños, y listarlos y abrirlos va a tardar más que leer las ventas.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con los datos crudos se corrige la regla y se transforma otra vez. Sin ellos, hay que pedirle a la fuente un mes que quizá ya no tiene.
+**D.** Dividir ayuda cuando la columna tiene pocos valores y se usa en los filtros. Con 2 millones de clientes, cada día queda partido en miles de archivos. Para buscar por cliente alcanza con ordenar las filas dentro de cada fecha.
 
 </details>
 
-**5.** El precio promedio de un canal es 100 veces mayor que el de los otros. ¿Qué revisas primero?
+**5.** Un pipeline limpia las ventas antes de cargarlas y no guarda lo que envió la fuente. Un mes después, el equipo descubre que la regla de limpieza borraba las devoluciones. La fuente solo conserva 7 días. ¿Qué cambio evita que vuelva a pasar?
 
-- A) Si ese canal vende productos más caros que los demás.
-- B) Si la tabla tiene filas duplicadas en ese canal.
-- C) Si faltan ventas de ese canal en el warehouse.
-- D) Si ese canal envía el precio en centavos.
+- A) Guardar el resultado limpio en Parquet, que conserva los tipos y la fecha de cada carga.
+- B) Cargar primero los datos como llegan y limpiarlos después, en una tabla aparte.
+- C) Probar la regla de limpieza con un día de datos antes de correrla con el mes completo.
+- D) Pedir a la fuente que conserve los datos durante 30 días en lugar de 7.
 
 <details><summary>Respuesta</summary>
 
-**D.** Un factor exacto de 100 o 1000 casi siempre es un cambio de unidad. Unas filas duplicadas no multiplican el promedio por 100.
+**B.** Con los datos crudos se corrige la regla y se vuelve a transformar. Probar un día ayuda, pero no protege de un error que nadie nota. Los 30 días dependen de otro equipo y solo mueven el límite.
 
 </details>
 
-**6.** Una app muestra el saldo de una cuenta y lo actualiza con cada compra. Hoy usa un warehouse y tarda 2 segundos. ¿Qué conviene?
+**6.** Una app bancaria muestra el saldo de una cuenta y lo actualiza con cada compra. Hoy consulta un warehouse y tarda 2 segundos. La empresa también quiere un reporte de compras por ciudad al final del día. ¿Qué diseño conviene?
 
-- A) Usar una base de filas, como PostgreSQL, para ese saldo.
-- B) Agregar columnas a la tabla para que la consulta lea menos filas.
-- C) Pasar los saldos al lake, que responde más rápido con pocos datos.
-- D) Encender un warehouse más grande durante el horario de compras.
+- A) El saldo y las compras en el warehouse, con más capacidad durante las horas de mayor uso.
+- B) El saldo y las compras en PostgreSQL, porque el reporte lee los mismos datos que la app.
+- C) El saldo en el data lake y las compras en el warehouse, porque el lake responde rápido con pocos datos.
+- D) El saldo en una base como PostgreSQL, y una copia de las compras en el warehouse para el reporte.
 
 <details><summary>Respuesta</summary>
 
-**A.** La consulta trae y cambia un solo registro. El warehouse está hecho para recorrer muchas filas y sumar.
+**D.** Leer y cambiar un registro es trabajo de una base transaccional. Sumar millones de compras es trabajo de un warehouse. Si el reporte corre en la base de la app, compite con las personas que están pagando.
 
 </details>
 

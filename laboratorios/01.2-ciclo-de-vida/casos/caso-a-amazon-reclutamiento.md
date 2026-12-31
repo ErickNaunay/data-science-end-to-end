@@ -6,7 +6,7 @@ En 2014, un equipo del centro de ingeniería de Amazon en Edimburgo, que llegó 
 
 **2014.** El equipo empieza a construir el sistema. Crea 500 modelos, cada uno para una función de trabajo y una ubicación específicas. Cada modelo aprende a reconocer alrededor de 50 000 términos que aparecían en los currículums de postulantes anteriores.
 
-**Los datos de entrenamiento.** Los modelos se entrenan para detectar patrones en los currículums que Amazon había recibido durante un período de 10 años. La mayoría de esos currículums eran de hombres, un reflejo del predominio masculino en la industria tecnológica.
+**Los datos de entrenamiento.** Los modelos se entrenan para detectar patrones en los currículums que Amazon había recibido durante un periodo de 10 años. La mayoría de esos currículums eran de hombres, un reflejo del predominio masculino en la industria tecnológica.
 
 **2015.** La empresa se da cuenta de que el sistema no califica de forma neutral en cuanto a género a los candidatos para puestos técnicos, como desarrollador de software.
 

@@ -47,6 +47,16 @@ En MLflow, la búsqueda es una corrida y cada intento es una corrida anidada.
 
 Un LLM estima sin entrenar nada, con pocos ejemplos en el prompt. Se paga por token en cada predicción, tarda más y su respuesta puede cambiar cuando el proveedor cambia el modelo. Si cada caso se estima en el momento en que llega, no se pueden juntar varios en un prompt: cada pedido repite las instrucciones y los ejemplos, y se pagan todos esos tokens cada vez. Conviene cuando la entrada es texto libre o cuando casi no hay datos.
 
+### Prompt, RAG y fine-tuning
+
+| Opción | Qué haces | Cuándo |
+|---|---|---|
+| Prompt | Escribes instrucciones y unos ejemplos | Siempre es el primer intento |
+| RAG | Buscas en tus documentos y pegas lo que encontraste en el prompt | La respuesta está en documentos que cambian |
+| Fine-tuning | Entrenas el modelo con cientos de ejemplos | Necesitas una forma de responder que el prompt no logra |
+
+La temperatura controla cuánto varía la respuesta. En 0 casi siempre responde lo mismo, y eso no la hace verdadera.
+
 ## Preparación
 
 El servidor de MLflow es el mismo de la clase 10.2. Para la parte del LLM necesitas acceso a un chat, el que uses.
@@ -85,81 +95,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** El error de entrenamiento de una red sube en cada vuelta hasta dar números enormes. ¿Qué cambias primero?
+**1.** Entrenas una red neuronal y el error de entrenamiento va subiendo: 12, 30, 95, 410. ¿Qué cambias primero y por qué?
 
-- A) El número de capas, porque la red es muy pequeña.
-- B) El número de vueltas, porque falta entrenamiento.
-- C) La tasa de aprendizaje, porque los pasos son muy grandes.
-- D) La semilla, porque la inicialización fue mala.
+- A) Agrego dropout, porque la red está memorizando y hay que regularizarla.
+- B) Aumento las épocas, porque la red todavía no tuvo tiempo de aprender y el error va a bajar.
+- C) Bajo la tasa de aprendizaje, porque cada paso es tan grande que salta el mínimo y cae más lejos.
+- D) Agrego capas, porque una red pequeña no puede representar la relación entre los datos.
 
 <details><summary>Respuesta</summary>
 
-**C.** Con una tasa muy alta cada paso cruza el mínimo y cae más lejos. Más vueltas lo empeoran.
+**C.** Si la red memorizara, el error de entrenamiento bajaría. Más épocas con la misma tasa lo alejan todavía más. Las capas no cambian el tamaño del paso.
 
 </details>
 
-**2.** Una búsqueda de 200 intentos baja el MAE de 5.10 a 5.06. La desviación entre pliegues es 0.30. ¿Qué concluyes?
+**2.** El error de entrenamiento de una red baja en cada época: 30, 22, 15, 9, 5. El de validación es 31, 24, 21, 25, 32. ¿Con qué versión de la red te quedas?
 
-- A) Que no hay evidencia de mejora y la opción simple sirve.
-- B) Que hay que usar la nueva configuración, porque ganó.
-- C) Que la búsqueda debió tener 2000 intentos.
-- D) Que los datos están mal divididos entre los pliegues.
+- A) Con la de la primera época, porque los dos errores son los más parecidos.
+- B) Con la de la tercera época, porque tiene el menor error con datos que no vio.
+- C) Con ninguna, porque hay que entrenar más épocas hasta que los dos errores sean iguales.
+- D) Con la de la quinta época, porque su error de entrenamiento es el más bajo de todos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Con 200 intentos, alguno sale un poco mejor por azar. La clase 11.2 lo mide con una prueba estadística.
+**B.** La validación llega a su mínimo en 21. Desde la cuarta época la red mejora solo en lo que ya vio. Detenerse ahí se llama parada temprana. Con más épocas, la distancia entre los dos errores seguiría creciendo.
 
 </details>
 
-**3.** Vas a buscar la tasa de aprendizaje entre 0.0001 y 0.1 con valores uniformes. ¿Qué problema tiene?
+**3.** Una búsqueda de 200 configuraciones baja el MAE de 5.10 a 5.06. Entre un pliegue y otro, el MAE del mismo modelo varía unos 0.30. La nueva configuración tarda el triple en entrenar. ¿Qué haces?
 
-- A) Que la búsqueda va a repetir muchas veces el mismo valor.
-- B) Que casi todos los valores van a ser mayores que 0.01 y muy pocos menores.
-- C) Que Optuna no acepta valores menores a 0.001.
-- D) Que el modelo va a converger en todos los intentos.
+- A) Uso la nueva: después de 200 intentos, la ganadora es la mejor configuración posible.
+- B) Uso la nueva solo si vuelve a ganar cuando la mido con los mismos pliegues.
+- C) Repito la búsqueda con 2000 intentos, porque 200 no alcanzan para encontrar una mejora clara.
+- D) Me quedo con la anterior: 0.04 es mucho menos que la variación normal, y la nueva cuesta más.
 
 <details><summary>Respuesta</summary>
 
-**B.** El 90% del rango uniforme queda entre 0.01 y 0.1. En escala logarítmica, cada orden de magnitud recibe los mismos intentos.
+**D.** Entre 200 intentos, alguno sale un poco mejor por azar. Medirla con los mismos pliegues repite la misma suerte. En la clase 11.2 esta comparación se hace con una prueba estadística.
 
 </details>
 
-**4.** Una empresa clasifica 40 reclamos al mes escritos en texto libre y no tiene ejemplos etiquetados. ¿Con qué empiezas?
+**4.** Una empresa quiere que un LLM responda preguntas de sus empleados sobre las políticas internas. Son 300 páginas que cambian cada mes. En la prueba, el LLM responde con seguridad cosas que no están en las políticas. ¿Qué conviene hacer?
 
-- A) Con una red neuronal entrenada desde cero con los 40 reclamos.
-- B) Con un gradient boosting sobre el largo de cada texto.
-- C) Con una búsqueda de hiperparámetros en Optuna.
-- D) Con un LLM y un prompt, porque son pocos casos y no hay datos.
+- A) Buscar los párrafos relacionados con cada pregunta, dárselos en el prompt y pedir que los cite.
+- B) Ajustar el LLM con las 300 páginas mediante fine-tuning, para que las políticas queden guardadas en el modelo.
+- C) Bajar la temperatura a 0, para que el modelo deje de inventar y responda solo con información verdadera.
+- D) Usar un LLM más grande, porque uno con más parámetros ya conoce las políticas de las empresas.
 
 <details><summary>Respuesta</summary>
 
-**D.** El costo por predicción casi no importa con 40 casos. Entrenar un modelo propio pide cientos de ejemplos etiquetados.
+**A.** Ese diseño se llama RAG. Cuando cambia una política, se cambia el documento. Con fine-tuning habría que entrenar cada mes y no hay forma de saber de dónde salió una respuesta. La temperatura en 0 hace que repita casi siempre lo mismo, aunque esté mal.
 
 </details>
 
-**5.** Un LLM y un gradient boosting tienen el mismo error al estimar la demora de 2 millones de envíos al mes. Los datos son una tabla. ¿Cuál eliges?
+**5.** Un LLM y un gradient boosting estiman la demora de un envío con el mismo error. La empresa tiene 2 millones de envíos al mes, todos en una tabla. El LLM cuesta 0.002 dólares por predicción y tarda 1 segundo. ¿Qué eliges?
 
-- A) El boosting: cuesta casi cero por predicción y responde en milisegundos.
-- B) El LLM, porque no hay que mantener un modelo.
-- C) El LLM, porque entiende mejor el contexto del envío.
-- D) Los dos, y se promedian las respuestas de cada envío.
+- A) Los dos: al promediar las respuestas, el error baja y el costo se reparte.
+- B) El LLM: entiende el contexto de cada envío, así que su error va a bajar con el tiempo.
+- C) El LLM: con el mismo error, ahorra el trabajo de entrenar y mantener un modelo propio.
+- D) El boosting: con el mismo error, el LLM agrega 4000 dólares al mes y es más lento.
 
 <details><summary>Respuesta</summary>
 
-**A.** Con el mismo error deciden el costo, la latencia y el control sobre la versión del modelo.
+**D.** 2 000 000 × 0.002 = 4000 dólares al mes. Cuando el error es igual, deciden el costo, la latencia y quién controla los cambios de versión. El LLM no aprende de los envíos por sí solo.
 
 </details>
 
-**6.** En MLflow hay 300 corridas sueltas de cinco búsquedas distintas. ¿Cómo lo ordenas la próxima vez?
+**6.** Un equipo busca la tasa de aprendizaje entre 0.0001 y 0.1. Optuna prueba 100 valores con distribución uniforme. Al revisar, solo 1 de los 100 es menor que 0.001. ¿Qué cambio conviene?
 
-- A) Con un experimento nuevo por cada configuración.
-- B) Borrando las corridas que no ganaron.
-- C) Con una corrida por búsqueda y los intentos anidados dentro.
-- D) Con el nombre del ganador en el título del notebook.
+- A) Fijar la tasa en el promedio de los 100 valores, porque es el centro de la búsqueda.
+- B) Buscar en escala logarítmica, para que cada orden de magnitud reciba los mismos intentos.
+- C) Buscar solo entre 0.01 y 0.1, porque ahí cayó la mayoría de los intentos.
+- D) Aumentar a 1000 los intentos, para que haya más valores menores que 0.001.
 
 <details><summary>Respuesta</summary>
 
-**C.** Las corridas que perdieron también son información: dicen qué ya se probó.
+**B.** De 0.0001 a 0.001 hay menos del 1% del rango, así que una búsqueda uniforme casi no lo visita. En la tasa de aprendizaje importa multiplicar por 10, no sumar. Mil intentos lo compensan pagando diez veces más.
 
 </details>
 

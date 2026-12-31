@@ -22,12 +22,16 @@ Es el modelo más simple posible: predecir siempre la mediana, o usar la regla q
 
 Regularizar es limitar el modelo a propósito: menos profundidad en un árbol, o un castigo a los coeficientes grandes en una regresión (Ridge). El error de entrenamiento sube y el de validación baja.
 
+En una regresión hay dos castigos. L2 (Ridge) mantiene pequeños todos los coeficientes. L1 (Lasso) lleva algunos a cero y deja menos columnas.
+
 ### Ensamblajes
 
 | Ensamblaje | Cómo se entrena | Qué reduce |
 |---|---|---|
 | Bosque aleatorio (bagging) | Árboles independientes, cada uno con una muestra distinta, y se promedian | Varianza |
 | Gradient boosting | Árboles pequeños en serie, cada uno corrige el error de los anteriores | Sesgo |
+
+Más árboles no hacen daño en un bosque, porque se promedian. En un boosting sí: después de cierto punto, los árboles nuevos corrigen ruido. Por eso se detiene cuando la validación deja de mejorar.
 
 ### Registro de experimentos
 
@@ -100,81 +104,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un modelo de demanda tiene MAPE de 2% en entrenamiento y 31% en validación. La línea base tiene 24%. ¿Qué haces primero?
+**1.** Un modelo de demanda se equivoca 2% en entrenamiento y 31% en validación. La línea base, que repite la venta de la semana anterior, se equivoca 24%. ¿Qué diagnóstico y qué paso siguiente corresponden?
 
-- A) Llevarlo a producción, porque aprendió bien los datos.
-- B) Regularizarlo: memorizó, y hoy es peor que la línea base.
-- C) Agregar capas, porque le falta capacidad.
-- D) Medirlo de nuevo en entrenamiento con otra semilla.
+- A) Le falta capacidad: hay que agregar columnas hasta que el error de validación baje a 2%.
+- B) Memorizó el entrenamiento: hay que agregar capas o árboles para que aprenda también la validación.
+- C) Está listo: un 2% muestra que aprendió, y el 31% se debe a que la validación es más difícil.
+- D) Memorizó el entrenamiento: hay que limitar su complejidad y, por ahora, usar la línea base.
 
 <details><summary>Respuesta</summary>
 
-**B.** La brecha muestra sobreajuste. Más capacidad la agranda.
+**D.** La diferencia entre 2% y 31% es sobreajuste, y agregar capacidad la hace más grande. La línea base es gratis y se equivoca menos: hasta que el modelo la supere, no hay razón para usarlo.
 
 </details>
 
-**2.** Ana reporta un MAE de 53 y Pablo uno de 35, con el mismo modelo. La huella de los datos es distinta. ¿Quién ganó?
+**2.** Ana y Pablo entrenan el mismo modelo con los mismos hiperparámetros. Ana registra un MAE de 53 y Pablo, uno de 35. En MLflow, la huella de los datos es distinta. ¿Qué haces antes de elegir?
 
-- A) Pablo, porque su error es menor.
-- B) Ana, porque registró primero su corrida.
-- C) No se sabe: midieron con datos distintos.
-- D) Ninguno, porque el MAE no sirve para comparar.
+- A) Medir los dos modelos con las mismas filas de validación, y comparar otra vez.
+- B) Promediar los dos errores, porque la diferencia viene del azar de cada división.
+- C) Pedir a Ana que repita la corrida con otra semilla, para ver si llega a 35.
+- D) Elegir el de Pablo, porque el modelo es el mismo y su error es menor.
 
 <details><summary>Respuesta</summary>
 
-**C.** Pablo pudo haber quitado los casos difíciles. Hay que medir los dos modelos con los mismos datos.
+**A.** Pablo pudo quitar los casos difíciles, y así cualquiera baja el error. La huella avisa que los datos cambiaron. No dice cuál de los dos modelos es mejor.
 
 </details>
 
-**3.** ¿Por qué el gradient boosting entrena sus árboles en serie y no en paralelo, como el bosque?
+**3.** Un bosque aleatorio de 500 árboles tiene un error de validación de 41. Con 1000 árboles, el error es de 40.9. Un gradient boosting pasa de 500 a 1000 árboles y su error de validación sube de 36 a 39. ¿Qué explica la diferencia?
 
-- A) Porque cada árbol aprende del error que dejaron los anteriores.
-- B) Porque cada árbol usa una muestra distinta de filas.
-- C) Porque así el modelo ocupa menos memoria.
-- D) Porque los árboles del bosque son más pequeños.
+- A) El bosque entrena sus árboles en paralelo. El boosting los entrena en serie y acumula errores de cálculo.
+- B) El bosque promedia árboles independientes. En el boosting, los últimos árboles ya corrigen ruido.
+- C) El bosque ya usa todas las columnas con 500 árboles. El boosting necesita más columnas para seguir mejorando.
+- D) El bosque es más preciso que el boosting, y la ventaja se nota cuando los dos tienen muchos árboles.
 
 <details><summary>Respuesta</summary>
 
-**A.** El segundo árbol necesita las predicciones del primero. En el bosque ningún árbol depende de otro.
+**B.** Agregar árboles a un promedio no lo empeora: deja de ayudar. En el boosting, cada árbol persigue lo que los anteriores no acertaron, y llega un momento en que solo queda azar. Por eso se detiene cuando la validación deja de mejorar. Con 500 árboles, además, el boosting era el mejor.
 
 </details>
 
-**4.** Una regresión con interacciones de grado 3 pasa de 25 a 3275 columnas y tiene 1840 filas. ¿Qué esperas?
+**4.** Un modelo lineal con 25 columnas tiene un error parecido y alto en entrenamiento y en validación. Alguien agrega todas las interacciones y queda con 3275 columnas para 1840 filas. ¿Qué esperas y qué harías?
 
-- A) Error alto en los dos, porque el modelo es muy simple.
-- B) Error bajo en entrenamiento y enorme en validación.
-- C) El mismo error que con 25 columnas en los dos.
-- D) Un modelo que no se puede entrenar.
+- A) El mismo error en los dos, porque las interacciones se calculan con las mismas 25 columnas.
+- B) Un error más bajo en los dos, porque el modelo original era demasiado simple. Lo usaría así.
+- C) Un error casi nulo en los dos, porque hay más columnas que filas. Reduciría las filas.
+- D) Un error casi nulo en entrenamiento y enorme en validación. Usaría L1 o L2.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con más columnas que filas hay infinitas soluciones que calzan casi perfecto con el entrenamiento. Ridge elige una con coeficientes pequeños.
+**D.** El primer modelo era muy simple y el segundo puede memorizar cada fila. L2 mantiene pequeños los coeficientes y L1 deja muchos en cero. Así el modelo gana flexibilidad sin memorizar.
 
 </details>
 
-**5.** En el registro están los hiperparámetros, el MAE y el modelo guardado. ¿Qué falta para repetir el entrenamiento?
+**5.** Un modelo registrado hace seis meses hay que entrenarlo otra vez para una auditoría. En MLflow están los hiperparámetros, el MAE y el archivo del modelo. ¿Qué falta para obtener el mismo resultado?
 
-- A) Nada, porque el modelo guardado ya contiene todo.
-- B) El nombre de quien lanzó la corrida y la hora.
-- C) Una captura de pantalla de la tabla de resultados.
-- D) La versión de los datos, la división y el commit del código.
+- A) La versión de los datos, la semilla de la división y el commit del código que lo entrenó.
+- B) Las métricas del entrenamiento, porque sin ellas no se sabe si el resultado es el mismo.
+- C) Nada, porque el archivo del modelo contiene los datos y los pasos con que se entrenó.
+- D) El nombre de quien lanzó la corrida, porque esa persona tiene el código en su computadora.
 
 <details><summary>Respuesta</summary>
 
-**D.** El modelo guardado sirve para predecir. Para volver a entrenarlo hay que saber con qué datos y con qué código se hizo.
+**A.** El archivo del modelo sirve para predecir, no para repetir el entrenamiento. Con otros datos u otra división, los mismos hiperparámetros dan otro modelo. Si la única copia del código está en una computadora, ya es un problema.
 
 </details>
 
-**6.** Un árbol tiene MAE de 40 en entrenamiento y de 80 en validación. Lo limitas y queda en 60 y 75. ¿Mejoró?
+**6.** Un árbol sin límite tiene un MAE de 40 en entrenamiento y de 80 en validación. Con profundidad 5 tiene 60 y 75. Con profundidad 2 tiene 90 y 91. ¿Cuál eliges?
 
-- A) Sí, porque se equivoca menos con datos que no vio.
-- B) No, porque el error de entrenamiento subió de 40 a 60.
-- C) No, porque la suma de los dos errores aumentó.
-- D) Sí, porque los dos errores se parecen y eso basta.
+- A) El de profundidad 2, porque es el más simple y sobreajusta menos.
+- B) El de profundidad 2, porque sus dos errores casi no se diferencian.
+- C) El de profundidad 5, porque es el que menos se equivoca con datos que no vio.
+- D) El árbol sin límite, porque es el que más aprendió de los datos.
 
 <details><summary>Respuesta</summary>
 
-**A.** La validación decide. Una brecha pequeña con los dos errores altos tampoco sirve.
+**C.** La decisión se toma con el error de validación: 75. El árbol de profundidad 2 no sobreajusta, pero es tan simple que se equivoca más en todo. Una diferencia pequeña entre los dos errores no sirve si los dos son altos.
 
 </details>
 

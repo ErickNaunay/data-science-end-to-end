@@ -78,81 +78,81 @@ Una empresa mantiene 5000 ascensores y cada mes fallan 200. Un modelo estima cu�
 
 ## Preguntas
 
-**1.** Una cadena de gimnasios quiere que sus socios renueven. ¿Qué formulación conecta mejor el problema con una decisión?
+**1.** Una cadena de gimnasios pierde socios cada mes y quiere que renueven. Puede llamar a 300 socios al mes para ofrecerles una clase gratis. ¿Qué formulación permite decidir a quién llamar y saber si la llamada sirvió?
 
-- A) Predecir la satisfacción de cada socio, mostrarla en un tablero y revisar el promedio mensual.
-- B) Predecir si un socio no renueva en 60 días, llamarlo y comparar con socios elegibles no llamados.
-- C) Predecir si un socio no renueva en 60 días, llamarlo y medir la renovación de los que fueron llamados.
-- D) Predecir cuántas visitas hará cada socio el próximo mes y medir el error de esa estimación.
+- A) Predecir quién no va a renovar en 60 días, llamar a los 300 de mayor riesgo y medir cuántos de ellos renuevan.
+- B) Predecir la satisfacción de cada socio, llamar a los 300 menos satisfechos y medir si su satisfacción sube.
+- C) Predecir quién no va a renovar en 60 días, sortear a quién llamar entre los de mayor riesgo y comparar.
+- D) Predecir quién va a aceptar la clase gratis, llamar a los 300 con mayor probabilidad y medir cuántos la aceptan.
 
 <details><summary>Respuesta</summary>
 
-**B.** Tiene target, horizonte, acción y un grupo comparable. Medir solo a los llamados no dice cuántos habrían renovado sin la llamada.
+**C.** Si solo mides a los que llamaste, no sabes cuántos habrían renovado sin la llamada. Aceptar la clase gratis o estar más satisfecho no es renovar: un socio puede aceptar la clase y cancelar igual.
 
 </details>
 
-**2.** Un hospital usa un modelo para decidir a quién hacerle un examen adicional. El examen cuesta 20 dólares y no molesta al paciente. No detectar la enfermedad puede costarle la vida. ¿Qué umbral corresponde?
+**2.** Un hospital usa un modelo para decidir a qué pacientes hacerles un segundo examen. El examen cuesta 20 dólares y no molesta al paciente. Si no se detecta la enfermedad a tiempo, el paciente puede morir. ¿Qué umbral conviene?
 
-- A) Uno alto, para que los exámenes se hagan solo a quienes seguramente están enfermos.
-- B) Uno de 50%, porque es el punto donde los dos errores pesan lo mismo.
-- C) Uno bajo, porque así disminuyen a la vez los falsos positivos y los falsos negativos.
-- D) Uno bajo, aceptando más exámenes innecesarios para dejar pasar menos enfermos.
+- A) Uno alto, para que el examen se haga solo a quienes seguramente están enfermos y no se gaste de más.
+- B) Uno bajo, porque dejar pasar a un enfermo cuesta más que un examen innecesario.
+- C) Uno de 50%, porque es el punto en que los dos errores tienen la misma probabilidad de ocurrir.
+- D) Uno bajo, porque así disminuyen a la vez los enfermos sin detectar y los exámenes innecesarios.
 
 <details><summary>Respuesta</summary>
 
-**D.** El falso negativo cuesta muchísimo más que el falso positivo. Bajar el umbral reduce falsos negativos y aumenta falsos positivos: los dos no bajan a la vez.
+**B.** Bajar el umbral detecta a más enfermos y también aumenta los exámenes innecesarios: los dos errores no bajan juntos. Aquí se acepta el error barato para evitar el que puede costar una vida.
 
 </details>
 
-**3.** Con umbral 40% una campaña contacta a 500 personas y 200 iban a comprar menos. Con 20% contacta a 1500 y 260 iban a comprar menos. Contactar cuesta 3 dólares y cada caso resuelto ahorra 40. Todos los casos contactados se resuelven. ¿Cuál conviene?
+**3.** Una tienda evalúa dos umbrales para una campaña. Con 40% contacta a 500 clientes, y 200 de ellos iban a dejar de comprar. Con 20% contacta a 1500, y 260 iban a dejar de comprar. Cada contacto cuesta 3 dólares y cada cliente que iba a irse y se contacta ahorra 40. ¿Qué umbral conviene?
 
-- A) El de 40%, porque deja 6500 dólares netos contra 5900.
-- B) El de 20%, porque resuelve 60 casos más que el de 40%.
-- C) El de 20%, porque su ahorro bruto de 10 400 dólares es mayor.
-- D) El de 40%, porque su precisión de 40% es la más alta posible.
+- A) El de 40%, porque acierta en 40 de cada 100 contactos y el otro en 17.
+- B) El de 20%, porque ahorra 10 400 dólares y el de 40% solo ahorra 8000.
+- C) El de 20%, porque retiene a 60 clientes más y cada uno vale 40 dólares.
+- D) El de 40%, porque deja 6500 dólares netos y el de 20% deja 5900.
 
 <details><summary>Respuesta</summary>
 
-**A.** Con 40%: 200 × 40 − 500 × 3 = 6500. Con 20%: 260 × 40 − 1500 × 3 = 5900. Los 60 casos adicionales ahorran 2400 y cuestan 3000.
+**D.** Con 40%: 200 × 40 − 500 × 3 = 6500. Con 20%: 260 × 40 − 1500 × 3 = 5900. Los 60 clientes adicionales ahorran 2400 dólares y contactarlos cuesta 3000. La precisión más alta coincide aquí con la mejor decisión, pero no la demuestra: hay que hacer la cuenta.
 
 </details>
 
-**4.** Una empresa contactó a los clientes con riesgo alto. Canceló el 20% de ellos, contra el 6% del resto. ¿Qué concluyes sobre la campaña?
+**4.** Una empresa de telefonía llamó a los clientes con mayor riesgo de irse, según su modelo. Se fue el 20% de ellos. Entre los demás clientes, a los que no llamó, se fue el 6%. El gerente concluye que la llamada molesta a la gente. ¿Qué le respondes?
 
-- A) Aumentó las cancelaciones en 14 puntos y conviene suspenderla.
-- B) Funcionó, porque el modelo separó bien a los dos grupos.
-- C) Nada todavía, porque los grupos tenían riesgos distintos desde el inicio.
-- D) No tuvo efecto, porque los dos grupos cancelaron en alguna medida.
+- A) Que no se puede saber: los dos grupos ya tenían un riesgo distinto antes de la llamada.
+- B) Que la llamada funcionó: el modelo separó bien a los grupos y sin ella se habría ido más del 20%.
+- C) Que tiene razón: la diferencia es de 14 puntos, demasiado grande para que sea una casualidad.
+- D) Que hay que comparar a esos clientes con ellos mismos, antes y después de la llamada, para medir el efecto.
 
 <details><summary>Respuesta</summary>
 
-**C.** El modelo eligió a los de mayor riesgo. Hace falta asignar al azar la campaña entre clientes con riesgo parecido.
+**A.** Era esperable que se fueran más clientes del grupo de mayor riesgo, con llamada o sin ella. Para medir el efecto hay que sortear a quién se llama entre clientes con un riesgo parecido. Decir que "sin ella se habría ido más" también es una suposición.
 
 </details>
 
-**5.** ¿Qué variable no puede entrar al modelo que predice, el día de la reserva, si un huésped va a cancelar?
+**5.** Un hotel quiere predecir, el día en que se hace la reserva, si el huésped la va a cancelar. Tiene el historial de los dos últimos años. ¿Qué columna del historial no puede usar el modelo?
 
-- A) La cantidad de reservas anteriores del huésped.
-- B) El número de días entre la reserva y la llegada.
-- C) El canal por el que llegó la reserva.
-- D) La fecha en que el huésped pidió el reembolso.
+- A) Los días que faltan entre la reserva y la llegada.
+- B) La cantidad de reservas que el huésped canceló antes.
+- C) La fecha en que el huésped pidió el reembolso.
+- D) El canal por el que se hizo la reserva.
 
 <details><summary>Respuesta</summary>
 
-**D.** El reembolso ocurre después de la cancelación. El día de la reserva ese dato no existe, y si está en el historial el modelo va a parecer perfecto.
+**C.** El reembolso ocurre después de cancelar, así que el día de la reserva esa fecha no existe. En el historial sí está, y por eso el modelo parecería perfecto. Las cancelaciones anteriores sí se conocen ese día.
 
 </details>
 
-**6.** Un modelo de recomendación mejora su precisión 10%. Las ventas no cambian. ¿Qué explicación es posible?
+**6.** Un supermercado mejora 10% la precisión de su modelo de recomendaciones. Tres meses después, las ventas no cambiaron. ¿Qué explicación es compatible con estos datos?
 
-- A) La precisión está mal calculada, porque siempre se mueve igual que las ventas.
-- B) La métrica técnica subió, pero las recomendaciones no cambian lo que la gente compra.
-- C) Hace falta esperar, porque 10% de precisión equivale a 10% de ventas con retraso.
-- D) El modelo debe reemplazarse por una regla, porque ya no puede mejorar más.
+- A) El modelo recomienda mejor lo que la gente ya iba a comprar, y no cambia ninguna compra.
+- B) El modelo llegó a su límite, así que conviene reemplazarlo por una regla que cueste menos.
+- C) Las ventas van a subir después, porque el cliente tarda en notar que las recomendaciones mejoraron.
+- D) La precisión está mal calculada, porque una mejora técnica de 10% siempre termina subiendo las ventas.
 
 <details><summary>Respuesta</summary>
 
-**B.** La métrica técnica dice qué tan bien predice. La de negocio dice si actuar valió la pena. Puede recomendar justo lo que el cliente ya iba a comprar.
+**A.** La métrica técnica dice qué tan bien predice el modelo. La de negocio dice si alguien decidió algo distinto. Recomendar leche a quien compra leche todas las semanas acierta siempre y no vende nada más.
 
 </details>
 

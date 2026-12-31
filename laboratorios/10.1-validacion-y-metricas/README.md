@@ -40,6 +40,8 @@ Con 5% de fraudes, un modelo que siempre dice "no es fraude" acierta el 95%. La 
 | ROC AUC | ¿Qué tan seguido un fraude recibe más puntaje que un pago legítimo? |
 | KS | ¿Cuál es la mayor separación entre los dos grupos? |
 
+Con una clase muy poco frecuente, dos modelos pueden tener el mismo ROC AUC y muy distinta precisión. La curva ROC divide las falsas alarmas para todos los casos negativos, que son muchísimos. La curva de precisión y recall las compara con los aciertos, y por eso muestra la diferencia.
+
 ### Umbral
 
 Se elige con el costo de cada error, sobre probabilidades de validación. Un modelo que ordena bien puede costar mucho con un umbral mal puesto.
@@ -81,81 +83,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un modelo estima la nota de estudiantes de 50 colegios. Se va a usar en colegios donde nunca se aplicó. ¿Cómo validas?
+**1.** Un ministerio tiene notas de estudiantes de 50 colegios y quiere un modelo que estime la nota en colegios donde nunca se tomó la prueba. ¿Cómo separas los datos para medir el error que va a tener?
 
-- A) Con pliegues por colegio, sin repetir ninguno en los dos lados.
-- B) Con pliegues al azar, porque así entran alumnos de todos los colegios.
-- C) Con pliegues temporales, porque las notas cambian cada año.
-- D) Con pliegues estratificados, para igualar la nota de cada uno.
+- A) Al azar: así el modelo aprende de los 50 colegios y también valida con los 50.
+- B) Por colegio: todos los estudiantes de un mismo colegio quedan en entrenamiento o en validación.
+- C) Al azar y por nota: así hay la misma proporción de notas altas y bajas en los dos lados.
+- D) Por fecha: los estudiantes más recientes quedan en validación, porque las notas cambian cada año.
 
 <details><summary>Respuesta</summary>
 
-**A.** Al azar, el modelo valida con compañeros de los alumnos que ya vio. El error sale más bajo que el que va a tener en un colegio nuevo.
+**B.** En la vida real, el modelo no va a conocer a ningún estudiante del colegio nuevo. Con una división al azar valida con compañeros de quienes ya vio, y el error sale más bajo que el que va a tener.
 
 </details>
 
-**2.** En una fábrica falla el 1% de las piezas. Un modelo tiene 99% de accuracy y 0% de recall. ¿Qué hace?
+**2.** En una fábrica, 1 de cada 100 piezas tiene una falla. El proveedor de un modelo dice que acierta el 99% de las veces. Al revisarlo, su recall es de 0%. ¿Qué hace ese modelo?
 
-- A) Detecta casi todas las fallas y se equivoca en el 1%.
-- B) Detecta la mitad de las fallas con pocas falsas alarmas.
-- C) Dice siempre que la pieza está bien.
-- D) Marca como falla todas las piezas que recibe.
+- A) Marca todas las piezas como defectuosas, y por eso no deja pasar ninguna falla.
+- B) Detecta la mitad de las fallas, y el resto de los aciertos son piezas buenas.
+- C) Detecta la falla en 99 de cada 100 piezas defectuosas y se equivoca en una.
+- D) Responde siempre que la pieza está bien, y acierta en las 99 que no tienen falla.
 
 <details><summary>Respuesta</summary>
 
-**C.** Con recall de 0 no detecta ninguna. El 99% es la proporción de piezas buenas.
+**D.** El recall dice qué parte de las fallas encuentra, y aquí no encuentra ninguna. El 99% es la proporción de piezas buenas. Cuando un caso es raro, la accuracy dice muy poco.
 
 </details>
 
-**3.** El MAE de un modelo es 4 minutos y el RMSE es 19. ¿Qué te dice?
+**3.** Un modelo estima cuánto tarda una entrega. El MAE es de 4 minutos y el RMSE es de 19. Prometes al cliente un tiempo con 10 minutos de margen. ¿Qué haces antes de confiar en ese margen?
 
-- A) Que el modelo se equivoca 19 minutos en la mayoría de casos.
-- B) Que hay un error de cálculo, porque deberían parecerse.
-- C) Que el modelo está bien calibrado en los casos difíciles.
-- D) Que acierta en la mayoría y falla por mucho en unos pocos.
+- A) Nada: el MAE de 4 minutos dice que casi todos los pedidos entran en los 10 minutos.
+- B) Aumentar el margen a 19 minutos, porque ese es el error de la mayoría de los pedidos.
+- C) Buscar los pocos pedidos en que falla por mucho, porque el RMSE muestra que existen.
+- D) Revisar el cálculo, porque el MAE y el RMSE usan los mismos errores y deben parecerse.
 
 <details><summary>Respuesta</summary>
 
-**D.** El RMSE eleva al cuadrado cada error. Hay que mirar cuáles son esos pocos casos: a veces son un grupo que el modelo no conoce.
+**C.** El RMSE eleva cada error al cuadrado, así que unos pocos errores enormes lo suben mucho. El MAE no los muestra. Puede ser una zona, una hora o un tipo de pedido que el modelo no conoce.
 
 </details>
 
-**4.** Una falsa alarma cuesta 5 dólares y un caso perdido 95. Las probabilidades están calibradas. ¿Desde qué probabilidad conviene actuar?
+**4.** Un banco usa un modelo que estima la probabilidad de que un pago sea fraude. Revisar un pago cuesta 5 dólares. Un fraude que no se revisa cuesta 95. Las probabilidades están bien calibradas. ¿Desde qué probabilidad conviene revisar?
 
-- A) Cerca de 50%, porque es el punto donde los dos errores son iguales.
-- B) Cerca de 5%, porque a partir de ahí actuar cuesta menos que no hacerlo.
-- C) Cerca de 95%, porque así casi nunca se paga una falsa alarma.
-- D) No se puede saber sin conocer la accuracy del modelo.
+- A) Desde cerca de 5%, porque ahí la pérdida esperada empieza a superar el costo de revisar.
+- B) Desde 50%, porque a partir de ahí es más probable que el pago sea fraude.
+- C) Desde cerca de 95%, porque así casi nunca se gasta en revisar un pago bueno.
+- D) Desde la probabilidad promedio de los pagos, porque separa los más riesgosos del resto.
 
 <details><summary>Respuesta</summary>
 
-**B.** Con probabilidad p, no actuar cuesta 95p y actuar cuesta 5(1 − p). Se igualan en p = 5/100. Funciona solo si la probabilidad significa lo que dice.
+**A.** Si la probabilidad es de 10%, no revisar pierde en promedio 9.50 dólares y revisar cuesta 5. El punto en que se igualan es 5 / 95 = 5.3%. Funciona solo si un 10% estimado significa que 1 de cada 10 es fraude.
 
 </details>
 
-**5.** Un banco usa la probabilidad de impago para fijar la tasa de cada crédito. ROC AUC de 0.84. Los clientes con 30% estimado no pagan en el 9% de los casos. ¿Qué pasa?
+**5.** Un banco fija la tasa de interés de cada crédito con la probabilidad de impago que estima un modelo. El ROC AUC es de 0.84. De los clientes con 30% estimado, no paga el 9%. ¿Qué problema tiene el banco?
 
-- A) El modelo ordena mal a los clientes y hay que cambiarlo.
-- B) El umbral está muy alto y conviene bajarlo a 9%.
-- C) Ordena bien y está mal calibrado: cobra tasas muy altas.
-- D) Nada, porque un ROC AUC de 0.84 garantiza la calibración.
+- A) El modelo ordena mal a los clientes, porque los de 30% pagan casi siempre.
+- B) Ninguno: con un AUC de 0.84, las probabilidades se pueden usar como están.
+- C) El umbral es demasiado alto, y al bajarlo a 9% las tasas quedan corregidas.
+- D) El modelo ordena bien a los clientes, pero estima un riesgo mayor que el real.
 
 <details><summary>Respuesta</summary>
 
-**C.** El AUC solo mira el orden. Aquí la probabilidad entra en un precio, y triplicarla tiene un costo. Se corrige recalibrando.
+**D.** El AUC mide si los clientes que no pagan reciben un puntaje mayor que los que sí pagan. No mide si 30% significa 30%. Aquí la probabilidad entra en un precio, así que hay que recalibrarla. No hay un umbral que mover: cada cliente recibe una tasa.
 
 </details>
 
-**6.** Se prueban 8 umbrales en el conjunto de prueba y se reporta el costo del mejor. ¿Qué problema tiene esa cifra?
+**6.** Dos modelos detectan una enfermedad que tiene 1 de cada 1000 personas. Los dos tienen un ROC AUC de 0.95. En la curva de precisión y recall, con un recall de 80%, el primero tiene 30% de precisión y el segundo, 4%. ¿Qué significa para el hospital?
 
-- A) Que sale optimista: la prueba se usó para elegir.
-- B) Ninguno, porque el umbral no forma parte del modelo.
-- C) Que faltan umbrales por probar entre los ocho.
-- D) Que el costo no es una métrica válida para reportar.
+- A) Que son iguales para el hospital, porque el ROC AUC resume todos los umbrales en un número.
+- B) Que el segundo encuentra a menos enfermos, porque su precisión es más baja.
+- C) Que con el primero, 3 de cada 10 avisos son enfermos reales, y con el segundo, 4 de cada 100.
+- D) Que el primero es peor para pacientes sanos, porque da más avisos que el segundo.
 
 <details><summary>Respuesta</summary>
 
-**A.** El umbral se elige con probabilidades de validación. La prueba mide una sola vez lo que ya se decidió.
+**C.** Los dos encuentran a 80 de cada 100 enfermos. La diferencia es cuántas personas sanas reciben un aviso. La curva ROC lo esconde, porque divide las falsas alarmas para un número enorme de sanos. Con casos raros conviene mirar también la de precisión y recall.
 
 </details>
 

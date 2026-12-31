@@ -53,6 +53,20 @@ Borrar una clave en un commit nuevo no la quita del historial. Si ya la subiste,
 4. Abres un **pull request** que explica qué cambia y cómo probarlo. Si escribes `Closes #4`, el issue 4 se cierra al unirlo.
 5. Otra persona revisa. Corriges en la misma rama y se une.
 
+### Staging y formas de deshacer
+
+`git add` lleva un archivo a staging. En el commit entra solo lo que está ahí.
+
+| Situación | Comando | Qué hace |
+|---|---|---|
+| Agregaste un archivo sin querer | `git restore --staged archivo` | Lo saca de staging y conserva el cambio |
+| El último commit está mal y no lo subiste | `git commit --amend` | Reemplaza ese commit |
+| El commit ya está en GitHub | `git revert <commit>` | Crea otro commit que lo deshace |
+
+En una rama compartida se usa `revert`. Los otros comandos que cambian el historial dejan a tus compañeros con una versión distinta.
+
+Una rama avanza con cada commit. Para volver a una versión exacta, anota el commit o ponle un nombre fijo con `git tag`.
+
 ## Preparación
 
 La práctica corre en repositorios separados, para que puedas equivocarte sin tocar tu fork. Desde esta carpeta:
@@ -107,81 +121,81 @@ Comprueba con `bash comprobar.sh ejercicio3`. Después, en tu fork:
 
 ## Preguntas
 
-**1.** Dos personas cambian el mismo archivo en ramas distintas. Una cambia la línea 4 y la otra la línea 90. ¿Qué pasa al unir las dos?
+**1.** Ana y Luis trabajan en ramas distintas sobre el mismo archivo. Ana cambia la línea 4 y Luis la línea 90. Los dos unen su rama a `main` y Git no muestra ningún conflicto. ¿Qué puedes asegurar?
 
-- A) Git se detiene, porque el archivo tiene dos versiones.
-- B) Git conserva la versión del último commit y descarta la otra.
-- C) Git crea una copia del archivo por cada una de las ramas.
-- D) Git une los dos cambios, porque no tocan las mismas líneas.
+- A) Que quedó solo el cambio de la última persona que unió su rama, porque el archivo es el mismo.
+- B) Que los dos cambios son compatibles, porque Git habría avisado si uno afectara al otro.
+- C) Que uno de los dos trabajaba con una versión vieja, porque de otro modo habría un conflicto.
+- D) Que Git conservó los dos cambios. Todavía hay que correr el código para saber si funcionan juntos.
 
 <details><summary>Respuesta</summary>
 
-**D.** El conflicto aparece cuando los cambios se cruzan en las mismas líneas o en líneas vecinas. Que Git los una no garantiza que el código funcione: hay que correrlo.
+**D.** Git compara texto, no significado. Une los cambios si no tocan las mismas líneas o líneas vecinas. Si Ana cambió el nombre de una función que Luis usa en la línea 90, no hay conflicto y el código falla.
 
 </details>
 
-**2.** Alguien subió la contraseña de la base de datos y a los diez minutos la borró con otro commit. El repositorio es público. ¿Qué hace primero?
+**2.** Alguien sube la contraseña de la base de datos a un repositorio público. A los diez minutos se da cuenta y la borra con otro commit. ¿Qué hay que hacer primero?
 
-- A) Cambiar la contraseña en la base de datos.
-- B) Agregar el archivo de la contraseña a `.gitignore`.
-- C) Pasar el repositorio a privado y seguir trabajando.
-- D) Hacer otro commit que confirme que ya no está.
+- A) Agregar el archivo a `.gitignore`, para que la contraseña no se vuelva a subir por error.
+- B) Borrar ese commit del historial, porque mientras exista cualquiera puede encontrar la contraseña.
+- C) Cambiar la contraseña en la base, porque la anterior sigue en el historial y alguien pudo copiarla.
+- D) Pasar el repositorio a privado, porque así nadie más puede ver los commits anteriores.
 
 <details><summary>Respuesta</summary>
 
-**A.** La contraseña sigue en el historial y hay programas que buscan claves en repositorios públicos todo el tiempo. Hay que asumir que alguien la copió. Lo demás ayuda después.
+**C.** Hay programas que buscan claves en repositorios públicos todo el tiempo, y diez minutos les alcanzan. Las otras tres acciones ayudan después. Ninguna le quita la contraseña a quien ya la copió.
 
 </details>
 
-**3.** `ventas.csv` ya está en el repositorio. Agregas `ventas.csv` a `.gitignore` y haces commit. El archivo sigue apareciendo en GitHub. ¿Por qué?
+**3.** Modificaste `limpieza.py` y `grafico.py`. Corres `git add limpieza.py` y `git commit -m "Quita precios negativos"`. Después corres `git push`. ¿Qué ve tu compañera en GitHub?
 
-- A) Porque `.gitignore` tarda en aplicarse hasta el siguiente `git pull`.
-- B) Porque `.gitignore` solo funciona con carpetas y no con archivos sueltos.
-- C) Porque `.gitignore` solo evita agregar archivos nuevos, y ese ya se seguía.
-- D) Porque hace falta escribir la ruta completa del archivo en tu computadora.
+- A) El cambio de `limpieza.py`. El de `grafico.py` sigue solo en tu carpeta.
+- B) El cambio de `limpieza.py`, y el de `grafico.py` como un archivo pendiente de confirmar.
+- C) Los dos cambios, porque `git push` envía todo lo que modificaste desde el último commit.
+- D) Ninguno, porque falta que alguien apruebe un pull request para que los commits aparezcan.
 
 <details><summary>Respuesta</summary>
 
-**C.** Hace falta `git rm --cached ventas.csv`. Deja de seguirlo y no lo borra de tu carpeta.
+**A.** Al remoto solo llegan los commits, y en el commit entra solo lo que pasó por staging. `grafico.py` nunca se agregó. Un pull request sirve para unir ramas, no para que un commit se vea en GitHub.
 
 </details>
 
-**4.** En un conflicto, alguien acepta siempre su propia versión para terminar rápido. ¿Qué puede pasar?
+**4.** Hiciste un commit que daña el cálculo de ventas y ya hiciste `git push` a una rama que usan tres personas. ¿Cómo lo deshaces?
 
-- A) Git rechaza el commit, porque exige combinar las dos versiones.
-- B) La otra rama se borra y su autor tiene que crearla otra vez.
-- C) El historial queda sin autor en las líneas que tenían conflicto.
-- D) El cambio de la otra persona se pierde sin que nadie reciba un aviso.
+- A) Con `git restore`, que devuelve los archivos a como estaban antes de ese commit en el remoto.
+- B) Con `git commit --amend`, que corrige el último commit sin que quede registro del error.
+- C) Con `git reset --hard` al commit anterior y un push forzado, para que el error desaparezca del historial.
+- D) Con `git revert`, que agrega un commit que deshace el cambio y no altera el historial de los demás.
 
 <details><summary>Respuesta</summary>
 
-**D.** El commit de la otra persona queda en el historial y su cambio ya no está en el archivo. Por eso se resuelve con las dos versiones a la vista y se corre el código al final.
+**D.** Tus compañeros ya tienen ese commit. `reset` y `amend` reescriben el historial y los dejan con una versión que ya no coincide. `restore` solo cambia los archivos de tu carpeta.
 
 </details>
 
-**5.** ¿Qué pull request es más fácil de revisar?
+**5.** El archivo `ventas.csv` ya está en el repositorio. Lo agregas a `.gitignore`, haces commit y push, y el archivo sigue en GitHub. ¿Por qué?
 
-- A) Uno por semana con todo el avance, para interrumpir menos al equipo.
-- B) Uno con un solo cambio, que dice qué resuelve y cómo probarlo.
-- C) Uno sin descripción, para que quien revisa lea el código sin prejuicios.
-- D) Uno que ya se unió a `main`, para que el revisor vea el resultado.
+- A) Porque `.gitignore` solo evita que se agreguen archivos nuevos, y Git ya estaba siguiendo ese.
+- B) Porque `.gitignore` funciona en tu máquina, y en GitHub hay que configurarlo por separado.
+- C) Porque el cambio en `.gitignore` se aplica recién cuando los demás hacen `git pull`.
+- D) Porque el commit incluyó `.gitignore` y no el archivo borrado, que hay que eliminar a mano de la carpeta.
 
 <details><summary>Respuesta</summary>
 
-**B.** Un cambio pequeño se entiende completo. Con 40 archivos, quien revisa termina aprobando sin leer.
+**A.** Hay que decirle a Git que deje de seguirlo con `git rm --cached ventas.csv`. Ese comando lo saca del repositorio y no lo borra de tu carpeta. Las versiones anteriores siguen en el historial.
 
 </details>
 
-**6.** Un modelo da resultados distintos a los del informe de hace un mes. ¿Qué permite volver exactamente al código de ese informe?
+**6.** Un modelo entrega hoy un resultado distinto al que apareció en el informe de hace un mes. El informe dice: "Código en la rama `experimento-ventas`". ¿Alcanza ese dato para recuperar el código exacto?
 
-- A) La fecha de modificación de los archivos en la carpeta.
-- B) El nombre de la rama donde se trabajó ese mes.
-- C) El commit o el tag que se anotó en el informe.
-- D) El número del último pull request que se unió.
+- A) Sí, si nadie la unió a `main`, porque una rama que no se une no cambia.
+- B) No, porque la rama siguió avanzando. Hacía falta anotar el commit o crear un tag.
+- C) No, porque el código exacto solo se recupera con la fecha de modificación de los archivos.
+- D) Sí, porque una rama conserva la versión del código que tenía el día en que se escribió el informe.
 
 <details><summary>Respuesta</summary>
 
-**C.** Una rama sigue avanzando. El commit y el tag señalan una versión fija. En la clase 10.2, MLflow guarda ese commit en cada experimento.
+**B.** Una rama apunta siempre a su último commit. Si alguien siguió trabajando ahí, hoy muestra otra cosa. El commit y el tag señalan una versión fija, y por eso MLflow guarda el commit en cada experimento.
 
 </details>
 

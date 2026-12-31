@@ -41,6 +41,20 @@ Una **One Big Table** junta los hechos y sus dimensiones en una sola tabla ancha
 
 Antes de guardar una OBT comprueba que tiene las mismas filas que los hechos, que la clave no se repite y que la suma de una medida no cambió.
 
+### Driver y executors
+
+| Pieza | Qué hace |
+|---|---|
+| Driver | Corre tu programa, arma el plan y reparte las tasks |
+| Cluster manager | Asigna las máquinas |
+| Executor | Un proceso en cada worker que ejecuta las tasks y guarda datos en memoria |
+
+El driver es un solo proceso. `collect()` le envía todas las filas, y con millones se queda sin memoria. Para mirar los datos usa `show(20)`.
+
+### Shuffle
+
+Para agrupar o unir, las filas con la misma clave tienen que estar en la misma partición. Moverlas entre executors se llama shuffle, y suele ser lo más caro de un job. En un join con una tabla pequeña se puede evitar: con `broadcast(tabla)`, cada executor recibe una copia completa y la tabla grande no se mueve. Spark lo hace solo cuando sabe que la tabla pesa menos de 10 MB.
+
 ## Preparación
 
 Spark corre en modo local, sobre los núcleos de tu Codespace. El código es el mismo que en un clúster.
@@ -87,81 +101,81 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un job lee `clics`, filtra, agrega por país, llama a `resultado.show()` y después a `resultado.write.parquet(...)`. No usa `cache()`. ¿Cuántas veces lee `clics`?
+**1.** Un job de Spark lee 800 millones de clics, los agrupa por país y guarda 40 filas. Funciona bien. Para revisar los datos, alguien agrega `clics.collect()` antes de agrupar, y el job falla por falta de memoria. Los executors tienen memoria libre. ¿Por qué falla?
 
-- A) Una, porque Spark guarda el resultado de la primera acción.
-- B) Dos, porque cada acción ejecuta el plan desde la lectura.
-- C) Tres, una por cada transformación y otra para escribir.
-- D) Ninguna hasta `write`, porque `show` solo mira el plan.
+- A) `collect()` obliga a leer los datos dos veces, y la segunda lectura no encuentra espacio.
+- B) `collect()` copia todas las filas en cada executor, y ninguno puede guardar 800 millones.
+- C) `collect()` ordena las filas antes de mostrarlas, y ordenar necesita más memoria que agrupar.
+- D) `collect()` envía todas las filas al driver, que es un solo proceso y no tiene memoria para ellas.
 
 <details><summary>Respuesta</summary>
 
-**B.** Filtrar y agregar no leen nada por sí solos. Con `resultado.cache()` antes de `show`, la segunda acción usa la memoria.
+**D.** El driver coordina y los executors procesan. Agrupar deja 40 filas y eso cabe en cualquier lado. `collect()` trae todo a un solo lugar. Para mirar unas filas alcanza con `clics.show(20)`.
 
 </details>
 
-**2.** Un job tiene 240 particiones y cada task tarda 40 segundos. Cada worker tiene 4 núcleos. ¿Cuántos workers necesita para terminar en 4 minutos?
+**2.** Un job tiene 96 particiones y cada task tarda 1 minuto. El clúster tiene 3 workers de 8 núcleos y tarda 4 minutos. Se puede agregar workers iguales. ¿Desde qué cantidad deja de bajar el tiempo?
 
-- A) 6
-- B) 15
-- C) 60
-- D) 10
+- A) No deja de bajar, porque cada worker nuevo toma una parte de las tasks que quedan.
+- B) Desde 96 workers, porque hace falta un worker por cada partición.
+- C) Desde 12 workers, porque ya hay un núcleo por partición y el job tarda 1 minuto.
+- D) Desde 6 workers, porque al duplicar el clúster cada núcleo ya procesa una sola partición.
 
 <details><summary>Respuesta</summary>
 
-**D.** En 4 minutos caben 6 oleadas de 40 segundos. Cada worker procesa 6 × 4 = 24 particiones. 240 / 24 = 10.
+**C.** Una partición la procesa un núcleo. Con 24 núcleos hay 4 vueltas de 1 minuto. Con 12 workers hay 96 núcleos y una sola vuelta. Los que agregues después no reciben trabajo. Con 6 workers son 48 núcleos y todavía hacen falta 2 minutos.
 
 </details>
 
-**3.** En ese job, una task tarda 9 minutos porque su partición tiene muchas más filas. ¿Qué lo hace terminar en 4 minutos?
+**3.** En la Spark UI, un stage tiene 200 tasks. 199 terminan en 30 segundos y una tarda 25 minutos. El job junta las ventas de cada cliente y les aplica una función de Python que calcula la comisión total. Un solo cliente mayorista tiene el 40% de las filas. ¿Qué cambio ayuda?
 
-- A) Repartir las filas de esa partición con otra clave.
-- B) Subir de 10 a 25 workers con los mismos núcleos.
-- C) Usar workers de 16 núcleos en lugar de 4.
-- D) Agregar `cache()` antes de la agregación.
+- A) Usar executors con más núcleos, para que esa task corra en varios núcleos al mismo tiempo.
+- B) Repartir las filas de ese cliente en varios grupos, calcular cada uno y sumar los resultados.
+- C) Duplicar el número de workers, para que más máquinas trabajen en la task que tarda 25 minutos.
+- D) Subir de 200 a 400 particiones, para que las filas del mayorista queden divididas en dos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Esa task corre en un solo núcleo. Más workers o más núcleos dejan a los demás esperando.
+**B.** Todas las filas de una clave van a la misma partición y esa task usa un solo núcleo. Más máquinas, núcleos o particiones no la dividen, porque la clave sigue siendo una. Hay que cambiar la clave, por ejemplo agregando un número del 1 al 20. Con una suma simple el problema casi no aparece, porque Spark suma por adelantado en cada partición. Una función propia necesita todas las filas juntas.
 
 </details>
 
-**4.** Una OBT tiene 1 050 000 filas. La tabla de hechos tenía 1 000 000. El job terminó bien. ¿Qué revisas?
+**4.** Un job une 500 millones de ventas con una tabla de 300 tiendas. La Spark UI muestra que la mayor parte del tiempo se va en mover las ventas entre máquinas. ¿Qué cambio reduce ese tiempo?
 
-- A) Si faltan filas de la tabla de hechos en la OBT.
-- B) Si alguna columna de texto quedó con valores nulos.
-- C) Si una dimensión tiene claves repetidas.
-- D) Si el job usó más particiones que las que tenía.
+- A) Enviar la tabla de tiendas completa a cada executor con `broadcast`, para que las ventas no se muevan.
+- B) Enviar las ventas al driver y hacer la unión ahí, porque la tabla de tiendas es muy pequeña.
+- C) Ordenar las dos tablas por tienda antes de unirlas, para que cada executor encuentre su pareja.
+- D) Guardar las ventas con `cache()` antes de la unión, para que el movimiento se haga desde la memoria.
 
 <details><summary>Respuesta</summary>
 
-**C.** Un `left join` nunca pierde filas de la izquierda, pero las repite si encuentra dos parejas. Los totales de esa tabla están inflados.
+**A.** Mover filas entre máquinas es un shuffle, el paso más caro del job. Copiar 300 filas a cada executor cuesta casi nada. Spark lo hace solo cuando sabe que una tabla es pequeña, y aquí hay que pedírselo. Ordenar las dos tablas es justo lo que obliga a mover las ventas.
 
 </details>
 
-**5.** El equipo de Finanzas hace 30 reportes distintos y el de Datos entrena un modelo con las mismas ventas. ¿Qué usa cada uno?
+**5.** Una tabla de ventas tiene 1 000 000 de filas. Un job la une por la izquierda con productos, tiendas y clientes para armar una sola tabla ancha (OBT). La OBT queda con 1 050 000 filas y el job termina sin errores. ¿Qué pasó?
 
-- A) Los dos una OBT, para evitar mantener dos estructuras.
-- B) Los dos los archivos crudos, para no depender de nadie.
-- C) Finanzas una OBT por reporte y Datos el star schema con sus joins.
-- D) Finanzas un star schema y Datos una OBT construida a partir de él.
+- A) Algunas ventas llegaron mientras corría el job, y la OBT las incluyó.
+- B) Algunas ventas no encontraron pareja, y Spark agregó una fila con vacíos por cada una.
+- C) Algunas particiones se procesaron dos veces, porque un executor se reinició.
+- D) Alguna de las tres tablas tiene claves repetidas, y sus ventas aparecen más de una vez.
 
 <details><summary>Respuesta</summary>
 
-**D.** El star schema mantiene una sola definición de cada dimensión. La OBT se construye desde ahí y deja una fila por observación para entrenar.
+**D.** Un `left join` conserva todas las ventas, con pareja o sin ella. Solo suma filas cuando encuentra dos parejas. Los totales de la OBT están inflados. Se revisa contando las claves repetidas en cada tabla antes de unir.
 
 </details>
 
-**6.** Una máquina de 64 GB procesa el histórico con pandas en bloques. El histórico crece 20% al mes. ¿Cuál es el argumento más fuerte para pasar a Spark?
+**6.** Un job lee 2 TB, calcula un resumen y lo guarda con `resumen.write.parquet(...)`. Tarda 12 minutos. Alguien agrega `resumen.count()` antes de guardar, para ver cuántas filas salen, y ahora tarda 23. ¿Qué explica los 11 minutos?
 
-- A) pandas no puede leer archivos más grandes que la memoria.
-- B) Con Spark se agregan máquinas; con pandas el límite es una sola.
-- C) Spark siempre es más rápido que pandas, también con pocos datos.
-- D) Spark guarda todo el histórico en la memoria de cada worker.
+- A) `count()` obliga a ordenar el resumen, y ordenar 2 TB tarda casi lo mismo que leerlos.
+- B) `count()` es una acción: calcula todo, y Spark lo vuelve a calcular al guardar.
+- C) `count()` cambia el número de particiones, y con más particiones la escritura es más lenta.
+- D) `count()` trae el resumen al driver para contar las filas, y ese envío tarda 11 minutos.
 
 <details><summary>Respuesta</summary>
 
-**B.** pandas sí puede leer por bloques. Lo que no puede es repartir el trabajo entre máquinas. Con pocos datos, Spark suele ser más lento.
+**B.** Spark no guarda un resultado si no se lo pides. Con `resumen.cache()` antes del `count()`, la escritura usa lo que ya está en memoria. También puedes guardar primero y contar las filas del archivo.
 
 </details>
 

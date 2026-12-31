@@ -40,6 +40,12 @@ El consumidor tiene que tolerarlos. Guarda la clave del hecho, no la del envío,
 
 Un pago de las 10:01 puede llegar a las 10:06. Para saber qué pasó a las 10:01, agrupa por la hora del evento. Eso obliga a decidir cuánto esperar: con una tolerancia de 10 minutos, lo que llega después se guarda aparte y se corrige con otro proceso.
 
+Una ventana junta los eventos de un periodo, por ejemplo de 15:00 a 15:10. La tolerancia, llamada watermark, dice cuánto se espera después de que la ventana termina. Con 5 minutos, esa ventana se cierra a las 15:15.
+
+### Brokers y réplicas
+
+Un clúster tiene varias máquinas, llamadas brokers. Cada partición vive en un broker, que es su líder. El factor de replicación dice cuántas copias hay en total: con 3, si el líder se apaga, otro broker con una copia toma su lugar. Con 1, esa partición deja de estar disponible.
+
 ### Batch o streaming
 
 La pregunta es cuánto pierde el negocio si la respuesta llega más tarde. Un fraude que se detecta mañana ya se cobró. Un reporte semanal no gana nada con eventos en segundos. El streaming cuesta más de operar, y por eso se justifica con la decisión que cambia.
@@ -89,81 +95,81 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un tópico tiene 12 particiones. Un grupo tiene 12 consumidores activos y su lag crece. ¿Qué lo reduce?
+**1.** Un tópico de Kafka tiene 12 particiones. El grupo que lo lee tiene 12 consumidores, todos activos, y el lag crece cada hora. Alguien quiere agregar 6 consumidores al grupo. ¿Qué respondes?
 
-- A) Agregar 6 consumidores más al mismo grupo.
-- B) Hacer más rápido el proceso de cada evento o agregar particiones.
-- C) Crear otro grupo que lea el mismo tópico.
-- D) Bajar cada cuánto confirma los offsets cada consumidor.
+- A) Va a ayudar si los 6 nuevos empiezan por los eventos más viejos, que son los que forman el lag.
+- B) Va a ayudar: 18 consumidores procesan una vez y media lo que procesan 12.
+- C) No va a ayudar: ya hay un consumidor por partición. Hay que procesar más rápido cada evento.
+- D) No va a ayudar: hay que crear un segundo grupo, para que cada uno lea la mitad de los eventos.
 
 <details><summary>Respuesta</summary>
 
-**B.** Ya hay un consumidor por partición. Los que agregues no reciben ninguna. Otro grupo leería todo por su cuenta, sin ayudar al primero.
+**C.** Dentro de un grupo, cada partición la lee un solo consumidor, así que los 6 nuevos quedarían sin trabajo. Otra salida es agregar particiones. Un segundo grupo recibe otra vez todos los eventos y no le quita trabajo al primero.
 
 </details>
 
-**2.** Inventario y Facturación necesitan leer todas las ventas. Los dos usan el mismo `group_id`. ¿Qué pasa?
+**2.** Un banco publica los movimientos de cada cuenta en un tópico con 8 particiones, sin clave. El sistema a veces procesa un retiro antes que el depósito que lo cubría y rechaza la operación. ¿Qué cambio lo corrige sin perder capacidad?
 
-- A) Los dos reciben todas las ventas, en el mismo orden.
-- B) El segundo en conectarse recibe un error de Kafka.
-- C) Cada uno recibe solo una parte de las ventas.
-- D) Facturación recibe las ventas que Inventario ya confirmó.
+- A) Publicar con el número de cuenta como clave, para que los movimientos de una cuenta lleguen a la misma partición.
+- B) Publicar con la hora del movimiento como clave, para que los más antiguos se lean primero.
+- C) Usar un solo consumidor para las 8 particiones, para que reciba los movimientos en el orden en que ocurrieron.
+- D) Bajar el tópico a una partición, porque es la única forma de que Kafka mantenga el orden.
 
 <details><summary>Respuesta</summary>
 
-**C.** Kafka reparte las particiones entre los miembros de un grupo. Para que cada área reciba todo, cada una necesita su propio grupo.
+**A.** Kafka mantiene el orden dentro de una partición. No hace falta orden entre cuentas distintas. Una sola partición también ordena, pero deja trabajar a un solo consumidor. La hora como clave separa los movimientos de una misma cuenta.
 
 </details>
 
-**3.** Los eventos de una misma cuenta deben procesarse en orden. El tópico tiene 8 particiones. ¿Qué haces?
+**3.** Un consumidor recibe un pago, lo guarda en la base y después confirma el offset. A veces se cae entre los dos pasos, y al volver recibe el mismo pago. ¿Cómo evitas que quede registrado dos veces?
 
-- A) Publicar con el número de cuenta como clave.
-- B) Usar un solo consumidor para las 8 particiones.
-- C) Agregar la hora de envío y ordenar en la base de datos.
-- D) Bajar el tópico a una sola partición.
+- A) Confirmar el offset antes de guardar, para que Kafka no vuelva a enviar ese pago.
+- B) Agregar un segundo consumidor al grupo, para que tome el pago mientras el primero vuelve.
+- C) Bajar la retención del tópico, para que el pago ya no esté cuando el consumidor vuelva.
+- D) Usar el identificador del pago como clave en la base, para no agregar otra fila.
 
 <details><summary>Respuesta</summary>
 
-**A.** La clave lleva todos los eventos de una cuenta a la misma partición, y ahí el orden se respeta. Una sola partición también ordena, pero solo admite un consumidor.
+**D.** Confirmar antes cambia el problema por uno peor: si se cae en medio, el pago se pierde. Se acepta que un evento llegue más de una vez y se hace que guardarlo dos veces dé el mismo resultado.
 
 </details>
 
-**4.** Un consumidor confirma el offset apenas recibe el evento y después lo guarda en la base. Se cae entre los dos pasos. ¿Qué pasa con ese evento?
+**4.** Un clúster de Kafka tiene 3 brokers. El tópico `ventas` tiene una sola copia de cada partición. Un broker se apaga durante una hora. El equipo dice que no importa, porque quedan otros dos. ¿Tiene razón?
 
-- A) Se procesa otra vez cuando el consumidor vuelve a arrancar.
-- B) Se pierde, porque el grupo ya lo marcó como leído.
-- C) Kafka lo envía a otro consumidor del mismo grupo.
-- D) Queda en el lag hasta que alguien lo confirme a mano.
+- A) No: todo el tópico se detiene, porque Kafka necesita los 3 brokers activos para funcionar.
+- B) Sí: Kafka reparte las particiones de ese broker entre los otros dos apenas detecta que se apagó.
+- C) No: las particiones que estaban solo en ese broker no se pueden leer ni escribir.
+- D) Sí: los productores guardan los eventos y los envían cuando el broker vuelve, sin límite de tiempo.
 
 <details><summary>Respuesta</summary>
 
-**B.** Al arrancar, el grupo sigue desde el offset confirmado. Por eso se confirma después de guardar, y se acepta que algún evento llegue dos veces.
+**C.** Tener tres máquinas no copia los datos. La copia se configura en el tópico con el factor de replicación. Con 3 copias, si falla el broker que era líder de una partición, una réplica toma su lugar.
 
 </details>
 
-**5.** Un sensor sin señal envía a las 15:20 una medición de las 15:02. Quieres saber qué temperatura había a las 15:02. ¿Qué haces?
+**5.** Un sensor mide la temperatura de un camión refrigerado cada minuto. El camión pasa por una zona sin señal y a las 15:20 envía la medición de las 15:02. Las ventanas son de 10 minutos y el sistema espera 15 minutos a los datos atrasados antes de cerrar cada una. ¿Qué pasa con esa medición?
 
-- A) Registrarla a las 15:20, que es cuando el sistema la conoció.
-- B) Descartarla, porque la ventana de las 15:00 ya se cerró.
-- C) Guardarla con la hora promedio entre las dos.
-- D) Usar su hora de medición y definir qué pasa con lo que llega tarde.
+- A) Se descarta, porque la ventana de 15:00 a 15:10 se cerró a las 15:10.
+- B) Entra en la ventana de 15:00 a 15:10, que se cierra a las 15:25.
+- C) Se descarta, porque llegó 18 minutos después y el sistema espera 15.
+- D) Entra en la ventana de 15:20 a 15:30, porque es la que está abierta cuando llega.
 
 <details><summary>Respuesta</summary>
 
-**D.** Si el resultado de las 15:00 ya se publicó, la política dice si se corrige o si queda en un registro aparte.
+**B.** La ventana se decide con la hora de la medición, no con la de llegada. El sistema espera 15 minutos desde que termina la ventana, es decir, hasta las 15:25. Si hubiera llegado a las 15:30, haría falta otra regla: guardarla aparte o corregir el resultado.
 
 </details>
 
-**6.** Una cadena de tiendas revisa el inventario cada mañana para pedir a sus proveedores. Alguien propone Kafka. ¿Qué respondes?
+**6.** Una cadena de tiendas revisa el inventario cada mañana a las 7:00 para pedir a sus proveedores, que entregan al día siguiente. Alguien propone Kafka para tener el inventario al segundo. ¿Qué recomiendas?
 
-- A) No conviene, porque la decisión se toma una vez al día.
-- B) Conviene, porque los pedidos se basarían en datos más recientes.
-- C) Conviene, porque el batch no permite recuperar un día perdido.
-- D) No conviene, porque Kafka no puede guardar datos de inventario.
+- A) Un proceso cada noche: la decisión se toma una vez al día y así hay menos que operar.
+- B) Un proceso cada hora: es un punto medio entre los datos de la noche y los datos al segundo.
+- C) Kafka: un proceso nocturno puede fallar, y con eventos la información nunca se pierde.
+- D) Kafka: con datos al segundo, el pedido de las 7:00 sería más exacto que con los de la noche.
 
 <details><summary>Respuesta</summary>
 
-**A.** Un proceso nocturno llega a tiempo y es más simple de operar. Cambiaría si las tiendas pudieran pedir varias veces al día.
+**A.** A las 7:00, el inventario de la noche es el mismo que el del último segundo si las tiendas están cerradas. La frecuencia depende de cuándo se decide. Cambiaría si las tiendas pudieran pedir varias veces al día.
 
 </details>
 

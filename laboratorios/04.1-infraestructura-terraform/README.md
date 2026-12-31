@@ -49,6 +49,14 @@ Revisa los `-/+` antes de aplicar. Un contenedor se puede recrear. Si los datos 
 
 `terraform.tfstate` guarda las contraseñas en texto plano, por eso está en `.gitignore`.
 
+La diferencia entre lo que dice el código y lo que existe se llama **drift**. Antes de corregirla, averigua quién hizo el cambio y por qué.
+
+En un equipo, el estado se guarda en un lugar compartido con bloqueo. Así todos ven la misma infraestructura y dos personas no aplican cambios a la vez.
+
+### Variables
+
+Pruebas y producción suelen ser iguales, con distinto tamaño o nombre. Con variables, el código es uno solo y cada ambiente tiene su archivo de valores. Si copias la carpeta, tarde o temprano un arreglo llega a una copia y no a la otra.
+
 ## Preparación
 
 Comprueba `docker compose version` y `terraform -version`. En el Codespace ya están instalados.
@@ -130,81 +138,81 @@ Comprueba con `bash comprobar.sh` y termina con `terraform destroy`.
 
 ## Preguntas
 
-**1.** En Compose, `redis` publica `6380:6379`. El servicio `api` está en el mismo archivo. ¿Con qué dirección se conecta `api` a Redis?
+**1.** En un archivo de Docker Compose, el servicio `redis` publica los puertos `6380:6379`. El servicio `api` está en el mismo archivo y falla al conectarse a `localhost:6380`. Desde tu máquina, esa misma dirección funciona. ¿Qué dirección debe usar `api`?
 
-- A) `localhost:6380`, que es el puerto publicado.
-- B) `127.0.0.1:6379`, que es el puerto interno.
-- C) `redis:6380`, el nombre del servicio y el puerto publicado.
-- D) `redis:6379`, el nombre del servicio y su puerto interno.
+- A) `localhost:6379`, porque dentro de la red de Compose se usa el puerto de la derecha.
+- B) `127.0.0.1:6379`, porque los dos contenedores corren en la misma máquina.
+- C) `redis:6380`, porque el nombre del servicio cambia y el puerto publicado es el mismo para todos.
+- D) `redis:6379`, porque entre contenedores se usa el nombre del servicio y su puerto interno.
 
 <details><summary>Respuesta</summary>
 
-**D.** El puerto publicado es para entrar desde la máquina. Entre contenedores se usa el nombre y el puerto en el que el servicio escucha.
+**D.** Dentro del contenedor de `api`, `localhost` y `127.0.0.1` son ese mismo contenedor. El puerto 6380 existe solo para entrar desde tu máquina.
 
 </details>
 
-**2.** Un servicio tiene `depends_on: [base]` y falla en una de cada cinco ejecuciones con `connection refused`. ¿Qué arregla la causa?
+**2.** Un proceso de carga tiene `depends_on: [base]`. En una de cada cinco ejecuciones falla con `connection refused`. En las otras cuatro funciona. ¿Qué cambio corrige la causa?
 
-- A) Agregar un `healthcheck` a la base y esperar `service_healthy`.
-- B) Poner el servicio de la base primero en el archivo YAML.
-- C) Agregar un `sleep 5` antes del comando que se conecta.
-- D) Publicar el puerto de la base para que el servicio la encuentre.
+- A) Agregar un `healthcheck` a la base y pedir en `depends_on` la condición `service_healthy`.
+- B) Agregar `restart: always` a la base, para que vuelva a iniciar cuando rechace una conexión.
+- C) Escribir el servicio de la base antes que el de la carga, para que Compose la levante primero.
+- D) Agregar un `sleep 10` antes de la carga, porque la base tarda menos de diez segundos en iniciar.
 
 <details><summary>Respuesta</summary>
 
-**A.** El orden de arranque ya es correcto. Lo que falta es saber cuándo la base acepta conexiones, y ese tiempo cambia en cada ejecución.
+**A.** Compose ya levanta la base primero. El problema es que un contenedor iniciado todavía no acepta conexiones, y ese tiempo cambia en cada ejecución. Un `sleep` fijo a veces espera de más y otras veces no alcanza.
 
 </details>
 
-**3.** Alguien cambió desde la consola el tamaño de una base que está declarada en Terraform. ¿Qué hace `terraform plan`?
+**3.** Terraform creó una base con 20 GB. Para salir de una emergencia, alguien la subió a 50 GB desde la consola de la nube y no avisó. Una semana después, corres `terraform plan`. ¿Qué muestra y qué deberías hacer?
 
-- A) Actualiza los archivos `.tf` con el tamaño nuevo que encontró.
-- B) No muestra nada, porque el cambio no pasó por Terraform.
-- C) Muestra la diferencia y propone volver al valor del código, sin aplicarlo.
-- D) Vuelve al valor del código y muestra el resultado en pantalla.
+- A) Que la base tiene 50 GB y el código dice 20. Corro `apply` para que la infraestructura vuelva a ser la del código.
+- B) Que la base tiene 50 GB y el código dice 20. Averiguo por qué cambió antes de decidir cuál de los dos corregir.
+- C) Ningún cambio, porque Terraform compara el código con su archivo de estado y ahí la base sigue en 20 GB.
+- D) Ningún cambio, porque `plan` actualizó el código a 50 GB al leer cómo está la base.
 
 <details><summary>Respuesta</summary>
 
-**C.** `plan` lee el estado real del recurso. Si el tamaño nuevo es el correcto, hay que cambiar el código. Si no, `apply` lo revierte.
+**B.** Esa diferencia se llama drift. `plan` consulta el recurso real, muestra la diferencia y no toca nada. Aplicar sin preguntar puede devolver la base al tamaño que causó la emergencia. Si los 50 GB son correctos, se cambia el código.
 
 </details>
 
-**4.** Un plan dice `Plan: 1 to add, 0 to change, 1 to destroy` para la base de datos de producción. ¿Qué haces antes de aplicar?
+**4.** Cambias una línea del código de Terraform y el plan responde `Plan: 1 to add, 0 to change, 1 to destroy`. El recurso es la base de datos de producción. ¿Cómo lo interpretas?
 
-- A) Aplicarlo, porque agrega y destruye la misma cantidad de recursos.
-- B) Borrar el archivo de estado, para que Terraform no destruya nada.
-- C) Correr el plan otra vez, porque ese resultado indica un error temporal.
-- D) Revisar qué atributo obliga a reemplazarla y dónde quedan los datos.
+- A) El archivo de estado está dañado. Lo borro para que Terraform vuelva a reconocer la base.
+- B) Va a crear una copia y después borrar la original, así que los datos pasan solos de una a la otra.
+- C) Va a borrar la base y crear otra. Busco qué atributo obliga a reemplazarla y dónde están los respaldos.
+- D) Agrega y quita la misma cantidad de recursos, así que la base queda igual que antes y se puede aplicar.
 
 <details><summary>Respuesta</summary>
 
-**D.** Un cambio pequeño en el código puede obligar a crear el recurso otra vez. El plan marca el atributo con `forces replacement`. Si no hay respaldo, los datos se pierden.
+**C.** Un cambio pequeño, como el nombre, puede obligar a reemplazar el recurso. El plan marca ese atributo con `forces replacement`. La base nueva empieza vacía. Borrar el estado lo empeora: Terraform olvida que la base existe e intenta crear otra.
 
 </details>
 
-**5.** ¿Por qué `terraform.tfstate` no va al repositorio?
+**5.** Dos personas de un equipo usan Terraform sobre la misma infraestructura. Cada una guarda `terraform.tfstate` en su computadora. Para arreglarlo, alguien propone subir el archivo al repositorio de Git. ¿Qué conviene?
 
-- A) Porque Terraform lo genera distinto en cada máquina y nadie lo usa.
-- B) Porque puede tener contraseñas en texto plano y dos personas lo pisarían.
-- C) Porque pesa demasiado cuando la infraestructura tiene más de diez recursos.
-- D) Porque GitHub no permite archivos que cambian con cada ejecución.
+- A) Subirlo a Git en un repositorio privado, porque el único riesgo del archivo son las contraseñas.
+- B) Que cada persona conserve el suyo, porque Terraform vuelve a leer los recursos reales en cada plan.
+- C) Subirlo a Git, porque así queda versionado y cada persona trabaja con la última copia después de un `pull`.
+- D) Guardarlo en un almacenamiento compartido con bloqueo, para que dos personas no apliquen a la vez.
 
 <details><summary>Respuesta</summary>
 
-**B.** En un equipo, el estado se guarda en un lugar compartido con bloqueo, como un bucket. Así dos personas no aplican cambios a la vez.
+**D.** El archivo es la memoria de Terraform. Con dos copias, una persona intenta crear lo que la otra ya creó. En Git, las contraseñas quedan en el historial y nadie impide que dos personas apliquen al mismo tiempo, aunque el repositorio sea privado.
 
 </details>
 
-**6.** ¿Qué ventaja da tener la infraestructura en archivos versionados, frente a una guía escrita con los pasos?
+**6.** Un equipo tiene el mismo proyecto de Terraform copiado en dos carpetas: `pruebas` y `produccion`. Solo cambian el tamaño de la base y el nombre de la red. Ya pasó dos veces que un arreglo llegó a una carpeta y no a la otra. ¿Qué diseño corrige la causa?
 
-- A) Que los archivos evitan que alguien haga cambios desde la consola.
-- B) Que la infraestructura corre más rápido cuando se crea desde código.
-- C) Que se puede repetir igual y comparar lo que hay con lo que debería haber.
-- D) Que el proveedor de nube cobra menos por recursos creados con código.
+- A) Una sola carpeta para los dos ambientes, con el tamaño de producción en ambos para que sean idénticos.
+- B) Las dos carpetas, con una prueba automática que compare los archivos y avise cuando sean distintos.
+- C) Un solo código, con el tamaño y el nombre como variables, y un archivo de valores para cada ambiente.
+- D) Las dos carpetas, con un `output` en cada una que muestre el tamaño y el nombre que se usaron.
 
 <details><summary>Respuesta</summary>
 
-**C.** Una guía se desactualiza y cada persona la interpreta distinto. El código no impide cambios manuales, pero permite detectarlos.
+**C.** Mientras haya dos copias, alguien va a olvidar una. Con variables, el código es el mismo y cambia solo lo que tiene que cambiar. La prueba que compara avisaría siempre, porque las carpetas son distintas a propósito.
 
 </details>
 

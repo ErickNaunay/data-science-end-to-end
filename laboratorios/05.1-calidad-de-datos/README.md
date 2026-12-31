@@ -53,6 +53,16 @@ Es un acuerdo con versión entre quien produce y quien consume. Dice qué column
 
 Si el productor necesita cambiar un campo, publica una versión nueva junto a la anterior. Los consumidores migran, y después se retira la vieja.
 
+### Cuando un lote no cumple
+
+| Respuesta | Cuándo |
+|---|---|
+| Rechazar el lote | El error afecta a todas las filas o a una clave |
+| Poner en cuarentena las filas malas | Son pocas y el resto sirve |
+| Cargar y avisar | El valor es raro, pero posible |
+
+La cuarentena es una tabla aparte, con la fila original y el motivo. El contrato dice desde qué proporción de filas malas se rechaza el lote completo. Nadie corrige un valor sin preguntar a la fuente qué significa.
+
 ## Ejercicio 1: lecturas de sensores
 
 **Notebook:** [`ejercicio1_sensores.ipynb`](./starter/ejercicio1_sensores.ipynb).
@@ -87,81 +97,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Una app reenvía un pago cuando no recibe respuesta y genera un `intento_id` nuevo cada vez. ¿Con qué clave quitas los repetidos?
+**1.** Una app de pagos reenvía la solicitud cuando no recibe respuesta. En cada intento genera un `intento_id` nuevo, y la orden, el cliente y el monto son los mismos. En la tabla hay pagos repetidos. ¿Con qué los identificas?
 
-- A) Con `intento_id`, porque identifica cada fila de forma única.
-- B) Con todas las columnas, incluida `intento_id`, para no perder pagos.
-- C) Con la fecha de llegada, porque los reenvíos llegan más tarde.
-- D) Con el número de orden y el monto, que no cambian entre intentos.
+- A) Con el número de orden, el cliente y el monto, porque no cambian entre un intento y otro.
+- B) Con `intento_id`, porque es el único valor que identifica cada fila sin confundirla con otra.
+- C) Con todas las columnas de la fila, para no borrar dos pagos que solo se parecen en algunas.
+- D) Con el cliente y la hora de llegada, porque los reenvíos llegan pocos segundos después.
 
 <details><summary>Respuesta</summary>
 
-**D.** `intento_id` identifica el envío. Todas las columnas juntas nunca coinciden, porque `intento_id` cambia. Hace falta algo que nombre el pago.
+**A.** `intento_id` identifica el envío, no el pago. Si comparas todas las columnas, dos intentos nunca van a coincidir, porque ese identificador siempre cambia. El cliente y la hora podrían borrar dos compras reales hechas en el mismo minuto.
 
 </details>
 
-**2.** En una encuesta faltan más respuestas de salario entre quienes ganan más. No tienes ninguna otra columna que lo explique. ¿Qué mecanismo es?
+**2.** En una encuesta falta el 15% de los salarios. Al llamar por teléfono a una muestra de esas personas, el equipo descubre que casi todas ganan más de 5000 dólares. Ninguna otra columna de la encuesta lo explica. ¿Qué pasa si reemplazas los vacíos por el promedio de quienes respondieron?
 
-- A) MNAR, porque la ausencia depende del valor que no llegó.
-- B) MCAR, porque la encuesta se envió a todos por igual.
-- C) MAR, porque se puede imputar con el promedio del salario.
-- D) MAR, porque la ausencia se ve en los datos que sí llegaron.
+- A) El salario estimado sale más alto que el real, porque se agregan valores que no existían.
+- B) El salario estimado no cambia, porque el promedio mantiene el centro de los datos.
+- C) El salario estimado es confiable, porque falta solo el 15% de las respuestas.
+- D) El salario estimado sale más bajo que el real, porque faltan sobre todo los valores altos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Imputar con el promedio de quienes respondieron baja el salario estimado justo de quienes más ganan.
+**D.** El valor falta por lo alto que es: eso es un faltante MNAR. El promedio de los que respondieron ya está sesgado hacia abajo, y al copiarlo en los vacíos se asigna un salario medio a quienes más ganan.
 
 </details>
 
-**3.** El 6% de las llamadas no tiene duración. Casi todas son de un modelo de teléfono, y tienes el modelo en cada fila. ¿Qué mecanismo es y qué haces?
+**3.** El 6% de las llamadas de un centro de atención no tiene duración. Al agrupar por modelo de teléfono, encuentras que casi todas vienen de un solo modelo, y esa columna está completa. ¿Qué haces con esos vacíos?
 
-- A) MCAR. Quitas esas filas, porque el 6% es una proporción pequeña.
-- B) MNAR. No imputas, porque la duración depende del valor que falta.
-- C) MAR. Imputas con llamadas del mismo modelo y marcas cuáles faltaban.
-- D) MAR. Imputas con cero, porque una llamada sin duración no ocurrió.
+- A) Los imputo con el promedio de todas las llamadas, porque el modelo de teléfono no influye en la duración.
+- B) Los imputo con llamadas de ese mismo modelo y agrego una columna que indica cuáles faltaban.
+- C) Los imputo con cero, porque una llamada sin duración es una llamada que no se atendió.
+- D) Quito esas filas, porque el 6% es una proporción pequeña y el resto no cambia.
 
 <details><summary>Respuesta</summary>
 
-**C.** La ausencia depende de una columna que sí tienes. Quitar las filas dejaría casi fuera a los usuarios de ese teléfono.
+**B.** La ausencia se explica con una columna que sí tienes: es un faltante MAR. Si quitas las filas, casi desaparecen los usuarios de ese teléfono. Poner cero inventa llamadas que duraron nada.
 
 </details>
 
-**4.** Una sucursal empieza a enviar `03/04/2026 08:00` en hora local, en lugar de UTC. La columna sigue siendo fecha y no hay nulos. ¿Qué control lo detecta?
+**4.** El contrato de una tabla de ventas dice que el precio es mayor que cero. Hoy llegan 10 000 filas y 40 tienen precio negativo. El resto cumple, y el reporte de las 7:00 depende de esa carga. ¿Qué respuesta conviene dejar escrita en el contrato?
 
-- A) Una prueba de que la columna no tenga valores nulos.
-- B) Una prueba de que la columna tenga el tipo fecha.
-- C) Una prueba de que no existan eventos con el mismo identificador.
-- D) Comparar, por sucursal, la hora del evento con la de llegada.
+- A) Cargar las 10 000 filas y corregir después, porque 40 errores no cambian el resultado del reporte.
+- B) Cambiar los 40 precios a positivos y cargar todo, porque el signo es el único error que tienen.
+- C) Cargar las 9960 filas válidas, separar las 40 en cuarentena y avisar a la fuente.
+- D) Rechazar el lote completo, porque un contrato que acepta filas con errores deja de servir.
 
 <details><summary>Respuesta</summary>
 
-**D.** Las otras tres pasan sin problema. El desfase de varias horas aparece solo en esa sucursal.
+**C.** Son pocas filas y se pueden separar sin detener el reporte. La cuarentena conserva la evidencia. Cambiar el signo es adivinar: podrían ser devoluciones. Si fallara el 30% del lote, lo razonable sería detenerlo, y ese límite también se escribe en el contrato.
 
 </details>
 
-**5.** El equipo de pagos quiere cambiar `estado` de número a texto. Lo usan 12 procesos. ¿Qué reduce más el riesgo?
+**5.** El equipo de pagos quiere cambiar la columna `estado`: hoy guarda números, del 1 al 5, y va a guardar texto. Doce procesos la usan. ¿Qué plan reduce más el riesgo de que alguno calcule mal sin que nadie lo note?
 
-- A) Avisar por correo y hacer el cambio el lunes en la misma columna.
-- B) Publicar una versión nueva junto a la actual y retirar la vieja después.
-- C) Pedir al primer proceso que lo convierta a número para los demás.
-- D) Hacer el cambio y corregir los procesos que empiecen a fallar.
+- A) Publicar la columna nueva junto a la actual, y retirar la vieja cuando nadie la use.
+- B) Hacer el cambio en la columna actual y corregir los procesos que aparezcan con error ese día.
+- C) Pedir al primer proceso que convierta el texto a número, para que los otros once no tengan que cambiar.
+- D) Avisar a los doce equipos con dos semanas de anticipación y cambiar la columna un lunes por la mañana.
 
 <details><summary>Respuesta</summary>
 
-**B.** Un proceso puede no fallar y calcular mal. Con las dos versiones a la vez, cada equipo migra y comprueba su resultado.
+**A.** Un proceso puede no fallar y calcular mal, por ejemplo si filtra `estado > 3`. Con las dos columnas al mismo tiempo, cada equipo compara su resultado antes de migrar. El aviso solo no impide que alguien lo olvide.
 
 </details>
 
-**6.** Un lote de precios llega con el tipo correcto, sin nulos y sin repetidos. El promedio pasó de 12 a 0.012. ¿Qué parte del contrato lo habría detenido?
+**6.** El lote de precios de hoy llega con las columnas correctas, sin vacíos y sin filas repetidas. El precio promedio, que lleva meses cerca de 12 dólares, hoy es 0.012. ¿Qué regla del contrato habría detenido la carga?
 
-- A) El tipo de la columna, porque cambió la cantidad de decimales.
-- B) La lista de columnas, porque llegó un campo que no existía.
-- C) El rango esperado del promedio, porque la unidad cambió.
-- D) La unicidad, porque los precios más pequeños se repiten más.
+- A) La unicidad, porque al ser más pequeños los precios se repiten más entre productos.
+- B) El precio mayor que cero, porque un valor de 0.012 está demasiado cerca de cero.
+- C) El tipo de la columna, porque un precio con tres decimales ya no es el mismo tipo de número.
+- D) Un rango esperado para el promedio del lote, porque la unidad cambió y las otras reglas no lo ven.
 
 <details><summary>Respuesta</summary>
 
-**C.** El precio ahora viene en miles. El tipo es el mismo y cada valor parece posible por separado. Por eso el contrato incluye la unidad y un rango para el resumen.
+**D.** El proveedor empezó a enviar los precios en miles de dólares. El tipo es el mismo y 0.012 es mayor que cero. El error se nota en el resumen del lote, así que el contrato necesita la unidad y un rango para el promedio.
 
 </details>
 

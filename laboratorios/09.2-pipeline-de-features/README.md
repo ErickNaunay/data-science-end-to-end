@@ -38,6 +38,16 @@ Si las features se calculan en el notebook y otra persona las programa de nuevo 
 
 Cuando muchos modelos usan las mismas features, las empresas las guardan en un **feature store**: el historial para entrenar y el valor actual para predecir, calculados con el mismo código.
 
+### Entrenamiento, validación y prueba
+
+| Conjunto | Para qué | Cuántas veces |
+|---|---|---|
+| Entrenamiento | Aprender: el modelo, la media, las categorías | Las que haga falta |
+| Validación | Elegir columnas, configuración y umbral | Muchas |
+| Prueba | Medir lo que ya se decidió | Una |
+
+Todo lo que se aprende de los datos se aprende con entrenamiento. `fit_transform` aprende y transforma. `transform` usa lo que ya aprendió, y es lo que corresponde en validación, en la prueba y en el servicio.
+
 ## Ejercicio 1: pipeline de la tarifa
 
 **Archivos:** [`ejercicio1_tarifa.py`](./starter/ejercicio1_tarifa.py) y [`features_tarifa.py`](./starter/features_tarifa.py).
@@ -73,81 +83,81 @@ Los ejercicios 2 y 3 terminan con `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un equipo escala las columnas, selecciona las 10 mejores según su correlación con el target y después divide en entrenamiento y prueba. ¿Dónde hay fuga?
+**1.** Un equipo tiene 300 columnas y 500 pacientes. Escala todas las columnas, elige las 10 con mayor correlación con el diagnóstico y después separa entrenamiento y prueba. El modelo tiene un AUC de 0.91 en la prueba. ¿Qué dices de ese resultado?
 
-- A) Solo en la selección, porque escalar no usa el target.
-- B) Solo en el escalado, porque la correlación es una medida simple.
-- C) En los dos pasos, porque ambos aprendieron de la prueba.
-- D) En ninguno, porque el modelo se entrena solo con el entrenamiento.
+- A) Que es válido si se repite la división varias veces y el promedio se mantiene cerca de 0.91.
+- B) Que está inflado: 500 pacientes son pocos. Hay que conseguir más datos antes de escalar.
+- C) Que es válido: el modelo se entrenó solo con los pacientes de entrenamiento.
+- D) Que está inflado: la selección usó los diagnósticos de la prueba. Hay que separar primero.
 
 <details><summary>Respuesta</summary>
 
-**C.** El escalador conoció la media de la prueba y la selección usó sus respuestas. La segunda suele inflar mucho más el resultado.
+**D.** Entre 300 columnas, algunas se parecen al diagnóstico por casualidad. Al elegirlas con todos los pacientes, esa casualidad incluye a los de la prueba. Repetir la división no lo corrige, porque las columnas ya se eligieron con todos. El escalado también vio la prueba, aunque suele inflar menos.
 
 </details>
 
-**2.** `ingreso` falta en el 20% de las solicitudes de crédito, y quienes no lo escriben pagan peor. Se imputa con la mediana. ¿Qué agregas?
+**2.** En un modelo de crédito, el 20% de las solicitudes no tiene el ingreso. Quienes no lo escriben dejan de pagar el doble que los demás. Imputas el ingreso con la mediana. ¿Qué más conviene hacer?
 
-- A) Una columna que diga si el ingreso faltaba.
-- B) Un segundo modelo solo para esas solicitudes.
-- C) Un filtro que quite esas solicitudes del entrenamiento.
-- D) Un ingreso de 0 en lugar de la mediana.
+- A) Usar 0 en lugar de la mediana, para que el modelo sepa que esas personas no tienen ingreso.
+- B) Agregar una columna que indique si el ingreso faltaba, porque ese vacío ayuda a predecir.
+- C) Nada más: la mediana es un valor razonable y no cambia el centro de la columna.
+- D) Quitar esas solicitudes del entrenamiento, para que el modelo aprenda solo de ingresos reales.
 
 <details><summary>Respuesta</summary>
 
-**A.** La ausencia predice por sí misma. Con la mediana sola, esas personas parecen tener un ingreso normal.
+**B.** Con la mediana sola, esas personas parecen tener un ingreso normal y se pierde la señal. Quitarlas deja al modelo sin saber qué hacer cuando llegue otra solicitud sin ingreso. Un 0 dice algo que no es cierto.
 
 </details>
 
-**3.** El modelo tiene un AUC de 0.86 en validación. En el servicio, el mismo cliente recibe un puntaje distinto al del notebook. ¿Qué revisas primero?
+**3.** Un cliente recibe un puntaje de 0.72 en el notebook. El servicio usa el mismo archivo del modelo, recibe los mismos datos del cliente y responde 0.41. ¿Qué revisas primero?
 
-- A) Si el servicio recibe más solicitudes que las que hubo en validación.
-- B) Si las features se calculan con el mismo código en los dos lados.
-- C) Si el umbral del servicio es distinto al del notebook.
-- D) Si el modelo tiene suficientes datos de entrenamiento.
+- A) Si los clientes cambiaron desde que se entrenó el modelo.
+- B) Si el modelo tuvo suficientes datos de clientes parecidos en el entrenamiento.
+- C) Si el servicio usa el mismo umbral que el notebook para aprobar una solicitud.
+- D) Si las columnas se calculan con el mismo código en el notebook y en el servicio.
 
 <details><summary>Respuesta</summary>
 
-**B.** Es el mismo cliente y el mismo modelo, así que cambió la entrada. El umbral no mueve el puntaje.
+**D.** Con el mismo modelo y el mismo cliente, el puntaje solo puede cambiar si cambian las columnas que recibe el modelo. El umbral se aplica después del puntaje. Los datos de entrenamiento o los clientes nuevos no explican dos respuestas para un mismo caso.
 
 </details>
 
-**4.** Llega un pedido de una ciudad que no estaba en el entrenamiento y el servicio responde con un error. ¿Qué lo arregla?
+**4.** Un modelo se entrenó con pedidos de 100 ciudades. Llega un pedido de una ciudad nueva y el servicio responde con un error. ¿Qué cambio corrige la causa y te permite seguir atendiendo?
 
-- A) Reentrenar el modelo cada vez que aparezca una ciudad nueva.
-- B) Reemplazar la ciudad por la que más pedidos tiene.
-- C) Codificar las ciudades con números del 1 al 100.
-- D) Configurar el codificador para ignorar categorías desconocidas.
+- A) Reemplazar toda ciudad nueva por la que más pedidos tiene, y registrar el cambio.
+- B) Configurar el codificador para que ignore ciudades desconocidas y contar cuántas llegan.
+- C) Rechazar los pedidos de ciudades nuevas hasta tener datos para entrenar otra vez.
+- D) Codificar las ciudades del 1 al 100 y asignar el 101 a la ciudad que llegó.
 
 <details><summary>Respuesta</summary>
 
-**D.** Con todas sus columnas en 0, el modelo usa el resto de la información. Conviene contar cuántas llegan: si son muchas, hay que reentrenar.
+**B.** Con todas las columnas de ciudad en 0, el modelo usa el resto de la información. Si llegan muchas ciudades nuevas, hay que reentrenar. Asignar la ciudad más común inventa un dato. El modelo nunca vio el 101.
 
 </details>
 
-**5.** Un modelo de cancelación usa `ultima_factura_pagada`. En el historial, quienes cancelaron la tienen vacía porque el sistema la borra al cerrar la cuenta. ¿Qué es?
+**5.** Un equipo prueba 40 configuraciones de un modelo. Mide todas con el conjunto de prueba, elige la mejor y reporta ese error a la gerencia. ¿Qué está mal y cómo se corrige?
 
-- A) Una fuga: el vacío aparece después de la cancelación.
-- B) Un faltante MAR, que se imputa usando otras columnas.
-- C) Un problema de tipos, porque la columna debería ser fecha.
-- D) Una señal válida, porque separa muy bien a los dos grupos.
+- A) No está mal, porque el modelo nunca se entrenó con los datos de la prueba. Se puede reportar.
+- B) Está mal que sean 40, porque el azar aumenta. Con 5 configuraciones se puede elegir con la prueba.
+- C) El error sale optimista, porque la prueba sirvió para elegir. Se elige con validación y se mide una vez con la prueba.
+- D) El error sale pesimista, porque probó con pocos datos. Se junta la prueba con el entrenamiento y se mide otra vez.
 
 <details><summary>Respuesta</summary>
 
-**A.** El día en que hay que predecir, la cuenta sigue abierta y la columna está llena. El modelo aprendió a reconocer cuentas ya cerradas.
+**C.** De 40 intentos, alguno sale bien en esos datos por suerte. La prueba tiene que ser como un cliente nuevo: datos que no influyeron en ninguna decisión. Con 5 intentos el problema es menor, pero sigue ahí.
 
 </details>
 
-**6.** ¿Qué pasa si se llama `fit_transform` sobre el conjunto de prueba?
+**6.** El servicio de predicción recibe una solicitud a la vez. Un compañero llama a `fit_transform` del escalador con cada solicitud, porque "así siempre está actualizado". ¿Qué recibe el modelo?
 
-- A) Nada, porque el modelo ya terminó de entrenar.
-- B) La prueba queda más limpia que con `transform`.
-- C) La prueba se prepara con sus propias estadísticas y no con las aprendidas.
-- D) El pipeline se detiene porque ya aprendió una vez.
+- A) Ceros en todas las columnas numéricas, porque la media de una sola fila es la misma fila.
+- B) Valores más exactos, porque la media y la desviación son de los datos más recientes.
+- C) Un error, porque un escalador que ya aprendió no puede volver a aprender.
+- D) Los mismos valores que en el entrenamiento, porque el escalador recuerda lo que aprendió.
 
 <details><summary>Respuesta</summary>
 
-**C.** En producción llega una fila a la vez y no hay estadísticas propias. La prueba tiene que pasar por lo mismo que pasará cada caso nuevo.
+**A.** `fit_transform` olvida lo anterior y calcula la media de lo que recibe. Con una fila, el valor menos su media es 0. El servicio debe usar `transform`, con la media y la desviación del entrenamiento.
 
 </details>
 

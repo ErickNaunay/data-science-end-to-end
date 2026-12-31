@@ -43,6 +43,15 @@ Una métrica promedio no ve un error de comportamiento. Un modelo con buen MAE p
 
 En cada `push`, GitHub Actions crea una máquina limpia, instala las librerías y corre las pruebas. Si alguna falla, el commit queda marcado y el cambio no entra a la rama principal. "En mi máquina funciona" deja de ser una respuesta.
 
+### Publicar un modelo nuevo
+
+| Estrategia | Qué pasa | Riesgo |
+|---|---|---|
+| Shadow | El nuevo recibe los casos reales y nadie usa su respuesta | Ninguno para el usuario |
+| Canary | El nuevo atiende a una parte pequeña, como el 5% | Limitado a esa parte |
+| Blue-green | Hay dos versiones listas y se cambia de una a otra | Todos reciben el cambio, y se vuelve rápido |
+| Prueba A/B | Se reparte a los usuarios al azar y se compara el resultado del negocio | Una parte recibe la peor opción mientras dura |
+
 ## Ejercicio 1: tarifas de los viajes programados
 
 **Carpeta:** [`ejercicio1/`](./starter/ejercicio1/).
@@ -90,81 +99,81 @@ python comprobar.py
 
 ## Preguntas
 
-**1.** Una aseguradora calcula cada mes la probabilidad de que un cliente cancele, para llamarlo la semana siguiente. ¿Qué patrón usas?
+**1.** Una aseguradora calcula cada mes la probabilidad de que un cliente cancele su póliza. Un equipo llama a los de mayor riesgo durante la semana siguiente. Alguien propone un servicio en línea para tener la probabilidad siempre actualizada. ¿Qué recomiendas?
 
-- A) En línea: así la probabilidad está siempre actualizada.
-- B) Por lotes: los clientes se conocen y la llamada es días después.
-- C) En línea: los clientes pueden cancelar en cualquier momento.
-- D) Ninguno: hay que calcularla durante cada llamada.
+- A) Un proceso por lotes una vez al mes: los clientes se conocen de antemano y la llamada ocurre días después.
+- B) Un proceso por lotes cada hora: es más barato que el servicio y la probabilidad es casi actual.
+- C) Un servicio en línea que se consulta en cada llamada: el operador ve la probabilidad de ese momento.
+- D) Un servicio en línea: un cliente puede cancelar cualquier día, y la probabilidad del mes ya no sirve.
 
 <details><summary>Respuesta</summary>
 
-**B.** Nadie espera la respuesta y una probabilidad de ayer sirve igual. Un servicio encendido todo el mes cuesta más y no aporta.
+**A.** Nadie espera la respuesta y una probabilidad de hace unos días lleva a la misma llamada. Un servicio encendido todo el mes cuesta más y hay que vigilarlo. Calcular cada hora tampoco cambia a quién se llama.
 
 </details>
 
-**2.** Una pasarela tiene que aceptar o rechazar un pago antes de que el cliente vea la confirmación. ¿Qué patrón usas?
+**2.** Una pasarela de pagos decide si acepta un pago antes de que el cliente vea la confirmación. El modelo usa el monto, el comercio y cuántos pagos hizo esa tarjeta en los últimos 90 días. ¿Qué diseño conviene?
 
-- A) Por lotes, cada hora, porque es más barato.
-- B) Por lotes, cada minuto, porque casi es en línea.
-- C) En línea, porque el pago no existe hasta que el cliente lo hace.
-- D) Por lotes la noche anterior, con todos los pagos posibles.
+- A) Calcular todo en línea, incluida la cuenta de los pagos de 90 días, para que ningún dato sea de ayer.
+- B) Calcular el historial de 90 días por lotes cada noche, y la predicción en línea con cada pago.
+- C) Calcular la predicción por lotes cada noche para todas las tarjetas, y consultarla cuando llegue el pago.
+- D) Calcular la predicción por lotes cada minuto, con los pagos que llegaron desde el lote anterior.
 
 <details><summary>Respuesta</summary>
 
-**C.** No puedes calcular antes algo que todavía no pasó, y la decisión se necesita en milisegundos.
+**B.** El monto y el comercio no se conocen hasta que alguien paga, así que la predicción tiene que ser en línea. Contar 90 días de pagos en ese momento agrega espera y casi no cambia desde anoche. Si hay que ver los pagos de la última hora, se agrega ese dato aparte.
 
 </details>
 
-**3.** El proceso de anoche falló a la mitad y lo vuelves a correr. La tabla queda con 1500 filas y el lote tenía 1000. ¿Qué faltó?
+**3.** El proceso nocturno guarda 1000 predicciones. Anoche falló cuando había escrito 500. Lo corres otra vez, termina bien y la tabla queda con 1500 filas. ¿Qué cambio corrige la causa?
 
-- A) Idempotencia: la segunda corrida agregó en lugar de reemplazar.
-- B) Linaje, porque no se sabe qué modelo las produjo.
-- C) Capacidad, porque la máquina se quedó sin memoria.
-- D) Integración continua, porque nadie revisó el código.
+- A) Que la consulta que lee la tabla quite las filas repetidas antes de usar las predicciones.
+- B) Que el proceso continúe desde la fila 501, guardando hasta dónde llegó en cada corrida.
+- C) Que el proceso tenga reintentos automáticos, para que nadie tenga que correrlo a mano.
+- D) Que cada corrida borre las filas de su lote antes de escribir las nuevas.
 
 <details><summary>Respuesta</summary>
 
-**A.** Las 500 filas del primer intento quedaron. Al escribir hay que reemplazar las del mismo lote.
+**D.** Con reintentos, el proceso duplicaría filas sin que nadie lo vea. Quitar las repetidas al leer obliga a que todos lo recuerden. Continuar desde la fila 501 funciona hasta que el lote cambie de orden o de tamaño.
 
 </details>
 
-**4.** Un modelo de precios de casas tiene el mejor MAE del equipo. Para la misma casa, con un cuarto más, estima 8000 dólares menos. ¿Qué prueba lo detecta?
+**4.** Un modelo de precios de casas tiene el mejor MAE del equipo. Alguien prueba la misma casa con un cuarto más y el precio estimado baja 8000 dólares. ¿Qué prueba habría detenido este modelo antes de publicarlo?
 
-- A) La que cuenta las filas de la salida.
-- B) La que cambia un solo dato y revisa hacia dónde se mueve la predicción.
-- C) La que compara el MAE con el de la línea base.
-- D) La que revisa la versión del modelo.
+- A) Una que compruebe que el precio estimado sea siempre un número positivo.
+- B) Una que compruebe que el modelo carga y responde con todas las columnas.
+- C) Una que cambie solo el número de cuartos y falle si el precio baja.
+- D) Una que compare el MAE con el de la línea base y falle si es mayor.
 
 <details><summary>Respuesta</summary>
 
-**B.** El promedio esconde estos casos. La prueba de comportamiento fija lo que siempre tiene que cumplirse.
+**C.** El MAE es un promedio y puede ser bajo aunque el modelo se comporte mal en algunos casos. La prueba de comportamiento revisa una regla que el negocio da por cierta. Conviene escribir varias: más área, más antigüedad, mejor zona.
 
 </details>
 
-**5.** Un compañero dice que las pruebas pasan en su máquina, y en GitHub Actions fallan. ¿Cuál es la causa más probable?
+**5.** Un banco quiere cambiar su modelo de fraude. El nuevo ganó con datos históricos, pero nadie lo ha visto con pagos reales. Un error del modelo bloquea la tarjeta de un cliente. ¿Cuál es el primer paso?
 
-- A) GitHub Actions usa otra versión de las pruebas.
-- B) Las pruebas de comportamiento no sirven en la nube.
-- C) El workflow corre solo en la rama principal.
-- D) Su máquina tiene un archivo o una librería que no está en el repositorio.
+- A) Enviar al nuevo el 5% de los clientes, y volver al actual si alguno reclama.
+- B) Cambiar todo de una vez en la madrugada, y tener listo el modelo actual para volver.
+- C) Enviar al nuevo la mitad de los clientes durante un mes, y comparar cuántas tarjetas bloquea cada uno.
+- D) Correr el nuevo en paralelo con pagos reales, y que siga decidiendo el actual.
 
 <details><summary>Respuesta</summary>
 
-**D.** La máquina de Actions empieza vacía. Solo tiene lo que está en el repositorio y en `requirements.txt`.
+**D.** Eso es un despliegue en shadow: el modelo ve casos reales y ningún cliente sufre sus errores. El segundo paso puede ser un canary con el 5%. Medir si cambia el resultado del negocio necesita una prueba A/B, y conviene hacerla cuando ya se sabe que el modelo funciona.
 
 </details>
 
-**6.** Un cliente reclama por una tarifa de hace tres semanas. Desde entonces cambiaste el modelo dos veces. ¿Qué necesitas para responder?
+**6.** Un cliente reclama por una tarifa que recibió hace tres semanas. Desde entonces el modelo cambió dos veces. ¿Qué tenía que guardar el sistema para poder explicarla?
 
-- A) La versión del modelo y la fecha guardadas junto a esa predicción.
-- B) El MAE del modelo actual y el de los dos anteriores.
-- C) Volver a estimar el viaje con el modelo actual.
-- D) El promedio de las tarifas de ese día en la misma ruta.
+- A) La fecha en que se publicó cada versión, para deducir cuál estaba activa cuando se calculó.
+- B) Con cada predicción, los datos que recibió el modelo, la versión que respondió y la fecha.
+- C) El MAE de cada versión, para saber qué tan confiable era la que estaba activa ese día.
+- D) Las tres versiones del modelo, para estimar otra vez el viaje con cada una y ver cuál coincide.
 
 <details><summary>Respuesta</summary>
 
-**A.** El modelo actual da otra tarifa. Con el linaje cargas la versión exacta que la calculó.
+**B.** Con esos tres datos se repite el cálculo exacto. La fecha de publicación no alcanza si hubo un canary o si una réplica no se reinició: ese día podían responder dos versiones.
 
 </details>
 

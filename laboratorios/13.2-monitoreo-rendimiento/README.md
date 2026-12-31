@@ -37,6 +37,18 @@ La verdad tarda. Un fraude se confirma hasta 21 días después. Si mides la sema
 
 Una buena alerta tiene un límite, un responsable y una acción. Si suena todas las noches, nadie la mira. Pide dos horas seguidas fuera del límite, y ponla en lo que afecta al usuario.
 
+### Meta del servicio
+
+| Término | Qué es | Ejemplo |
+|---|---|---|
+| SLI | Lo que mides | Proporción de peticiones que responden bien |
+| SLO | La meta de tu equipo | Al menos 99%, cada mes |
+| SLA | Lo que prometes en un contrato | 98%, o se devuelve dinero |
+
+La meta también dice cuántos errores se permiten. Con 99% y 1 millón de peticiones al mes, son 10 000. Si se gastan en la primera semana, el equipo deja de publicar cambios que no sean urgentes.
+
+Las métricas avisan que algo pasa, los logs dicen qué pasó en cada petición y las trazas muestran en qué paso se fue el tiempo.
+
 ## Ejercicio 1: tablero del servicio de tarifas
 
 **Carpeta:** [`ejercicio1/`](./starter/ejercicio1/).
@@ -72,81 +84,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** Un modelo predice si un estudiante deja la carrera en el semestre. Estamos en la semana 3 del semestre. ¿Qué puedes medir hoy?
+**1.** Un modelo predice qué estudiantes van a dejar la carrera durante el semestre. Es la semana 3 de 16. El rector pregunta si el modelo está funcionando. ¿Qué puedes responder hoy?
 
-- A) El recall del modelo con los datos de este semestre.
-- B) La latencia, los errores y la distribución de las predicciones.
-- C) La precisión de las alertas de las tres semanas.
-- D) Nada hasta que termine el semestre.
+- A) Que no se puede decir nada, porque la primera medición posible es al terminar el semestre.
+- B) Que el servicio y los datos se ven normales, y que el acierto se conocerá al final.
+- C) Que funciona, porque su recall en el semestre anterior fue de 78% y el modelo es el mismo.
+- D) Que funciona, porque la mitad de los estudiantes con alerta ya faltó a una clase.
 
 <details><summary>Respuesta</summary>
 
-**B.** La verdad llega al final. Mientras tanto se vigilan el sistema, los datos y lo que el modelo predice.
+**B.** Todavía no se sabe quién se va. Mientras tanto se vigila el sistema, la distribución de los datos y lo que predice el modelo. Un cambio brusco ahí avisa antes de que termine el semestre. Faltar a clase no es dejar la carrera.
 
 </details>
 
-**2.** El recall de fraude de la última semana es 20% y el de hace dos meses 70%. Los reclamos tardan hasta 30 días. ¿Qué haces?
+**2.** Los fraudes se confirman con los reclamos de los clientes, que tardan hasta 30 días. El recall de los pagos de la última semana es de 20% y el de los pagos de hace dos meses, de 70%. ¿Qué concluyes?
 
-- A) Reentrenar hoy, porque el modelo perdió 50 puntos.
-- B) Volver a la versión anterior del modelo.
-- C) Bajar el umbral hasta recuperar el 70%.
-- D) Esperar a que la semana madure antes de concluir.
+- A) Todavía nada: los pagos de la última semana aún no tienen todos sus reclamos.
+- B) Que los fraudes cambiaron, y hay que reentrenar con los pagos de la última semana.
+- C) Que el umbral es muy alto, y hay que bajarlo hasta que el recall vuelva a 70%.
+- D) Que el modelo perdió 50 puntos, y hay que volver a la versión anterior hoy mismo.
 
 <details><summary>Respuesta</summary>
 
-**D.** Comparas una semana completa con una incompleta. Para no quedarte a ciegas, mira la proporción de alertas, que se conoce el mismo día.
+**A.** Se compara una semana incompleta con una completa. Reentrenar con ella enseñaría como buenos los fraudes que aún no se reclaman. Para no esperar a ciegas, se mira la proporción de alertas, que se conoce el mismo día.
 
 </details>
 
-**3.** La latencia promedio es 40 ms y el p95 es 2100 ms. ¿Qué significa?
+**3.** La latencia promedio de un servicio es de 40 milisegundos. El p95 es de 2100. El equipo dice que el servicio es rápido. ¿Qué le muestras?
 
-- A) Que 5 de cada 100 usuarios esperan más de 2 segundos.
-- B) Que el servicio es rápido y el p95 tiene un error de cálculo.
-- C) Que 95 de cada 100 usuarios esperan 2100 ms.
-- D) Que el servicio tarda 2100 ms en su peor petición.
+- A) Que la petición más lenta tardó 2.1 segundos, y que un solo caso no es un problema.
+- B) Que el servicio tarda 40 milisegundos el 95% del tiempo, y está apagado el resto.
+- C) Que 95 de cada 100 peticiones tardan 2.1 segundos, y que el promedio está mal calculado.
+- D) Que 5 de cada 100 peticiones tardan 2.1 segundos o más, y que el promedio no lo deja ver.
 
 <details><summary>Respuesta</summary>
 
-**A.** El promedio no lo muestra. Hay que buscar qué tienen en común esas peticiones: una réplica, una hora o un tipo de entrada.
+**D.** Con miles de peticiones por hora, el 5% son muchas personas esperando. Hay que buscar qué tienen en común: una réplica, una hora o un tipo de entrada. Las trazas ayudan a ver en qué paso se va el tiempo.
 
 </details>
 
-**4.** Los errores 422 suben de 1% a 18% en la mañana. Los 5xx siguen en 0%. ¿Dónde buscas primero?
+**4.** El objetivo de un servicio es que el 99.5% de las peticiones del mes responda bien. Recibe 2 millones al mes. El día 10 ya acumula 8000 errores, casi todos por dos despliegues con fallas. El equipo quiere publicar tres cambios más esta semana. ¿Qué recomiendas?
 
-- A) En la memoria de las réplicas del servicio.
-- B) En los datos con que se entrenó el modelo.
-- C) En la aplicación que llama: cambió lo que manda.
-- D) En el umbral de la alerta de latencia.
+- A) Publicar los tres y subir el objetivo a 99.9%, para que el equipo tenga más cuidado.
+- B) Frenar los cambios hasta el próximo año, porque el servicio ya no cumple su objetivo.
+- C) Frenar los cambios que no son urgentes: el mes permite 10 000 errores y ya se usó el 80%.
+- D) Publicar los tres: 8000 errores de 2 millones son 0.4%, y el objetivo permite 0.5%.
 
 <details><summary>Respuesta</summary>
 
-**C.** El servicio hizo lo correcto: rechazó datos que no cumplen el contrato. Lo más común es una versión nueva de la aplicación.
+**C.** El 0.5% de 2 millones son 10 000 errores para todo el mes. Quedan 2000 para 20 días. El 0.4% parece dentro del objetivo porque compara los errores de 10 días con las peticiones de 30.
 
 </details>
 
-**5.** El MAE por semana es 1.0, 1.1, 4.2 y 4.3. El sistema no tiene errores. En los viajes con tarifa fija el error sigue en 0.3. ¿Qué pasó?
+**5.** En la mañana, las respuestas 422 de un servicio suben de 1% a 18%. Las 5xx siguen en 0% y la latencia es la de siempre. ¿Dónde buscas primero?
 
-- A) El servicio perdió el modelo y usa el respaldo.
-- B) El modelo se degradó de a poco por falta de uso.
-- C) Los viajes con tarifa fija dejaron de registrarse.
-- D) Cambió la tarifa que no es fija: subió el precio del taxímetro.
+- A) En el último cambio del modelo, porque una versión nueva puede rechazar más casos.
+- B) En la aplicación que llama al servicio, porque empezó a enviar datos que no cumplen el contrato.
+- C) En la memoria de las réplicas, porque el servicio rechaza peticiones cuando no puede atenderlas.
+- D) En los datos de entrenamiento, porque el modelo ya no reconoce los casos que llegan.
 
 <details><summary>Respuesta</summary>
 
-**D.** El salto es de una semana a otra y solo en un grupo. La relación entre distancia y precio cambió. El modelo aprendió la anterior.
+**B.** El 422 significa que la petición no pasó la validación, y eso ocurre antes de llegar al modelo. Lo más común es una versión nueva de la aplicación. Los registros muestran qué campo falla. También conviene revisar si alguien cambió el contrato del servicio.
 
 </details>
 
-**6.** Unes predicciones y resultados por fecha y hora, y aparecen más filas que predicciones. ¿Por qué?
+**6.** El MAE semanal de un modelo de tarifas es 1.0, 1.1, 4.2 y 4.3. No hay errores en el sistema. En los viajes al aeropuerto, que tienen tarifa fija, el error sigue en 0.3. En los demás pasó de 1.1 a 5.0. ¿Qué investigas primero?
 
-- A) Porque algunos resultados llegaron antes que la predicción.
-- B) Porque dos predicciones de la misma hora se cruzan con dos resultados.
-- C) Porque el merge siempre agrega una fila por tabla.
-- D) Porque la hora tiene distinto formato en cada tabla.
+- A) Si el modelo se fue desgastando por no haberse reentrenado en un mes.
+- B) Si los viajes al aeropuerto dejaron de registrarse desde la tercera semana.
+- C) Si el servicio perdió el modelo y está respondiendo con la regla de respaldo.
+- D) Si cambió la tarifa por kilómetro entre la segunda y la tercera semana.
 
 <details><summary>Respuesta</summary>
 
-**B.** Dos por dos son cuatro. El identificador único da una fila por predicción, y se comprueba comparando el número de filas antes y después.
+**D.** El error sube de golpe y solo donde el precio depende de la distancia. Un desgaste sería gradual. Si respondiera la regla, el error cambiaría también en el aeropuerto. Separar el error por grupo es lo que permite ver la causa.
 
 </details>
 

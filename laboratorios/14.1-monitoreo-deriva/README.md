@@ -52,6 +52,10 @@ Compara el promedio real con el promedio estimado. Si el modelo ordena igual que
 
 Reentrenar por calendario sirve si el cambio es lento. Reentrenar por alerta sirve si es brusco. Muchos equipos usan los dos.
 
+### Temporada
+
+Un cambio que se repite cada año no es deriva. En diciembre se vende distinto que en mayo, y el modelo puede haberlo aprendido. La referencia tiene que ser comparable: se mide diciembre contra el diciembre anterior.
+
 ## Ejercicio 1: tarifas de noviembre
 
 **Notebook:** [`deriva_y_reentrenamiento.ipynb`](./starter/ejercicio1/deriva_y_reentrenamiento.ipynb).
@@ -87,81 +91,81 @@ La última celda de los ejercicios 2 y 3 dice `OK` o `revisa` por cada paso.
 
 ## Preguntas
 
-**1.** El PSI de todas las columnas está bajo el umbral y el error del modelo se triplicó en una semana. ¿Qué pasó?
+**1.** El PSI de todas las columnas de un modelo de precios está por debajo de su umbral. En la misma semana, su error se triplicó. El servicio no tiene fallas. ¿Qué explicación es más probable?
 
-- A) Nada: el PSI confirma que el modelo está bien.
-- B) Deriva conceptual: las entradas son iguales y el resultado no.
-- C) Deriva de datos en una columna que no se midió.
-- D) El umbral del PSI está muy alto y hay que bajarlo.
+- A) El umbral del PSI es muy alto. Con uno más bajo se habría detectado el cambio.
+- B) No pasó nada: el PSI confirma que los datos son los mismos, y el error va a volver a su nivel.
+- C) Llegan casos distintos a los del entrenamiento. Es una deriva de datos que el PSI no alcanzó a medir.
+- D) Llegan los mismos tipos de casos y ahora tienen otro resultado. Es una deriva conceptual.
 
 <details><summary>Respuesta</summary>
 
-**B.** El PSI solo mira las entradas. Con el mismo tipo de casos y otro resultado, cambió la relación.
+**D.** El PSI compara las entradas con las del entrenamiento y no mira el resultado. Si las entradas son iguales y el error sube, cambió la relación entre las dos: por ejemplo, el mismo viaje ahora cuesta más. Para verlo hacen falta los resultados reales.
 
 </details>
 
-**2.** Con 3 millones de filas por semana, KS da p < 0.001 en 30 de 30 columnas. El PSI de todas es menor a 0.01. ¿Qué haces?
+**2.** Un servicio recibe 3 millones de filas por semana. La prueba KS encuentra diferencias significativas en las 30 columnas, todas con p menor a 0.001. El PSI de todas es menor a 0.01, y el error del modelo no cambió. ¿Qué haces?
 
-- A) Reentrenar, porque las 30 columnas cambiaron.
-- B) Bajar el nivel de KS a 0.05 para tener menos alertas.
-- C) Nada: las diferencias son reales y muy pequeñas.
-- D) Quitar las 30 columnas del modelo.
+- A) Quitar las columnas con el menor valor p, porque son las que más cambiaron.
+- B) Reentrenar, porque las 30 columnas cambiaron y el error va a subir pronto.
+- C) Nada con el modelo: las diferencias existen, pero son tan pequeñas que no lo afectan.
+- D) Bajar el nivel de la prueba a 0.0001, para que dejen de aparecer las 30 alertas.
 
 <details><summary>Respuesta</summary>
 
-**C.** Con tantas filas la prueba detecta cambios que no afectan a nadie. El PSI mide el tamaño.
+**C.** Con 3 millones de filas, KS detecta cambios mínimos. El valor p dice si hay una diferencia, no si es grande. Para decidir se mira el tamaño, con el PSI, y el error. Cambiar el nivel de la prueba no resuelve nada con tantas filas.
 
 </details>
 
-**3.** El precio del combustible sube y la relación entre distancia y costo de envío cambia el 1 de marzo. Es 1 de abril. ¿Con qué datos reentrenas?
+**3.** El 1 de marzo subió el precio del combustible y cambió la relación entre distancia y costo de envío. Hoy es 1 de abril. Tienes 24 meses de historial y el último mes incluye 12 000 envíos. ¿Con qué datos entrenas al challenger?
 
-- A) Con los de marzo en adelante, si alcanzan, y se compara con el champion.
-- B) Con todo el historial, porque más datos siempre es mejor.
-- C) Con los datos anteriores a marzo, porque están completos.
-- D) Con una muestra al azar de los dos años.
+- A) Con los 24 meses, porque un modelo entrenado con más datos siempre comete menos errores.
+- B) Con los de marzo, si alcanzan, y lo comparo con el champion en envíos recientes.
+- C) Con los 23 meses anteriores a marzo, porque marzo es un mes raro y puede confundir al modelo.
+- D) Con una muestra al azar de los 24 meses, para que todos los meses pesen lo mismo.
 
 <details><summary>Respuesta</summary>
 
-**A.** El historial tiene muchas más filas de la regla vieja. El modelo aprendería un promedio de las dos. Si un mes no alcanza, se da más peso a lo reciente.
+**B.** Solo marzo contiene la relación nueva. Con todo el historial, 23 de cada 24 envíos enseñan la anterior. Si un mes no alcanza, se usa más historial y se da más peso a lo reciente.
 
 </details>
 
-**4.** Un modelo de riesgo mantiene su ROC AUC en 0.79. Estima 5% de impago en promedio y el real es 11%. ¿Qué parte falla?
+**4.** El PSI de la edad pasa de 0.02 a 1.4 de un día al otro. Al mirar la columna, el 30% de las edades es 0. El día anterior no había ninguna. ¿Qué haces primero?
 
-- A) El orden de los clientes, porque el AUC es muy bajo.
-- B) La calibración: ordena igual y estima menos de la mitad.
-- C) La latencia del servicio, porque responde tarde.
-- D) La división entre entrenamiento y prueba.
+- A) Busco el error en el pipeline: quizá las edades vacías se guardan como 0.
+- B) Subo el umbral del PSI, porque la población de clientes ahora es más joven.
+- C) Quito la edad del modelo, porque dejó de ser una columna confiable.
+- D) Reentreno con los datos nuevos, porque un PSI de 1.4 muestra que la población cambió.
 
 <details><summary>Respuesta</summary>
 
-**B.** Si el banco fija la tasa con esa probabilidad, pierde dinero. Se puede recalibrar sin cambiar el orden.
+**A.** Un cliente de 0 años no existe, y las poblaciones no cambian un 30% en un día. Reentrenar enseñaría ese error al modelo. Se corrige la carga y se vuelven a calcular las predicciones de ese día.
 
 </details>
 
-**5.** El PSI de `edad` salta de 0.02 a 1.4 de un día al otro. Ahora el 30% de las edades es 0. ¿Qué haces primero?
+**5.** Una heladería mide la deriva de su modelo cada mes contra el promedio del año. En diciembre y enero, el PSI de las ventas siempre supera el umbral, y cada año el equipo reentrena por esa alerta. El error no sube en esos meses. ¿Qué cambias?
 
-- A) Reentrenar con los datos nuevos para que aprenda el cambio.
-- B) Subir el umbral, porque la población es más joven.
-- C) Quitar la edad y volver a entrenar el modelo.
-- D) Buscar el error en el pipeline: una edad vacía se guarda como 0.
+- A) El modelo: entreno uno para esos dos meses y otro para el resto del año.
+- B) El umbral: lo subo hasta que diciembre y enero dejen de superarlo.
+- C) La referencia: comparo cada mes con el mismo mes del año anterior.
+- D) La frecuencia: mido la deriva una vez al año, para que la temporada se compense.
 
 <details><summary>Respuesta</summary>
 
-**D.** Un salto tan grande y en un valor imposible es un error de datos. Reentrenar enseñaría que existen clientes de cero años.
+**C.** Es un cambio que se repite cada año y el modelo ya lo conoce. Contra el promedio anual, cada verano parece una deriva. Si subes el umbral para todos los meses, un cambio real en mayo pasa sin aviso.
 
 </details>
 
-**6.** El flujo reentrena solo, compara y promueve sin que nadie lo revise. ¿Cuál es el riesgo principal?
+**6.** Un equipo automatiza todo: cuando hay deriva, el sistema reentrena, compara al challenger con el champion en los datos recientes y, si gana, lo publica sin revisión. ¿Qué situación pone en riesgo este diseño?
 
-- A) Que aprenda de datos dañados y llegue a producción sin que nadie lo note.
-- B) Que el flujo tarde más que con una revisión manual.
-- C) Que MLflow se quede sin espacio para las versiones.
-- D) Que el champion anterior se borre del registro.
+- A) Que haya deriva dos meses seguidos: el sistema entrena dos modelos y no sabe cuál elegir.
+- B) Que los datos recientes estén dañados: el challenger aprende el error y gana la comparación.
+- C) Que el challenger pierda la comparación: el sistema se queda sin un modelo que publicar.
+- D) Que el champion sea mejor en datos antiguos: el sistema nunca lo va a comparar con ellos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Si el dato dañado también está en la comparación, el challenger gana. La aprobación es el punto donde alguien pregunta por la causa.
+**B.** El entrenamiento y la comparación usan los mismos datos dañados, así que la prueba no lo detecta. Hacen falta controles de calidad antes de entrenar y una persona que apruebe y pregunte por la causa.
 
 </details>
 

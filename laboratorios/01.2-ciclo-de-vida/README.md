@@ -97,81 +97,81 @@ Un modelo predice qué pacientes van a faltar a su cita. Hace cuatro meses que e
 
 ## Preguntas
 
-**1.** Un modelo de demanda empezó a fallar en marzo. Las entradas tienen la misma distribución de siempre. Los clientes con el mismo perfil ahora compran la mitad. ¿A qué fase conviene volver?
+**1.** Un modelo que estima cuánto compra cada cliente empezó a fallar en marzo. Los clientes que llegan tienen la misma edad, ciudad e historial de siempre, pero ahora los que tienen un mismo perfil compran la mitad. El servicio responde bien. ¿A qué fase del proyecto conviene volver?
 
-- A) A modelar con datos recientes, porque cambió la relación entre entradas y resultado.
-- B) A desplegar, porque el servicio está entregando predicciones atrasadas.
-- C) A datos, porque una distribución estable indica que la ingesta está fallando.
-- D) A comunicar, porque el negocio debe ajustar sus expectativas de venta.
+- A) A la de modelo, para entrenar con datos posteriores a marzo: el mismo tipo de cliente ahora da otro resultado.
+- B) A la de datos, para revisar la ingesta: si las entradas no cambiaron, es probable que estén llegando datos viejos.
+- C) A la de despliegue, para revisar el servicio: puede estar entregando predicciones calculadas antes de marzo.
+- D) A la de formulación, para cambiar la métrica de éxito: el negocio ya no puede esperar las ventas de antes.
 
 <details><summary>Respuesta</summary>
 
-**A.** Las entradas no cambiaron, así que la ingesta no es la sospechosa. Lo que cambió es qué resultado produce la misma entrada, y eso se aprende de nuevo con datos posteriores al cambio.
+**A.** Las entradas son las de siempre y el resultado cambió, así que el modelo aprendió una relación que ya no existe. Las otras fases son posibles en otro caso, pero aquí no hay ningún hecho que las señale.
 
 </details>
 
-**2.** El tiempo de respuesta de una API es normal y no hay errores. El equipo comercial dice que el modelo "ya no acierta". ¿Qué haces primero?
+**2.** El equipo comercial dice que el modelo de recomendación "ya no acierta". No hay errores en el servicio y el tiempo de respuesta es normal. Todavía no tienes más información. ¿Cuál es el primer paso?
 
-- A) Reentrenar esta misma noche con todos los datos disponibles hasta hoy.
-- B) Medir el error por semana y revisar si cambiaron las entradas o las etiquetas.
-- C) Bajar el umbral de decisión para que el modelo marque más casos.
-- D) Volver a la fase de formulación y cambiar la métrica de éxito.
+- A) Bajar el umbral para mostrar más recomendaciones, y así compensar las que ya no aciertan.
+- B) Medir el error semana por semana y revisar si cambiaron las entradas, el resultado o algo del proceso.
+- C) Volver a la versión anterior del modelo, porque la queja indica que la última versión es peor.
+- D) Reentrenar esta noche con todos los datos disponibles, porque un modelo reciente siempre acierta más.
 
 <details><summary>Respuesta</summary>
 
-**B.** Una queja no dice qué cambió. Reentrenar sin diagnosticar puede aprender de datos dañados, y mover el umbral no recupera un modelo que ordena mal los casos.
+**B.** Una queja avisa que algo pasa y no dice qué. Reentrenar sin saber la causa puede enseñar datos dañados. Volver a la versión anterior solo ayuda si el problema empezó con el último cambio, y eso todavía no se sabe.
 
 </details>
 
-**3.** En el caso Zillow, alguien escribe: "La falla estuvo en los datos, porque seguramente eran incompletos". ¿Qué le falta?
+**3.** Alguien analiza el caso de Zillow y escribe: "La falla estuvo en los datos, porque seguramente estaban incompletos". ¿Qué le falta a esa afirmación?
 
-- A) Una segunda fase, porque ninguna falla se origina en una sola.
-- B) El nombre del algoritmo que usó la empresa para calcular precios.
-- C) La fecha en que la empresa decidió empezar a comprar casas.
-- D) Un hecho del caso que lo muestre. Así como está es una hipótesis.
+- A) El nombre del algoritmo, porque sin él no se puede saber qué datos necesitaba.
+- B) Una segunda fase, porque una falla de ese tamaño nunca empieza en un solo lugar.
+- C) La opinión de alguien de la empresa que confirme que los datos tenían problemas.
+- D) Un hecho del caso que la respalde, como una fecha o una cifra.
 
 <details><summary>Respuesta</summary>
 
-**D.** "Seguramente" es la señal. La frase puede ser cierta, pero el caso que tienes no lo documenta.
+**D.** "Seguramente" muestra que es una suposición. Puede ser cierta, pero el caso no la documenta. Un hecho sería la cantidad de casas compradas en el trimestre o la pérdida que se registró.
 
 </details>
 
-**4.** Un banco detecta en monitoreo que su modelo rechaza más a personas de una ciudad. Al revisar, encuentra que el historial de entrenamiento casi no tenía clientes de ahí. ¿Dónde se originó y dónde se detectó?
+**4.** Un banco descubre, al monitorear su modelo de crédito, que rechaza más a las personas de Loja. Revisa el historial de entrenamiento y encuentra solo 40 clientes de esa ciudad entre 90 000. ¿Dónde se originó el problema y dónde se detectó?
 
-- A) Se originó en los datos y se detectó en el monitoreo.
-- B) Se originó en el modelo y se detectó en los datos.
-- C) Se originó en el monitoreo y se detectó en el despliegue.
-- D) Se originó en la formulación y se detectó en el modelo.
+- A) Se originó en los datos, por la muestra tan pequeña de Loja, y se detectó en el monitoreo.
+- B) Se originó en el despliegue, porque se usó en una ciudad nueva, y se detectó en el modelo.
+- C) Se originó en el modelo, porque aprendió a rechazar a esas personas, y se detectó en los datos.
+- D) Se originó en el monitoreo, porque nadie revisó por ciudad antes, y se detectó en los datos.
 
 <details><summary>Respuesta</summary>
 
-**A.** La causa es la muestra de entrenamiento, que pertenece a la fase de datos. El monitoreo es donde se vio. Arreglar solo el monitoreo deja la causa igual.
+**A.** La causa es la muestra. El modelo rechaza porque casi no vio casos de esa ciudad, y el monitoreo es donde se notó. Agregar una alerta por ciudad ayuda a verlo antes, pero no corrige la causa.
 
 </details>
 
-**5.** Un modelo tiene 0.88 de AUC en el notebook y 0.61 en producción desde el primer día. ¿Qué revisas primero?
+**5.** Un modelo tiene un AUC de 0.88 en el notebook. Desde el primer día en producción, su AUC es de 0.61. Los clientes son del mismo tipo que en el entrenamiento. ¿Qué revisas primero?
 
-- A) Que hayan pasado suficientes meses para que el modelo se degrade.
-- B) Que la métrica de negocio esté escrita en el documento de propuesta.
-- C) Que las features se calculen igual en el notebook y en el servicio.
-- D) Que el informe técnico explique las limitaciones del modelo.
+- A) Que el servicio tenga suficientes réplicas, porque una respuesta lenta baja la calidad de la predicción.
+- B) Que los hábitos de los clientes hayan cambiado, porque un modelo pierde precisión con el paso de los meses.
+- C) Que las columnas se calculen igual en el notebook y en el servicio, y que ninguna contenga la respuesta.
+- D) Que el umbral sea el mismo en los dos lados, porque un umbral distinto cambia el AUC.
 
 <details><summary>Respuesta</summary>
 
-**C.** La degradación toma tiempo. Una caída desde el primer día apunta a una diferencia entre entrenar y servir, o a una fuga de información que infló el 0.88.
+**C.** Un modelo que se desgasta empeora con el tiempo. Una caída desde el primer día señala que el servicio calcula algo distinto, o que el 0.88 estaba inflado por una fuga de información. El umbral no cambia el AUC, porque el AUC recorre todos los umbrales.
 
 </details>
 
-**6.** ¿Qué describe mejor la fase de comunicar?
+**6.** En la fase de datos, un equipo descubre que el 70% de los registros no tiene la fecha en que falló cada máquina. Esa fecha es lo que el modelo tiene que predecir. El informe final está previsto para dentro de cuatro meses. ¿Qué conviene hacer con el hallazgo?
 
-- A) Presentar el resultado final cuando el modelo ya está en producción.
-- B) Escribir la documentación del código para el equipo de ingeniería.
-- C) Pedir aprobación del presupuesto antes de empezar el proyecto.
-- D) Reportar resultados y límites en cada fase, para decidir si se sigue.
+- A) Seguir con el 30% que tiene fecha, porque los detalles técnicos no le sirven a quien financia el proyecto.
+- B) Anotarlo como una limitación y presentarlo en el informe final, junto con el resultado del modelo.
+- C) Completar las fechas que faltan con la mediana, y comunicarlo solo si el modelo no alcanza la meta.
+- D) Comunicarlo ahora a quien financia el proyecto, con lo que implica y las opciones, para decidir si se sigue.
 
 <details><summary>Respuesta</summary>
 
-**D.** Si el diagnóstico de datos muestra que no hay etiquetas, eso se comunica en la fase 2. Esperar al final cuesta los meses que siguieron.
+**D.** Comunicar es parte de todas las fases. Hoy se puede decidir si se reduce el alcance, se recuperan las fechas o se detiene el proyecto. En cuatro meses ya se gastó el dinero. Inventar las fechas sería peor: el modelo aprendería fallas que no ocurrieron.
 
 </details>
 

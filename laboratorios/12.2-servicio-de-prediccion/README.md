@@ -36,6 +36,10 @@ Cada predicción se guarda con un identificador, la fecha, la entrada, la respue
 
 La imagen lleva el código, las librerías con versión fija y el modelo. Dentro del contenedor, uvicorn tiene que escuchar en `0.0.0.0`: con `127.0.0.1` solo se escucha a sí mismo.
 
+### Réplicas
+
+Una réplica es una copia del servicio, y un balanceador reparte las peticiones entre ellas. La latencia es cuánto tarda una petición. El throughput es cuántas se atienden por segundo. Más réplicas suben el throughput y quitan la espera en la fila. No hacen más rápida la predicción.
+
 ## Ejercicio 1: servicio de tarifas
 
 **Carpeta:** [`ejercicio1/`](./starter/ejercicio1/).
@@ -100,81 +104,81 @@ Al terminar, detén el contenedor con `docker stop alquiler`. Si responde `No su
 
 ## Preguntas
 
-**1.** Un servicio de citas médicas recibe `edad: "treinta"` y responde 500. ¿Qué falta?
+**1.** Un servicio que estima el tiempo de espera de una cita recibe `edad: "treinta"` y responde 500. El equipo que llama al servicio cree que está caído y abre un reclamo. ¿Qué cambio resuelve el problema?
 
-- A) Declarar la edad como entero en el contrato, para que responda 422.
-- B) Un modelo entrenado con edades escritas en texto.
-- C) Un servidor con más memoria para la conversión.
-- D) Cambiar la edad por la mediana cuando llega texto.
+- A) Declarar en el contrato que la edad es un entero, para que el servicio responda 422.
+- B) Responder 200 con un mensaje de error en el cuerpo, para que nadie piense que el servicio está caído.
+- C) Reemplazar la edad por la mediana cuando llegue texto, para que el servicio siempre responda.
+- D) Convertir a número las edades escritas con palabras, para que el servicio acepte cualquier formato.
 
 <details><summary>Respuesta</summary>
 
-**A.** Con un 500 parece que falló el servicio. El 422 le dice a quien llama qué campo está mal.
+**A.** Un código 5xx dice que falló el servicio y un 4xx dice que la petición está mal. El 422 le muestra a quien llama qué corregir. Usar la mediana sin avisar entrega una estimación para otra persona.
 
 </details>
 
-**2.** El archivo del modelo se dañó en el despliegue. ¿Qué debería pasar con el servicio?
+**2.** El archivo del modelo llegó dañado en el último despliegue. El servicio estima tarifas y tiene escrita la regla que se usaba antes del modelo. ¿Qué comportamiento conviene programar?
 
-- A) No arrancar, para que alguien note el problema.
-- B) Arrancar, responder con la regla anterior y decirlo en `/salud`.
-- C) Arrancar y responder 0 en todas las peticiones.
-- D) Arrancar y entrenar un modelo nuevo con la primera petición.
+- A) Arrancar y responder 0 en cada petición, para que quien llama note que algo está mal.
+- B) No arrancar, para que nadie reciba una tarifa que no viene del modelo.
+- C) Arrancar, responder con la regla e informar en `/salud` que el modelo no está activo.
+- D) Arrancar y responder con la regla, sin avisar, porque la persona recibe una tarifa razonable.
 
 <details><summary>Respuesta</summary>
 
-**B.** El usuario recibe una respuesta razonable y el equipo recibe la alerta. Responder 0 sin avisar es la peor opción: parece una respuesta válida.
+**C.** La persona obtiene una tarifa y el equipo se entera del problema. Si no se avisa, el servicio puede pasar semanas sin el modelo. Un 0 puede terminar cobrado. No arrancar es razonable cuando no existe un respaldo seguro.
 
 </details>
 
-**3.** El modelo tiene un MAE de 1.2 en la prueba y de 4.5 en producción desde el primer día. El servicio calcula la hora en UTC y el entrenamiento usó la hora local. ¿Cómo se llama el problema?
+**3.** Un modelo de tarifas tiene un MAE de 1.2 dólares en la prueba y de 4.5 en producción, desde el primer día. El entrenamiento calculó la hora en horario local. El servicio la calcula en UTC, cinco horas más tarde. ¿Cuál es la causa y cómo se corrige?
 
-- A) Deriva de los datos, porque los viajes cambiaron.
-- B) Sobreajuste, porque el modelo memorizó la prueba.
-- C) Fuga de datos, porque la hora es información del futuro.
-- D) Diferencia entre entrenamiento y servicio, porque la feature no es la misma.
+- A) El modelo memorizó la prueba. Se regulariza y se mide otra vez con datos nuevos.
+- B) La hora es información del futuro. Se quita de las columnas del modelo.
+- C) Los viajes cambiaron desde el entrenamiento. Se reentrena el modelo con los datos del primer mes.
+- D) La hora se calcula distinto en los dos lados. Se usa la misma función en ambos.
 
 <details><summary>Respuesta</summary>
 
-**D.** La deriva llega con el tiempo. Un error alto desde el primer día apunta a cómo se calculan las columnas.
+**D.** El modelo recibe las 6 de la tarde como si fueran las 11 de la noche. No cambió el mundo ni falta regularizar: cambió el dato. Reentrenar lo escondería hasta que alguien vuelva a usar las dos versiones de la función.
 
 </details>
 
-**4.** `docker run -p 8000:8000 mi-servicio` arranca sin errores y el navegador no recibe respuesta. Uvicorn dice que escucha en `127.0.0.1:8000`. ¿Qué cambias?
+**4.** Cada réplica de un servicio responde en 80 milisegundos y atiende 50 peticiones por segundo. En la hora de más uso llegan 380 por segundo y las respuestas empiezan a tardar segundos. ¿Qué se necesita?
 
-- A) El host de uvicorn a `0.0.0.0`, para que acepte conexiones de afuera.
-- B) El puerto de la máquina, porque el 8000 está ocupado.
-- C) La imagen base, porque le falta un navegador.
-- D) Nada, porque hay que esperar a que cargue el modelo.
+- A) Al menos 8 réplicas detrás de un balanceador. Cada respuesta va a tardar cerca de 10 milisegundos.
+- B) Un modelo más rápido, porque agregar réplicas reparte las peticiones y no cambia lo que esperan.
+- C) Al menos 8 réplicas detrás de un balanceador. Cada respuesta va a tardar cerca de 80 milisegundos.
+- D) Una réplica con más memoria, porque las peticiones se acumulan cuando no caben en la máquina.
 
 <details><summary>Respuesta</summary>
 
-**A.** `127.0.0.1` dentro del contenedor es el propio contenedor. La petición viene de afuera.
+**C.** 380 / 50 = 7.6, así que hacen falta 8, y conviene alguna más por si falla una. Las réplicas aumentan cuántas peticiones se atienden a la vez. Quitan la espera en la fila, pero no hacen más rápida la predicción.
 
 </details>
 
-**5.** Un servicio carga el modelo desde el disco en cada petición. La respuesta tarda 900 ms y predecir toma 4 ms. ¿Qué haces?
+**5.** Un servicio tarda 900 milisegundos en responder. Al medir cada paso, leer el modelo del disco toma 890 y predecir toma 4. El modelo se lee en cada petición. ¿Qué cambias?
 
-- A) Usar un modelo más simple para que prediga en 1 ms.
-- B) Agregar réplicas hasta que baje el tiempo de cada petición.
-- C) Cargarlo una sola vez al arrancar y dejarlo en memoria.
-- D) Pasar a predicción por lotes para no cargarlo nunca.
+- A) Agrego réplicas, para que la lectura del disco se reparta entre varias máquinas.
+- B) Leo el modelo una sola vez, cuando el servicio arranca, y lo dejo en memoria.
+- C) Paso a predicciones por lotes, para que ninguna persona espere la lectura.
+- D) Entreno un modelo más simple, para que la predicción tarde 1 milisegundo.
 
 <details><summary>Respuesta</summary>
 
-**C.** El tiempo está en leer el archivo. Con más réplicas cada petición sigue tardando 900 ms.
+**B.** Medir antes de cambiar muestra dónde está el tiempo. Un modelo más simple ahorra 3 milisegundos de 900. Con más réplicas, cada persona sigue esperando 900.
 
 </details>
 
-**6.** El servicio lleva un mes en producción y quieres medir su error. Solo guardaste la tarifa estimada y la hora. ¿Qué problema tienes?
+**6.** Tu servicio lleva un mes estimando tarifas y quieres medir su error. En la tabla de predicciones guardaste la tarifa estimada y la hora. En la tabla de viajes está la tarifa real. ¿Por qué no puedes medirlo bien?
 
-- A) Que falta el MAE de cada predicción en el momento de hacerla.
-- B) Que un mes de datos no alcanza para medir el error.
-- C) Que hay que volver a entrenar antes de medirlo.
-- D) Que no puedes unir cada estimación con el viaje que ocurrió.
+- A) Porque no hay un identificador que una cada estimación con su viaje.
+- B) Porque un mes no alcanza para medir el error de un modelo que trabaja todo el año.
+- C) Porque hay que guardar el MAE de cada predicción en el momento en que se responde.
+- D) Porque hay que reentrenar con ese mes antes de comparar lo estimado con lo real.
 
 <details><summary>Respuesta</summary>
 
-**D.** Dos viajes pueden pedirse a la misma hora. El identificador se genera al predecir y viaja con la reserva hasta que se conoce la tarifa real.
+**A.** El servicio genera un identificador al predecir, lo devuelve y viaja con la reserva hasta que se conoce la tarifa real. Unir por la hora cruza estimaciones con viajes ajenos, y el error que sale no es el del modelo.
 
 </details>
 

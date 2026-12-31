@@ -27,6 +27,15 @@ Un modelo dentro de un notebook es un experimento. Para que sea un sistema neces
 
 Empieza por la regla. Si alcanza, terminaste. Si no, queda como punto de comparación: el modelo tiene que ganarle a algo que ya existe.
 
+### Tipos de análisis
+
+| Tipo | Pregunta | Ejemplo en una tienda |
+|---|---|---|
+| Descriptivo | ¿Qué pasó? | Cuánto vendió cada local el mes pasado |
+| Diagnóstico | ¿Por qué pasó? | Qué locales explican la caída |
+| Predictivo | ¿Qué va a pasar? | Cuánto se va a vender la próxima semana |
+| Prescriptivo | ¿Qué conviene hacer? | Cuánto comprar, según esa venta y los costos |
+
 ## Ejercicio 1: cancelaciones de una app de suscripción
 
 Una analista entrena un modelo que predice qué clientes van a cancelar. En su notebook acierta el 90% de las veces. Lo corre cuando alguien se lo pide y manda la lista por correo.
@@ -61,81 +70,81 @@ Para cada problema, elige una opción y defiéndela con el dato del caso que la 
 
 ## Preguntas
 
-**1.** Un equipo tiene un modelo de fraude validado con datos del mes siguiente al entrenamiento. Se corre desde un notebook. ¿Qué tienen?
+**1.** Un banco entrenó un modelo de fraude con las transferencias de enero y lo evaluó con las de febrero: detecta 8 de cada 10 fraudes. Cada lunes, un analista corre el notebook y envía la lista de cuentas sospechosas al equipo de pagos, que aprueba transferencias todos los días. ¿Qué descripción del proyecto es más precisa?
 
-- A) Un sistema en producción, porque la validación usó datos posteriores al entrenamiento.
-- B) Un sistema en producción, siempre que el notebook corra una vez al día.
-- C) Un experimento con buen resultado, al que le faltan datos, entrega y monitoreo.
-- D) Un experimento fallido, porque ningún modelo de fraude se valida con un solo mes.
+- A) Es un sistema en producción, porque el modelo se evaluó con datos posteriores a los que usó para entrenar.
+- B) Es un sistema en producción, porque el equipo de pagos recibe la lista cada semana y decide con ella.
+- C) Es un experimento con buen resultado: falta automatizar la entrega y vigilar si el modelo sigue acertando.
+- D) Es un experimento fallido, porque deja pasar 2 de cada 10 fraudes y un banco no puede aceptar ese error.
 
 <details><summary>Respuesta</summary>
 
-**C.** Validar bien dice que el modelo podría servir. Para que alguien lo use hacen falta datos que lleguen solos, una forma de entregar la predicción y alguien que vigile el resultado. Programar el notebook resuelve una de las tres cosas.
+**C.** La evaluación está bien hecha y muestra que el modelo podría servir. El problema es la entrega: una lista de los lunes no ayuda con una transferencia del jueves. Además, depende de que una persona corra el notebook y nadie mide si el modelo sigue acertando.
 
 </details>
 
-**2.** Una tienda quiere mandar un cupón a quienes no compran hace 60 días. Alguien propone entrenar un modelo. ¿Por qué conviene probar primero la regla?
+**2.** Una tienda en línea quiere enviar un cupón a los clientes que podrían dejar de comprar. Hoy no hace nada con ellos. Un analista propone entrenar un modelo. Su jefa propone empezar con una regla: enviar el cupón a quien lleva 60 días sin comprar. ¿Cuál es el mejor argumento a favor de empezar por la regla?
 
-- A) Cuesta poco, puede resolver parte del problema y deja contra qué comparar el modelo.
-- B) Las reglas no necesitan revisión después de aplicarlas, a diferencia de los modelos.
-- C) El modelo no puede usar la fecha de la última compra como variable de entrada.
-- D) La regla genera por sí sola las etiquetas que el modelo necesita para entrenar.
+- A) Cuesta poco, puede resolver una parte del problema y deja un resultado contra el cual comparar el modelo.
+- B) Una vez validada con el historial, no necesita monitoreo, mientras que un modelo pierde precisión con el tiempo.
+- C) Genera las etiquetas para entrenar el modelo, porque quien recibe el cupón queda marcado como cliente perdido.
+- D) Encuentra a los mismos clientes que el modelo, porque el tiempo sin comprar explica casi todos los abandonos.
 
 <details><summary>Respuesta</summary>
 
-**A.** Si la regla recupera a la mitad de los clientes, el modelo tiene que justificar su costo con la otra mitad. Una regla también se revisa: los hábitos de compra cambian.
+**A.** Si la regla recupera a la mitad de los clientes, el modelo tiene que justificar su costo con la otra mitad. Una regla también se vigila, porque los hábitos de compra cambian. Y recibir un cupón no significa haber abandonado la tienda: esa etiqueta sería falsa.
 
 </details>
 
-**3.** Una aseguradora recibe 50 cartas de reclamo al día, en texto libre. Quiere saber a qué área enviarlas. Tiene 30 cartas etiquetadas. ¿Qué probarías primero?
+**3.** Una aseguradora recibe 50 cartas de reclamo al día, escritas en texto libre. Quiere enviar cada una al área que corresponde: autos, salud, hogar o vida. Tiene 30 cartas con el área correcta anotada por una persona. ¿Qué conviene probar primero?
 
-- A) Una red neuronal entrenada desde cero con las 30 cartas etiquetadas.
-- B) Un LLM con las áreas descritas en el prompt, medido contra las 30 etiquetas.
-- C) Una regla que envíe todas las cartas al área que más recibe.
-- D) Un modelo de regresión que estime el número de área de cada carta.
+- A) Un LLM con las cuatro áreas descritas en el prompt, y aceptar sus respuestas si el modelo dice estar seguro.
+- B) Un LLM con las cuatro áreas descritas en el prompt, y medir su acierto con las 30 cartas anotadas.
+- C) Una red neuronal entrenada con las 30 cartas anotadas, porque es la opción que mejor aprende del texto.
+- D) Una regla que envíe cada carta según la palabra que más se repite, porque no tiene costo por llamada.
 
 <details><summary>Respuesta</summary>
 
-**B.** La entrada es texto y casi no hay ejemplos para entrenar. Con 50 cartas al día, el costo por llamada es bajo. Las 30 cartas etiquetadas sirven para medir, que es el uso que alcanza a justificar tan pocos datos.
+**B.** Hay texto libre y casi ningún ejemplo para entrenar, así que un LLM es un buen inicio, y con 50 cartas al día el costo es bajo. Las 30 cartas no alcanzan para entrenar, pero sí para medir. Que el modelo diga estar seguro no demuestra que acierte.
 
 </details>
 
-**4.** Un modelo de precios responde en 50 milisegundos y no ha fallado una sola vez en seis meses. Los vendedores dicen que sus precios ya no sirven. ¿Qué pieza falta?
+**4.** Una empresa de transporte usa desde hace seis meses un modelo que sugiere el precio de cada envío. El servicio responde en 50 milisegundos y nunca ha fallado. Los vendedores reciben el precio en su pantalla y lo usan, pero dicen que los clientes ya no lo aceptan. ¿Qué pieza le falta a este sistema?
 
-- A) Despliegue, porque los vendedores no están recibiendo la predicción.
-- B) Infraestructura de datos, porque la respuesta llega demasiado rápido.
-- C) Requisito de negocio, porque nadie definió quién usa los precios.
-- D) Monitoreo, porque nadie compara los precios con lo que pasa en el mercado.
+- A) Monitoreo: nadie compara los precios sugeridos con los que el mercado está aceptando.
+- B) Infraestructura de datos: el servicio responde tan rápido porque no está consultando datos nuevos.
+- C) Requisito de negocio: no se definió quién usa el precio ni qué hace la empresa con él.
+- D) Despliegue: el precio llega a la pantalla, pero no hay una forma de que el vendedor lo reciba a tiempo.
 
 <details><summary>Respuesta</summary>
 
-**D.** El servicio funciona y los vendedores usan el precio. Lo que no existe es una medición del error con datos recientes. Sin ella, el equipo se entera por las quejas.
+**A.** El servicio funciona y los vendedores usan el precio, así que hay despliegue y hay un uso definido. Lo que no existe es una medición del error con datos recientes. Que responda rápido no dice nada sobre la calidad del precio.
 
 </details>
 
-**5.** ¿Cuál de estos problemas justifica más un modelo de machine learning?
+**5.** Una cadena de farmacias recibe cuatro pedidos de su gerencia. ¿Cuál se resuelve con un modelo predictivo?
 
-- A) Estimar qué tan probable es que una máquina falle esta semana.
-- B) Calcular el impuesto de una factura según el tipo de producto.
-- C) Avisar cuando el inventario baja de 10 unidades.
-- D) Rechazar un formulario que llega sin número de cédula.
+- A) Explicar por qué un local vende 20% menos desde que cambió su horario de atención.
+- B) Estimar cuántas unidades de cada producto se van a vender la próxima semana en cada local.
+- C) Decidir cuántas unidades comprar, según la demanda estimada y el costo de que se venzan.
+- D) Mostrar qué productos se vencieron el mes pasado y cuánto dinero se perdió en cada local.
 
 <details><summary>Respuesta</summary>
 
-**A.** El impuesto, el inventario mínimo y el campo obligatorio se escriben en una línea de código. La falla depende de muchas señales a la vez, y si hay historial de fallas el patrón se puede aprender.
+**B.** Predecir es responder qué va a pasar. Los productos vencidos describen el pasado y la caída del local pide un diagnóstico. Decidir cuánto comprar es prescriptivo: usa la predicción como entrada y le agrega costos.
 
 </details>
 
-**6.** Dos equipos resuelven el mismo problema. El primero sube el F1 de 0.81 a 0.84 en un dataset público. El segundo mantiene 0.79 en datos que cambian cada semana y responde en 100 milisegundos. ¿Qué diferencia explica esas prioridades?
+**6.** Dos equipos trabajan en detectar spam. El primero sube el F1 de 0.81 a 0.84 en un conjunto de datos público. El segundo mantiene un F1 de 0.79, con correos que cambian cada semana, y su modelo responde en 100 milisegundos. La gerencia pregunta por qué el segundo equipo "tiene un modelo peor". ¿Qué respondes?
 
-- A) El primero trabaja con redes neuronales y el segundo con modelos lineales.
-- B) El segundo todavía no termina de entrenar, por eso su métrica es menor.
-- C) El primero compite en un benchmark fijo y el segundo sostiene un sistema en uso.
-- D) El segundo no necesita métricas, porque lo que mide es solo la latencia.
+- A) Es peor, y conviene reemplazarlo por el del primero, porque un F1 más alto significa menos errores en producción.
+- B) Es peor por ahora: le falta entrenar más, y cuando lo haga va a alcanzar el 0.84 del primer equipo.
+- C) Es mejor, porque un modelo que ya está en producción siempre vale más que uno que se mide con datos públicos.
+- D) No son comparables: cada equipo midió con datos distintos y el segundo tiene límite de tiempo.
 
 <details><summary>Respuesta</summary>
 
-**C.** En investigación los datos están fijos y se busca la mejor métrica. En producción importan además la latencia, el costo y que el resultado aguante cuando los datos cambian.
+**D.** Los dos F1 se midieron con datos distintos, así que no se pueden comparar. El segundo equipo tiene además otras metas: responder rápido y mantenerse cuando los correos cambian. Para saber cuál es mejor habría que medir los dos modelos con los mismos correos recientes.
 
 </details>
 
