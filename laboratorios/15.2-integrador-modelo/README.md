@@ -114,7 +114,7 @@ python comprobar.py
 
 ## Caso de práctica
 
-Este caso es para prepararte para el examen. Junta todo el curso, sobre todo las clases 08.2 a 15.1. Las respuestas no están en el repositorio: resuélvelo primero por tu cuenta y después lo revisamos en clase.
+Este caso es para prepararte para el examen. Junta todo el curso, sobre todo las clases 08.2 a 15.1. Resuélvelo primero por tu cuenta. Las respuestas no están en el repositorio: las publico antes del examen.
 
 Rueda Crédito es una empresa inventada. Sus cifras también.
 

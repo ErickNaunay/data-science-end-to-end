@@ -76,7 +76,7 @@ Estructura de los README:
 | Contexto | Lo que hace falta saber para resolver los ejercicios |
 | Ejercicio 1 | Pair programming en clase |
 | Ejercicios 2 y 3 | Laboratorio que debes hacer |
-| Preguntas | Seis preguntas de opción múltiple, con su respuesta. En los integradores 07.2 y 15.2 hay un caso de práctica para el examen, sin respuestas |
+| Preguntas | Seis preguntas de opción múltiple, con su respuesta. En los integradores 07.2 y 15.2 hay un caso de práctica para el examen. Sus respuestas las publico antes del examen |
 | Entrega | Lo que debes subir a tu fork |
 
 En los laboratorios con código:
